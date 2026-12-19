@@ -1,0 +1,2620 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>WorkDesk</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="WorkDesk" />
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME (ZERO EXTERNAL DEPENDENCIES, iOS SAFE)
+       ========================================================================== */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --primary-border: #c7d2fe;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --teal-border: #99f6e4;
+      --violet: #7c3aed;
+      --violet-soft: #f5f3ff;
+      --violet-border: #ddd6fe;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.18);
+    }
+
+    html.dark {
+      --bg: #020617;
+      --surface: #0f172a;
+      --surface-2: #1e293b;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-soft: rgba(99, 102, 241, 0.18);
+      --primary-border: rgba(99, 102, 241, 0.42);
+      --teal: #14b8a6;
+      --teal-soft: rgba(20, 184, 166, 0.18);
+      --teal-border: rgba(20, 184, 166, 0.42);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.18);
+      --violet-border: rgba(167, 139, 250, 0.42);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.18);
+      --amber-border: rgba(245, 158, 11, 0.42);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.18);
+      --rose-border: rgba(251, 113, 133, 0.42);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.18);
+      --emerald-border: rgba(52, 211, 153, 0.42);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: transparent; touch-action: manipulation; }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ==========================================================================
+       2. LAYOUT SHELL (SIDEBAR ON DESKTOP, BOTTOM TAB BAR ON MOBILE/iPHONE)
+       ========================================================================== */
+    .sidebar {
+      width: 244px;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+    .sidebar-brand {
+      height: 60px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .sidebar-nav {
+      flex: 1;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+    }
+    .nav-btn {
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-align: left;
+    }
+    .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .nav-badge {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+    }
+    .nav-btn.active .nav-badge { background: var(--surface); color: var(--primary); }
+    .sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      min-height: 60px;
+      padding: 8px 20px;
+      padding-top: max(8px, env(safe-area-inset-top));
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .main-content {
+      flex: 1;
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Mobile Bottom Tab Bar */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .mobile-nav-grid { display: grid; grid-template-columns: repeat(6, 1fr); height: 58px; }
+    .mob-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      min-height: 44px;
+    }
+    .mob-btn.active { color: var(--primary); }
+    .mob-btn svg { width: 18px; height: 18px; }
+
+    @media (max-width: 920px) {
+      .sidebar { display: none; }
+      .mobile-nav { display: block; }
+      .main-wrap { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+      .topbar { padding: 8px 14px; padding-top: max(8px, env(safe-area-inset-top)); }
+      .main-content { padding: 14px; gap: 14px; }
+      .desktop-only { display: none !important; }
+    }
+    @media (min-width: 921px) {
+      .mobile-only { display: none !important; }
+    }
+
+    /* ==========================================================================
+       3. COMPONENTS (TOUCH-FRIENDLY TARGETS, 16px INPUTS FOR iOS)
+       ========================================================================== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-sm { padding: 14px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+
+    .grid { display: grid; gap: 14px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .grid-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .col-4 { grid-column: span 4; }
+    .col-5 { grid-column: span 5; }
+    .col-7 { grid-column: span 7; }
+    .col-8 { grid-column: span 8; }
+    .col-12 { grid-column: span 12; }
+
+    @media (max-width: 1024px) {
+      .grid-4, .grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-12 > * { grid-column: span 12 !important; }
+    }
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .flex { display: flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-end { justify-content: flex-end; }
+    .gap-1 { gap: 4px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .flex-1 { flex: 1; min-width: 0; }
+
+    .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    .kpi-value { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .h3 { font-size: 15px; font-weight: 700; }
+    .h4 { font-size: 14px; font-weight: 700; }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 13.5px; }
+    .text-muted { color: var(--text-muted); }
+    .font-bold { font-weight: 700; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); }
+    .btn-soft { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-rose { background: var(--rose); color: #fff; }
+    .btn-rose-soft { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+    .btn-icon {
+      min-width: 38px;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 16px;
+    }
+    .btn-link { padding: 4px 6px; font-size: 12.5px; font-weight: 600; color: var(--primary); }
+    .btn-link-danger { color: var(--rose); }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      min-height: 34px;
+      padding: 4px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+    .seg-btn.active-teal { background: var(--teal); color: #fff; }
+    .seg-btn.active-primary { background: var(--primary); color: #fff; }
+
+    .label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    /* 16px prevents iOS Safari auto-zoom on input focus */
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 11px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 16px;
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); }
+    .textarea { min-height: 96px; resize: vertical; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .badge-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .badge-teal { background: var(--teal-soft); color: var(--teal); border-color: var(--teal-border); }
+    .badge-violet { background: var(--violet-soft); color: var(--violet); border-color: var(--violet-border); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); border-color: var(--rose-border); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+    .badge-muted { background: var(--surface-2); color: var(--text-muted); border-color: var(--border); }
+
+    .banner {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .banner-violet { background: var(--violet-soft); border-color: var(--violet-border); color: var(--violet); }
+    .banner-amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+    .banner-rose { background: var(--rose-soft); border-color: var(--rose-border); color: var(--rose); }
+    .banner-primary { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
+    .banner-muted { background: var(--surface-2); border-color: var(--border-strong); color: var(--text-muted); }
+
+    .progress-track { width: 100%; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.2s; }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td { padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Weekly Chart */
+    .chart-wrap {
+      position: relative;
+      height: 184px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 24px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .chart-col { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; position: relative; z-index: 2; }
+    .chart-col.weekend-col { opacity: 0.72; }
+    .chart-bar-track { width: 100%; max-width: 36px; height: 116px; background: var(--surface-2); border-radius: 7px 7px 0 0; display: flex; align-items: flex-end; overflow: hidden; }
+    .chart-bar { width: 100%; border-radius: 7px 7px 0 0; }
+    .chart-ref-line { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--teal); pointer-events: none; z-index: 3; display: flex; justify-content: flex-end; }
+
+    /* Calendar */
+    .cal-month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .cal-cell {
+      min-height: 70px;
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      text-align: left;
+      overflow: hidden;
+    }
+    .cal-cell.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .cal-cell.today:not(.selected) { border-color: var(--primary); background: var(--primary-soft); }
+    .cal-cell.off-holiday:not(.selected) { background: var(--violet-soft); border-color: var(--violet-border); }
+    .cal-cell.off-vacation:not(.selected) { background: var(--amber-soft); border-color: var(--amber-border); }
+    .cal-cell.off-sick:not(.selected) { background: var(--rose-soft); border-color: var(--rose-border); }
+    .cal-cell.off-weekend:not(.selected) { background: var(--surface-2); opacity: 0.8; }
+    .cal-pill { width: 100%; font-size: 10px; font-weight: 600; padding: 1px 4px; border-radius: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Modals: STRICTLY display:none when closed so nothing ever blocks touches */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.6);
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .modal-card.wide { max-width: 720px; }
+    .modal-head { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-body { padding: 18px; max-height: 80vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+    .toast-wrap { position: fixed; bottom: 20px; right: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    @media (max-width: 920px) { .toast-wrap { bottom: 76px; } }
+    .toast { padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #fff; background: #0f172a; box-shadow: var(--shadow-lg); }
+    .toast.success { background: var(--emerald); }
+    .toast.error { background: var(--rose); }
+    .toast.warning { background: var(--amber); }
+
+    .dropzone { border: 2px dashed var(--border-strong); border-radius: var(--radius-md); padding: 18px; text-align: center; cursor: pointer; background: var(--surface-2); }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== DESKTOP SIDEBAR ==================== -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">W</div>
+      <div>
+        <div class="font-bold" style="font-size:15px;">WorkDesk</div>
+        <div class="text-xs text-muted" data-i18n="localWorkspace">Lokaler Arbeitsbereich</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <button type="button" class="nav-btn" data-action="nav" data-view="dashboard"><span data-i18n="navDashboard">Übersicht</span></button>
+      <button type="button" class="nav-btn" data-action="nav" data-view="hours"><span data-i18n="navHours">Arbeitszeiten</span></button>
+      <button type="button" class="nav-btn" data-action="nav" data-view="appointments"><span data-i18n="navAppointments">Termine</span></button>
+      <button type="button" class="nav-btn" data-action="nav" data-view="timeoff"><span data-i18n="navTimeOff">Abwesenheiten</span><span id="nav-vac-badge" class="nav-badge">30d</span></button>
+      <button type="button" class="nav-btn" data-action="nav" data-view="tasks"><span data-i18n="navTasks">Aufgaben</span><span id="nav-task-badge" class="nav-badge">0</span></button>
+      <button type="button" class="nav-btn" data-action="nav" data-view="reminders"><span data-i18n="navReminders">Erinnerungen</span><span id="nav-rem-badge" class="nav-badge">0</span></button>
+    </nav>
+    <div class="sidebar-footer">
+      <button type="button" class="btn btn-outline" style="width:100%;" data-action="open-settings" data-i18n="backupSettings">Einstellungen &amp; Backup</button>
+      <div class="flex items-center justify-between text-xs text-muted" style="padding:0 4px;">
+        <span id="storage-status-label" data-i18n="storedLocally">Lokal gespeichert</span>
+        <span style="color:var(--emerald); font-weight:600;" data-i18n="offlineReady">Offline-fähig</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN WRAPPER ==================== -->
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="flex items-center gap-2 truncate">
+        <div class="brand-icon mobile-only" style="width:30px;height:30px;font-size:14px;">W</div>
+        <div class="truncate">
+          <div id="header-view-title" class="font-bold truncate" style="font-size:16px;">Übersicht</div>
+          <div id="header-date" class="text-xs text-muted truncate">...</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="header-timer-pill" class="badge badge-primary hidden tabular" data-action="nav" data-view="hours" style="padding:6px 10px; font-size:12px;">00:00:00</button>
+        <div class="segmented">
+          <button type="button" class="seg-btn lang-btn-en" data-action="set-lang" data-val="en">EN</button>
+          <button type="button" class="seg-btn lang-btn-de" data-action="set-lang" data-val="de">DE</button>
+        </div>
+        <button type="button" class="btn-icon" data-action="open-settings" aria-label="Settings">&#9881;</button>
+        <button type="button" class="btn-icon" data-action="toggle-theme" aria-label="Theme" id="theme-btn">&#9790;</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Dismissible Diagnostic Error Banner -->
+      <div id="global-error-banner" class="banner banner-rose hidden">
+        <span id="global-error-text"></span>
+        <button type="button" class="btn-link btn-link-danger" data-action="dismiss-error">&times;</button>
+      </div>
+
+      <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+      <section id="view-dashboard" class="view-section stack">
+        <div id="dash-off-banner" class="hidden"></div>
+
+        <div class="grid grid-4">
+          <div class="card card-sm">
+            <div class="flex items-center justify-between gap-1">
+              <span class="kpi-label" data-i18n="kpiHoursToday">Stunden heute</span>
+              <span id="kpi-mode-pill" class="badge badge-primary">Büro</span>
+            </div>
+            <div id="kpi-hours-today" class="kpi-value tabular">0,00h</div>
+            <div id="kpi-hours-sub" class="kpi-sub"></div>
+          </div>
+          <div class="card card-sm">
+            <div class="kpi-label" data-i18n="kpiWeeklyHours">Wochenstunden</div>
+            <div id="kpi-hours-week" class="kpi-value tabular">0,00h</div>
+            <div class="kpi-sub" data-i18n="thisWeek">diese Woche</div>
+          </div>
+          <div class="card card-sm">
+            <div class="kpi-label" data-i18n="kpiOpenTasks">Offene Aufgaben</div>
+            <div id="kpi-open-tasks" class="kpi-value tabular">0</div>
+            <div id="kpi-high-tasks" class="kpi-sub"></div>
+          </div>
+          <div class="card card-sm">
+            <div class="kpi-label" data-i18n="kpiTodayMeetings">Termine heute</div>
+            <div id="kpi-today-appts" class="kpi-value tabular">0</div>
+            <div id="kpi-active-rems" class="kpi-sub"></div>
+          </div>
+        </div>
+
+        <!-- Quick Work Timer (Hidden on Weekends & Non-Working Days) -->
+        <div id="dash-timer-card" class="card stack-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="kpi-label" data-i18n="quickWorkTimer">Schnell-Timer</span>
+                <button type="button" id="dash-ho-toggle" class="badge badge-primary" data-action="toggle-today-ho">Büro</button>
+              </div>
+              <div class="flex items-center gap-3" style="margin-top:6px;">
+                <span id="dash-timer-display" class="tabular font-bold" style="font-size:28px;">00:00:00</span>
+                <input id="dash-timer-project" type="text" class="input" style="max-width:150px; min-height:34px; font-size:14px;" data-action="timer-project-input" value="General" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="dash-btn-start" class="btn btn-primary" data-action="timer-start">Start</button>
+              <button type="button" id="dash-btn-pause" class="btn btn-amber hidden" data-action="timer-pause">Pause</button>
+              <button type="button" id="dash-btn-stop" class="btn btn-emerald hidden" data-action="timer-stop">Stopp &amp; Buchen</button>
+            </div>
+          </div>
+          <div id="dash-ho-bar-wrap" class="hidden" style="padding-top:10px; border-top:1px solid var(--border);">
+            <div class="flex justify-between text-xs font-bold" style="margin-bottom:5px;">
+              <span style="color:var(--teal);" data-i18n="hoDailyCapLabel">Homeoffice 8,00h Limit</span>
+              <span id="dash-ho-bar-text" class="tabular"></span>
+            </div>
+            <div class="progress-track"><div id="dash-ho-bar" class="progress-fill" style="width:0%; background:var(--teal);"></div></div>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card stack-sm">
+            <div class="flex items-center justify-between">
+              <h3 class="h3" data-i18n="todaySchedule">Heutiger Zeitplan</h3>
+              <button type="button" class="btn-link" data-action="nav" data-view="appointments" data-i18n="viewCalendar">Kalender</button>
+            </div>
+            <div id="dash-schedule-list" class="stack-sm"></div>
+          </div>
+          <div class="card stack-sm">
+            <div class="flex items-center justify-between">
+              <h3 class="h3" data-i18n="priorityTasks">Wichtige Aufgaben</h3>
+              <button type="button" class="btn-link" data-action="nav" data-view="tasks" data-i18n="manageAll">Verwalten</button>
+            </div>
+            <div id="dash-tasks-list" class="stack-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: WORK HOURS ==================== -->
+      <section id="view-hours" class="view-section stack hidden">
+        <div class="card stack-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="h3" data-i18n="workModeHeader">Arbeitsmodus &amp; Tageszeitplan</h3>
+              <p class="text-xs text-muted" data-i18n="workModeSub">Datum wählen für Bürozeiten, Homeoffice (8h-Limit) oder Abwesenheiten.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" class="btn-icon" data-action="shift-hours-date" data-val="-1">&lsaquo;</button>
+              <input id="hours-manage-date" type="date" class="input" style="width:auto;" data-action="hours-date-change" />
+              <button type="button" class="btn btn-outline" style="min-height:38px; padding:4px 10px;" data-action="shift-hours-date" data-val="0" data-i18n="today">Heute</button>
+              <button type="button" class="btn-icon" data-action="shift-hours-date" data-val="1">&rsaquo;</button>
+              <div id="hours-mode-segmented" class="segmented">
+                <button type="button" id="btn-mode-office" class="seg-btn" data-action="set-date-mode" data-val="office" data-i18n="office">Büro</button>
+                <button type="button" id="btn-mode-ho" class="seg-btn" data-action="set-date-mode" data-val="ho" data-i18n="homeOffice">Homeoffice</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Non-weekend Off Lock Banner (Hidden on Weekends & Workdays) -->
+          <div id="hours-off-lock" class="hidden"></div>
+
+          <!-- Office Day Schedule (Hidden on Weekends, Off Days, and HO Days) -->
+          <div id="office-day-panel" style="padding-top:12px; border-top:1px solid var(--border);">
+            <div class="flex flex-wrap items-center justify-between gap-2" style="margin-bottom:10px;">
+              <div>
+                <div class="kpi-label" style="color:var(--primary);" data-i18n="officeScheduleTitle">Büro-Zeitplan (Start- &amp; Endzeit)</div>
+                <div id="office-schedule-status" class="text-xs text-muted"></div>
+              </div>
+              <span class="badge badge-primary tabular" style="padding:5px 10px; font-size:12px;">
+                <span data-i18n="netDuration">Netto</span>: <span id="office-net-preview">08:00 (8,00h)</span>
+              </span>
+            </div>
+            <form id="office-schedule-form" data-action="save-office-schedule" class="grid grid-6" style="align-items:end;">
+              <div><label class="label" data-i18n="startTime">Start</label><input id="office-start" type="time" class="input tabular" value="08:00" required data-action="office-preview" /></div>
+              <div><label class="label" data-i18n="endTime">Ende</label><input id="office-end" type="time" class="input tabular" value="16:20" required data-action="office-preview" /></div>
+              <div><label class="label"><span data-i18n="breakMins">Pause (Min.)</span> <span id="office-break-hint" class="text-xs text-muted"></span></label><input id="office-break" type="number" min="20" class="input tabular" value="20" data-action="office-preview" /></div>
+              <div>
+                <label class="label" data-i18n="project">Projekt</label>
+                <select id="office-project" class="select">
+                  <option value="General">General</option><option value="Client Work">Client Work</option><option value="Development">Development</option><option value="Design">Design</option><option value="Meetings">Meetings</option><option value="Admin">Admin</option>
+                </select>
+              </div>
+              <div><label class="label" data-i18n="notes">Notizen</label><input id="office-note" type="text" class="input" data-i18n-placeholder="officeNotePlaceholder" placeholder="Notizen..." /></div>
+              <div><button id="office-save-btn" type="submit" class="btn btn-primary" style="width:100%;">Speichern</button></div>
+            </form>
+          </div>
+
+          <!-- Home Office 8h Cap Progress (Hidden on Weekends, Off Days, and Office Days) -->
+          <div id="hours-ho-cap-panel" class="hidden" style="padding-top:12px; border-top:1px solid var(--border);">
+            <div class="flex justify-between text-xs font-bold" style="margin-bottom:5px;">
+              <span id="hours-ho-cap-label" style="color:var(--teal);">Homeoffice 8,00h Limit</span>
+              <span id="hours-ho-cap-stats" class="tabular"></span>
+            </div>
+            <div class="progress-track"><div id="hours-ho-cap-bar" class="progress-fill" style="width:0%; background:var(--teal);"></div></div>
+          </div>
+        </div>
+
+        <div class="grid grid-12">
+          <!-- Live Timer Card (Hidden on Weekends & Non-Working Days) -->
+          <div id="hours-timer-card" class="card col-5 stack-sm">
+            <div class="flex items-center justify-between">
+              <span class="kpi-label" data-i18n="liveWorkTimer">Live-Timer</span>
+              <span id="hours-timer-status" class="badge badge-muted">Bereit</span>
+            </div>
+            <div id="hours-timer-display" class="tabular font-bold" style="font-size:36px;">00:00:00</div>
+            <div>
+              <label class="label" data-i18n="projectTag">Projekt</label>
+              <select id="timer-project-select" class="select" data-action="timer-meta-change">
+                <option value="General">General</option><option value="Client Work">Client Work</option><option value="Development">Development</option><option value="Design">Design</option><option value="Meetings">Meetings</option><option value="Admin">Admin</option>
+              </select>
+            </div>
+            <div><label class="label" data-i18n="sessionNote">Notiz</label><input id="timer-note-input" type="text" class="input" data-action="timer-meta-change" data-i18n-placeholder="workingOnPlaceholder" placeholder="Woran arbeiten Sie?" /></div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="hours-btn-start" class="btn btn-primary flex-1" data-action="timer-start">Start</button>
+              <button type="button" id="hours-btn-pause" class="btn btn-amber flex-1 hidden" data-action="timer-pause">Pause</button>
+              <button type="button" id="hours-btn-stop" class="btn btn-emerald flex-1 hidden" data-action="timer-stop">Stopp &amp; Buchen</button>
+            </div>
+          </div>
+
+          <!-- Weekly Hours Chart -->
+          <div id="hours-chart-card" class="card col-7 stack-sm">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="h3" data-i18n="weeklyHoursTitle">Wochenstunden</h3>
+                <div id="chart-week-range" class="text-xs text-muted"></div>
+              </div>
+              <div style="text-align:right;">
+                <div id="weekly-total-hours" class="tabular font-bold" style="font-size:20px; color:var(--primary);">0,00h</div>
+                <div class="text-xs text-muted" data-i18n="totalLogged">Gesamt erfasst</div>
+              </div>
+            </div>
+            <div id="weekly-chart" class="chart-wrap"></div>
+          </div>
+        </div>
+
+        <!-- Time Logs Table -->
+        <div class="card stack-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="h3" data-i18n="timeLogs">Zeiteinträge</h3>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="btn btn-primary" data-action="open-timelog-modal" data-i18n="manualEntryBtn">+ Manueller Eintrag</button>
+              <button type="button" class="btn btn-soft" data-action="open-import-csv" data-i18n="importCSVBtn">CSV importieren</button>
+              <button type="button" class="btn btn-outline" data-action="open-export-csv" data-i18n="exportCSVBtn">CSV exportieren</button>
+            </div>
+          </div>
+          <div class="grid grid-3">
+            <div><label class="label" data-i18n="fromDate">Von</label><input id="filter-log-from" type="date" class="input" data-action="filter-logs" /></div>
+            <div><label class="label" data-i18n="toDate">Bis</label><input id="filter-log-to" type="date" class="input" data-action="filter-logs" /></div>
+            <div>
+              <label class="label" data-i18n="project">Projekt</label>
+              <select id="filter-log-project" class="select" data-action="filter-logs">
+                <option value="ALL" data-i18n="allProjects">Alle Projekte</option>
+                <option value="General">General</option><option value="Client Work">Client Work</option><option value="Development">Development</option><option value="Design">Design</option><option value="Meetings">Meetings</option><option value="Admin">Admin</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="colDate">Datum</th><th data-i18n="colMode">Modus</th><th data-i18n="colTime">Zeit</th>
+                  <th data-i18n="colProject">Projekt</th><th data-i18n="colDuration">Dauer</th><th data-i18n="colNotes">Notizen</th>
+                  <th style="text-align:right;" data-i18n="colActions">Aktionen</th>
+                </tr>
+              </thead>
+              <tbody id="time-logs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: CALENDAR ==================== -->
+      <section id="view-appointments" class="view-section stack hidden">
+        <div class="card card-sm flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button type="button" class="btn-icon" data-action="cal-nav" data-val="-1">&lsaquo;</button>
+            <button type="button" class="btn btn-outline" style="min-height:38px;" data-action="cal-today" data-i18n="today">Heute</button>
+            <button type="button" class="btn-icon" data-action="cal-nav" data-val="1">&rsaquo;</button>
+            <h3 id="cal-header-label" class="h3" style="margin-left:4px;">Monat</h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="segmented">
+              <button type="button" id="btn-cal-day" class="seg-btn" data-action="cal-mode" data-val="day" data-i18n="calDay">Tag</button>
+              <button type="button" id="btn-cal-week" class="seg-btn" data-action="cal-mode" data-val="week" data-i18n="calWeek">Woche</button>
+              <button type="button" id="btn-cal-month" class="seg-btn" data-action="cal-mode" data-val="month" data-i18n="calMonth">Monat</button>
+            </div>
+            <button type="button" class="btn btn-primary" data-action="open-appt-modal" data-i18n="newAppointmentBtn">+ Termin</button>
+          </div>
+        </div>
+        <div id="calendar-view-container"></div>
+      </section>
+
+      <!-- ==================== VIEW 4: TIME OFF & BERLIN HOLIDAYS ==================== -->
+      <section id="view-timeoff" class="view-section stack hidden">
+        <div class="card card-sm flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="h3" data-i18n="timeOffTitle">Abwesenheiten &amp; Berliner Feiertage</h3>
+            <p class="text-xs text-muted" data-i18n="timeOffSub">Wochenenden, Feiertage, Urlaub und Krankheitstage sind strikt arbeitsfrei.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="label" style="margin:0;" data-i18n="yearLabel">Jahr</label>
+            <select id="timeoff-year-select" class="select" style="width:auto;" data-action="timeoff-year-change">
+              <option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option><option value="2031">2031</option><option value="2032">2032</option><option value="2033">2033</option><option value="2034">2034</option><option value="2035">2035</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-4">
+          <div class="card card-sm">
+            <div class="flex justify-between items-center">
+              <span class="kpi-label" data-i18n="vacAllowance">Jahresurlaub</span>
+              <button type="button" class="btn-link" data-action="open-settings" title="Settings">&#9881;</button>
+            </div>
+            <div id="to-kpi-allow" class="kpi-value tabular">30</div>
+            <div class="kpi-sub" data-i18n="adjustInSettings">In Einstellungen ändern</div>
+          </div>
+          <div class="card card-sm">
+            <div class="kpi-label" data-i18n="vacUsed">Urlaub genutzt</div>
+            <div id="to-kpi-used" class="kpi-value tabular" style="color:var(--amber);">0</div>
+            <div class="kpi-sub" data-i18n="netWorkdaysExcl">Netto-Arbeitstage</div>
+          </div>
+          <div class="card card-sm">
+            <div class="kpi-label" data-i18n="vacRemaining">Resturlaub</div>
+            <div id="to-kpi-rem" class="kpi-value tabular" style="color:var(--emerald);">30</div>
+            <div class="kpi-sub" data-i18n="daysAvailable">Tage frei</div>
+          </div>
+          <div class="card card-sm">
+            <div class="kpi-label" data-i18n="sickDaysTotal">Krankheitstage</div>
+            <div id="to-kpi-sick" class="kpi-value tabular" style="color:var(--rose);">0</div>
+            <div id="to-kpi-sick-sub" class="kpi-sub"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card stack-sm">
+            <div class="flex items-center justify-between">
+              <h3 class="h3" style="color:var(--amber);" data-i18n="vacationSection">Urlaub</h3>
+              <button type="button" class="btn btn-amber" data-action="open-vac-modal" data-i18n="addVacationBtn">+ Urlaub</button>
+            </div>
+            <div id="vacation-list" class="stack-sm"></div>
+          </div>
+          <div class="card stack-sm">
+            <div class="flex items-center justify-between">
+              <h3 class="h3" style="color:var(--rose);" data-i18n="sickSection">Krankheitstage</h3>
+              <button type="button" class="btn btn-rose" data-action="open-sick-modal" data-i18n="addSickBtn">+ Krank</button>
+            </div>
+            <div id="sick-list" class="stack-sm"></div>
+          </div>
+        </div>
+
+        <div class="card stack-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="h3" style="color:var(--violet);" data-i18n="berlinHolidaysTitle">Berliner Feiertage</h3>
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="flex items-center gap-2 text-xs font-bold"><input id="berlin-auto-toggle" type="checkbox" data-action="toggle-berlin-holidays" /><span data-i18n="enableBerlinAuto">Berliner Feiertage aktiv</span></label>
+              <button type="button" class="btn btn-soft" data-action="open-holiday-modal" data-i18n="addCustomHolidayBtn">+ Eigener Feiertag</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th data-i18n="colDate">Datum</th><th data-i18n="colWeekday">Wochentag</th><th data-i18n="colHolidayName">Feiertag</th><th data-i18n="colType">Typ</th><th style="text-align:right;" data-i18n="colActions">Aktionen</th></tr></thead>
+              <tbody id="holidays-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: TASKS ==================== -->
+      <section id="view-tasks" class="view-section stack hidden">
+        <div class="card card-sm flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 flex-1">
+            <input id="task-search" type="text" class="input" style="max-width:210px;" data-action="filter-tasks" data-i18n-placeholder="searchTasksPlaceholder" placeholder="Aufgaben suchen..." />
+            <select id="task-filter-priority" class="select" style="width:auto;" data-action="filter-tasks">
+              <option value="ALL" data-i18n="allPriorities">Alle Prioritäten</option>
+              <option value="High" data-i18n="prioHigh">Hoch</option><option value="Medium" data-i18n="prioMedium">Mittel</option><option value="Low" data-i18n="prioLow">Niedrig</option>
+            </select>
+            <select id="task-filter-status" class="select" style="width:auto;" data-action="filter-tasks">
+              <option value="ALL" data-i18n="allStatuses">Alle Status</option>
+              <option value="To Do" data-i18n="statusTodo">Offen</option><option value="In Progress" data-i18n="statusInProgress">In Arbeit</option><option value="Done" data-i18n="statusDone">Erledigt</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="segmented">
+              <button type="button" id="btn-task-list" class="seg-btn" data-action="task-mode" data-val="list" data-i18n="viewList">Liste</button>
+              <button type="button" id="btn-task-kanban" class="seg-btn" data-action="task-mode" data-val="kanban" data-i18n="viewKanban">Kanban</button>
+            </div>
+            <button type="button" class="btn btn-primary" data-action="open-task-modal" data-i18n="newTaskBtn">+ Aufgabe</button>
+          </div>
+        </div>
+        <div id="tasks-container"></div>
+      </section>
+
+      <!-- ==================== VIEW 6: REMINDERS ==================== -->
+      <section id="view-reminders" class="view-section stack hidden">
+        <div class="card card-sm flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="h3" data-i18n="remindersHeader">Erinnerungen &amp; Wecker</h3>
+            <p class="text-xs text-muted" data-i18n="remindersSub">Hinweise mit Ton und Schlummerfunktion.</p>
+          </div>
+          <button type="button" class="btn btn-primary" data-action="open-rem-modal" data-i18n="newReminderBtn">+ Erinnerung</button>
+        </div>
+        <div id="reminders-list" class="grid grid-2"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MOBILE BOTTOM TAB BAR ==================== -->
+  <nav class="mobile-nav">
+    <div class="mobile-nav-grid">
+      <button type="button" class="mob-btn" data-action="nav" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span data-i18n="navDashboardShort">Start</span>
+      </button>
+      <button type="button" class="mob-btn" data-action="nav" data-view="hours">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span data-i18n="navHoursShort">Zeiten</span>
+      </button>
+      <button type="button" class="mob-btn" data-action="nav" data-view="appointments">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span data-i18n="navAppointmentsShort">Kal</span>
+      </button>
+      <button type="button" class="mob-btn" data-action="nav" data-view="timeoff">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <span data-i18n="navTimeOffShort">Frei</span>
+      </button>
+      <button type="button" class="mob-btn" data-action="nav" data-view="tasks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span data-i18n="navTasks">Aufgaben</span>
+      </button>
+      <button type="button" class="mob-btn" data-action="nav" data-view="reminders">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span data-i18n="navRemindersShort">Wecker</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== GENERIC MODAL ==================== -->
+  <div id="modal-backdrop" class="modal-backdrop" data-action="backdrop-close">
+    <div id="modal-card" class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title" class="h3">Modal</h3>
+        <button type="button" class="btn-icon" data-action="close-modal">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== REMINDER ALERT MODAL ==================== -->
+  <div id="reminder-alert-backdrop" class="modal-backdrop">
+    <div class="modal-card" style="border:2px solid var(--primary); padding:18px;">
+      <div class="kpi-label" style="color:var(--primary);" data-i18n="reminderDue">Erinnerung fällig</div>
+      <h3 id="alert-rem-title" class="h3" style="margin-top:4px; font-size:18px;"></h3>
+      <p id="alert-rem-notes" class="text-sm text-muted" style="margin-top:4px;"></p>
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+        <div class="grid grid-3" style="gap:8px; margin-bottom:10px;">
+          <button type="button" class="btn btn-outline" data-action="snooze-rem" data-val="5">+5m</button>
+          <button type="button" class="btn btn-outline" data-action="snooze-rem" data-val="15">+15m</button>
+          <button type="button" class="btn btn-outline" data-action="snooze-rem" data-val="60">+1h</button>
+        </div>
+        <button type="button" class="btn btn-primary" style="width:100%;" data-action="dismiss-rem" data-i18n="markCompleteDismiss">Erledigt / Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-wrap"></div>
+  <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" data-action="import-json-file" />
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. GLOBAL DIAGNOSTIC ERROR HANDLER
+         ======================================================================== */
+      window.onerror = function (msg, src, line) {
+        var b = document.getElementById('global-error-banner');
+        var tEl = document.getElementById('global-error-text');
+        if (b && tEl) {
+          tEl.textContent = 'Error: ' + msg + (line ? ' (Line ' + line + ')' : '');
+          b.classList.remove('hidden');
+        }
+        return false;
+      };
+
+      /* ========================================================================
+         2. CORE UTILITIES (DEFINED ONCE, ZERO DUPLICATES, iOS-SAFE)
+         ======================================================================== */
+      var STORAGE_KEY = 'workdesk_v6_data';
+      var HO_LIMIT_MINS = 480;
+      var HO_WARN_MINS = 465;
+      var memoryFallback = {};
+      var usingMemoryFallback = false;
+
+      function uid() {
+        return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      var safeStorage = {
+        getItem: function (key) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch (e) {
+            usingMemoryFallback = true;
+            return Object.prototype.hasOwnProperty.call(memoryFallback, key) ? memoryFallback[key] : null;
+          }
+        },
+        setItem: function (key, val) {
+          try {
+            window.localStorage.setItem(key, String(val));
+          } catch (e) {
+            usingMemoryFallback = true;
+            memoryFallback[key] = String(val);
+          }
+        },
+        removeItem: function (key) {
+          try {
+            window.localStorage.removeItem(key);
+          } catch (e) {
+            usingMemoryFallback = true;
+            delete memoryFallback[key];
+          }
+        }
+      };
+
+      function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+      function formatYMD(d) {
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+
+      function parseYMD(ymd) {
+        if (!ymd || typeof ymd !== 'string') return new Date();
+        var p = ymd.split('-');
+        return new Date(Number(p[0]) || 2026, (Number(p[1]) || 1) - 1, Number(p[2]) || 1);
+      }
+
+      function addDays(ymd, n) {
+        var d = parseYMD(ymd);
+        d.setDate(d.getDate() + n);
+        return formatYMD(d);
+      }
+
+      function getDayOfWeek(ymd) {
+        return parseYMD(ymd).getDay(); // 0=Sun, 6=Sat
+      }
+
+      function getWeekYMDList(ymd) {
+        var dow = getDayOfWeek(ymd);
+        var diffToMon = dow === 0 ? -6 : 1 - dow;
+        var mon = addDays(ymd, diffToMon);
+        var arr = [];
+        for (var i = 0; i < 7; i++) arr.push(addDays(mon, i));
+        return arr;
+      }
+
+      function parseYMDHM(ymd, hm) {
+        var d = parseYMD(ymd);
+        var p = (hm || '00:00').split(':');
+        d.setHours(Number(p[0]) || 0, Number(p[1]) || 0, 0, 0);
+        return d.getTime();
+      }
+
+      function timeStrToMins(str) {
+        if (!str || str.indexOf(':') === -1) return 0;
+        var p = str.split(':');
+        return (Number(p[0]) || 0) * 60 + (Number(p[1]) || 0);
+      }
+
+      function minsToTimeStr(mins) {
+        var c = Math.max(0, Math.min(23 * 60 + 59, Math.round(mins)));
+        return pad2(Math.floor(c / 60)) + ':' + pad2(c % 60);
+      }
+
+      function formatDurationHMS(ms) {
+        var s = Math.max(0, Math.floor(ms / 1000));
+        return pad2(Math.floor(s / 3600)) + ':' + pad2(Math.floor((s % 3600) / 60)) + ':' + pad2(s % 60);
+      }
+
+      function formatMinsToHours(mins) {
+        var h = Math.floor(mins / 60), m = Math.round(mins % 60);
+        return h === 0 ? m + 'm' : m === 0 ? h + 'h' : h + 'h ' + m + 'm';
+      }
+
+      function escapeHTML(str) {
+        return String(str == null ? '' : str).replace(/[&<>"']/g, function (m) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+        });
+      }
+
+      /* ========================================================================
+         3. BILINGUAL I18N (DE DEFAULT / EN)
+         ======================================================================== */
+      var I18N = {
+        de: {
+          localWorkspace: 'Lokaler Arbeitsbereich', navDashboard: 'Übersicht', navDashboardShort: 'Start',
+          navHours: 'Arbeitszeiten', navHoursShort: 'Zeiten', navAppointments: 'Termine', navAppointmentsShort: 'Kal',
+          navTimeOff: 'Abwesenheiten', navTimeOffShort: 'Frei', navTasks: 'Aufgaben', navReminders: 'Erinnerungen', navRemindersShort: 'Wecker',
+          backupSettings: 'Einstellungen & Backup', storedLocally: 'Lokal gespeichert', offlineReady: 'Offline-fähig',
+          kpiHoursToday: 'Stunden heute', kpiWeeklyHours: 'Wochenstunden', kpiOpenTasks: 'Offene Aufgaben', kpiTodayMeetings: 'Termine heute',
+          thisWeek: 'diese Woche', highPriority: 'hohe Priorität', activeReminders: 'aktive Erinnerungen',
+          quickWorkTimer: 'Schnell-Timer', start: 'Start', pause: 'Pause', resume: 'Fortsetzen', stopLog: 'Stopp & Buchen',
+          hoDailyCapLabel: 'Homeoffice 8,00h Limit', hoLimitReached: '8h HO-Limit erreicht', remaining: 'verbleibend',
+          todaySchedule: 'Heutiger Zeitplan', viewCalendar: 'Kalender', priorityTasks: 'Wichtige Aufgaben', manageAll: 'Verwalten',
+          noScheduleToday: 'Heute keine Termine.', allCaughtUp: 'Alles erledigt! Keine offenen Aufgaben.',
+          workModeHeader: 'Arbeitsmodus & Tageszeitplan', workModeSub: 'Datum wählen für Bürozeiten, Homeoffice (8h-Limit) oder Abwesenheiten.',
+          today: 'Heute', office: 'Büro', homeOffice: 'Homeoffice',
+          officeScheduleTitle: 'Büro-Zeitplan (Start- & Endzeit)',
+          officeScheduleNew: 'Noch keine Bürozeit für dieses Datum gespeichert.',
+          officeScheduleExisting: 'Gespeicherter Büro-Eintrag wird bearbeitet.',
+          netDuration: 'Netto', startTime: 'Start', endTime: 'Ende', breakMins: 'Pause (Min.)',
+          project: 'Projekt', notes: 'Notizen', officeNotePlaceholder: 'Notizen...', saveOfficeTimes: 'Bürozeit speichern', updateOfficeTimes: 'Bürozeit aktualisieren',
+          liveWorkTimer: 'Live-Timer', idle: 'Bereit', running: 'Läuft', paused: 'Pausiert',
+          projectTag: 'Projekt', sessionNote: 'Notiz', workingOnPlaceholder: 'Woran arbeiten Sie?',
+          weeklyHoursTitle: 'Wochenstunden', totalLogged: 'Gesamt erfasst',
+          timeLogs: 'Zeiteinträge', manualEntryBtn: '+ Manueller Eintrag', importCSVBtn: 'CSV importieren', exportCSVBtn: 'CSV exportieren',
+          fromDate: 'Von', toDate: 'Bis', allProjects: 'Alle Projekte',
+          colDate: 'Datum', colMode: 'Modus', colTime: 'Zeit', colProject: 'Projekt', colDuration: 'Dauer', colNotes: 'Notizen', colActions: 'Aktionen',
+          colWeekday: 'Wochentag', colHolidayName: 'Feiertag', colType: 'Typ',
+          noLogsFound: 'Keine Zeiteinträge gefunden.', edit: 'Bearbeiten', delete: 'Löschen', save: 'Speichern', cancel: 'Abbrechen',
+          calDay: 'Tag', calWeek: 'Woche', calMonth: 'Monat', newAppointmentBtn: '+ Termin',
+          selectedDayAgenda: 'Tagesübersicht', noApptsDate: 'Keine Termine an diesem Tag.',
+          timeOffTitle: 'Abwesenheiten & Berliner Feiertage', timeOffSub: 'Wochenenden, Feiertage, Urlaub und Krankheitstage sind strikt arbeitsfrei.',
+          yearLabel: 'Jahr', vacAllowance: 'Jahresurlaub', adjustInSettings: 'In Einstellungen ändern',
+          vacUsed: 'Urlaub genutzt', netWorkdaysExcl: 'Netto-Arbeitstage', vacRemaining: 'Resturlaub', daysAvailable: 'Tage frei', sickDaysTotal: 'Krankheitstage',
+          vacationSection: 'Urlaub', addVacationBtn: '+ Urlaub', sickSection: 'Krankheitstage', addSickBtn: '+ Krank',
+          berlinHolidaysTitle: 'Berliner Feiertage', enableBerlinAuto: 'Berliner Feiertage aktiv', addCustomHolidayBtn: '+ Eigener Feiertag',
+          noVacations: 'Keine Urlaubseinträge für dieses Jahr.', noSickDays: 'Keine Krankheitstage für dieses Jahr.',
+          typeBerlin: 'Berlin Gesetzlich', typeCustom: 'Eigener',
+          weekendLabel: 'Wochenende', weekendShort: 'WE', weekendDesc: 'Keine Arbeit am Wochenende',
+          holidayLabel: 'Feiertag', holidayShort: 'Feiertag', vacationLabel: 'Urlaub', vacationShort: 'Urlaub', sickLabel: 'Krank', sickShort: 'Krank',
+          noWorkPrefix: 'An diesem Tag wird nicht gearbeitet', workBlockedErr: 'Arbeiten ist gesperrt:',
+          searchTasksPlaceholder: 'Aufgaben suchen...', allPriorities: 'Alle Prioritäten', prioHigh: 'Hoch', prioMedium: 'Mittel', prioLow: 'Niedrig',
+          allStatuses: 'Alle Status', statusTodo: 'Offen', statusInProgress: 'In Arbeit', statusDone: 'Erledigt',
+          viewList: 'Liste', viewKanban: 'Kanban', newTaskBtn: '+ Aufgabe', noTasksFilter: 'Keine Aufgaben gefunden.', noTasksCol: 'Keine Aufgaben',
+          remindersHeader: 'Erinnerungen & Wecker', remindersSub: 'Hinweise mit Ton und Schlummerfunktion.', newReminderBtn: '+ Erinnerung',
+          noReminders: 'Keine Erinnerungen.', completed: 'Erledigt', markDone: 'Erledigt', reactivate: 'Aktivieren',
+          reminderDue: 'Erinnerung fällig', markCompleteDismiss: 'Erledigt / Schließen',
+          editTimeEntry: 'Zeiteintrag bearbeiten', manualTimeEntry: 'Manueller Zeiteintrag', saveEntry: 'Speichern', capToRemaining: 'Auf Restzeit kappen',
+          hoExceedMsg: 'Überschreitet 8,00h Homeoffice-Limit! Verbleibend:', endAfterStartErr: 'Endzeit muss nach Startzeit (abzgl. Pause) liegen',
+          importCSVTitle: 'Arbeitszeiten importieren (CSV)', csvDropPrompt: 'Tippen zum Auswählen einer .csv-Datei (, oder ;)',
+          csvPastePlaceholder: 'Oder CSV-Text hier einfügen...', parsePastedCSV: 'CSV-Text prüfen',
+          downloadSampleCSV: 'Beispiel-CSV laden', copySampleCSV: 'Beispiel-CSV kopieren', autoCapHO: 'HO automatisch bei 8h kappen', confirmImport: 'Import bestätigen',
+          exportCSVTitle: 'Arbeitszeiten exportieren (CSV)', copyText: 'In Zwischenablage kopieren', downloadFile: 'Datei herunterladen',
+          settingsTitle: 'Einstellungen & Backup', exportJSON: 'JSON exportieren', copyJSON: 'JSON kopieren', importJSON: 'JSON importieren', pasteJSON: 'JSON einfügen',
+          loadSampleBtn: 'Beispieldaten laden (Werktage)', clearAllBtn: 'Alle Daten löschen', runSelfTestBtn: 'Selbsttest ausführen',
+          minBreakLabel: 'Minimale Pausenzeit (Min.)', minBreakHint: 'Min.', minUnit: 'Min.',
+          minBreakErr: 'Pause muss mindestens', applyMinBreak: 'Minimum übernehmen',
+          vacAllowanceSetting: 'Jahresurlaubstage (Tage/Jahr)',
+          weekdaysShort: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
+          months: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+          workdaysUnit: 'Arbeitstage', calDaysUnit: 'Kalendertage'
+        },
+        en: {
+          localWorkspace: 'Local Workspace', navDashboard: 'Dashboard', navDashboardShort: 'Home',
+          navHours: 'Work Hours', navHoursShort: 'Hours', navAppointments: 'Calendar', navAppointmentsShort: 'Cal',
+          navTimeOff: 'Time Off', navTimeOffShort: 'Off', navTasks: 'Tasks', navReminders: 'Reminders', navRemindersShort: 'Alerts',
+          backupSettings: 'Settings & Backup', storedLocally: 'Local Storage', offlineReady: 'Offline Ready',
+          kpiHoursToday: 'Hours Today', kpiWeeklyHours: 'Weekly Hours', kpiOpenTasks: 'Open Tasks', kpiTodayMeetings: "Today's Meetings",
+          thisWeek: 'this week', highPriority: 'high priority', activeReminders: 'active reminders',
+          quickWorkTimer: 'Quick Work Timer', start: 'Start', pause: 'Pause', resume: 'Resume', stopLog: 'Stop & Log',
+          hoDailyCapLabel: 'Home Office 8.00h Cap', hoLimitReached: '8h HO Limit Reached', remaining: 'remaining',
+          todaySchedule: "Today's Schedule", viewCalendar: 'Calendar', priorityTasks: 'Priority Tasks', manageAll: 'Manage',
+          noScheduleToday: 'No appointments today.', allCaughtUp: 'All caught up! No open tasks.',
+          workModeHeader: 'Work Mode & Daily Schedule', workModeSub: 'Pick any date to set Office times, toggle Home Office (8h cap), or view Time Off.',
+          today: 'Today', office: 'Office', homeOffice: 'Home Office',
+          officeScheduleTitle: 'Office Day Schedule (Start & End Time)',
+          officeScheduleNew: 'No Office hours logged for this date yet.',
+          officeScheduleExisting: 'Editing saved Office entry for this date.',
+          netDuration: 'Net', startTime: 'Start', endTime: 'End', breakMins: 'Break (min)',
+          project: 'Project', notes: 'Notes', officeNotePlaceholder: 'Office notes...', saveOfficeTimes: 'Save Office Times', updateOfficeTimes: 'Update Office Times',
+          liveWorkTimer: 'Live Work Timer', idle: 'Idle', running: 'Running', paused: 'Paused',
+          projectTag: 'Project', sessionNote: 'Note', workingOnPlaceholder: 'What are you working on?',
+          weeklyHoursTitle: 'Weekly Hours', totalLogged: 'Total Logged',
+          timeLogs: 'Time Logs', manualEntryBtn: '+ Manual Entry', importCSVBtn: 'Import CSV', exportCSVBtn: 'Export CSV',
+          fromDate: 'From', toDate: 'To', allProjects: 'All Projects',
+          colDate: 'Date', colMode: 'Mode', colTime: 'Time', colProject: 'Project', colDuration: 'Duration', colNotes: 'Notes', colActions: 'Actions',
+          colWeekday: 'Weekday', colHolidayName: 'Holiday', colType: 'Type',
+          noLogsFound: 'No time logs found.', edit: 'Edit', delete: 'Delete', save: 'Save', cancel: 'Cancel',
+          calDay: 'Day', calWeek: 'Week', calMonth: 'Month', newAppointmentBtn: '+ New',
+          selectedDayAgenda: 'Day Agenda', noApptsDate: 'No appointments on this date.',
+          timeOffTitle: 'Time Off & Berlin Public Holidays', timeOffSub: 'Weekends, Berlin/Custom Holidays, Vacation, and Sick Days are strictly non-working days.',
+          yearLabel: 'Year', vacAllowance: 'Allowance', adjustInSettings: 'Adjust in Settings',
+          vacUsed: 'Vacation Used', netWorkdaysExcl: 'net workdays', vacRemaining: 'Remaining', daysAvailable: 'days left', sickDaysTotal: 'Sick Days',
+          vacationSection: 'Vacation (Urlaub)', addVacationBtn: '+ Vacation', sickSection: 'Sick Days (Krank)', addSickBtn: '+ Sick Day',
+          berlinHolidaysTitle: 'Berlin Public Holidays', enableBerlinAuto: 'Berlin Auto-Holidays', addCustomHolidayBtn: '+ Custom Holiday',
+          noVacations: 'No vacation entries for this year.', noSickDays: 'No sick days for this year.',
+          typeBerlin: 'Berlin Statutory', typeCustom: 'Custom',
+          weekendLabel: 'Weekend', weekendShort: 'WE', weekendDesc: 'No work on Saturdays & Sundays',
+          holidayLabel: 'Public Holiday', holidayShort: 'Holiday', vacationLabel: 'Vacation', vacationShort: 'Vac', sickLabel: 'Sick Day', sickShort: 'Sick',
+          noWorkPrefix: 'No work on this day', workBlockedErr: 'Work is blocked on this date:',
+          searchTasksPlaceholder: 'Search tasks...', allPriorities: 'All Priorities', prioHigh: 'High', prioMedium: 'Medium', prioLow: 'Low',
+          allStatuses: 'All Statuses', statusTodo: 'To Do', statusInProgress: 'In Progress', statusDone: 'Done',
+          viewList: 'List', viewKanban: 'Kanban', newTaskBtn: '+ Task', noTasksFilter: 'No tasks match your filters.', noTasksCol: 'No tasks',
+          remindersHeader: 'Reminders & Alerts', remindersSub: 'In-app alerts with chime and snooze.', newReminderBtn: '+ Reminder',
+          noReminders: 'No reminders set.', completed: 'Completed', markDone: 'Done', reactivate: 'Reactivate',
+          reminderDue: 'Reminder Due', markCompleteDismiss: 'Dismiss / Complete',
+          editTimeEntry: 'Edit Time Entry', manualTimeEntry: 'Manual Time Entry', saveEntry: 'Save Entry', capToRemaining: 'Cap to remaining',
+          hoExceedMsg: 'Exceeds 8.00h Home Office cap! Remaining:', endAfterStartErr: 'End time must be after start time (minus break)',
+          importCSVTitle: 'Import Work Hours (CSV)', csvDropPrompt: 'Tap to choose a .csv file (supports , and ;)',
+          csvPastePlaceholder: 'Or paste CSV text here...', parsePastedCSV: 'Preview Pasted CSV',
+          downloadSampleCSV: 'Download Sample CSV', copySampleCSV: 'Copy Sample CSV', autoCapHO: 'Auto-cap HO at 8h', confirmImport: 'Confirm Import',
+          exportCSVTitle: 'Export Work Hours (CSV)', copyText: 'Copy to Clipboard', downloadFile: 'Download File',
+          settingsTitle: 'Settings & Backup', exportJSON: 'Export JSON', copyJSON: 'Copy JSON', importJSON: 'Import JSON', pasteJSON: 'Paste JSON',
+          loadSampleBtn: 'Load Sample Data (Weekdays)', clearAllBtn: 'Clear All Data', runSelfTestBtn: 'Run Self-Test',
+          minBreakLabel: 'Minimum Break Time (min)', minBreakHint: 'Min.', minUnit: 'min',
+          minBreakErr: 'Break must be at least', applyMinBreak: 'Apply minimum',
+          vacAllowanceSetting: 'Annual Vacation Days (days/year)',
+          weekdaysShort: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+          workdaysUnit: 'workdays', calDaysUnit: 'cal. days'
+        }
+      };
+
+      function t(key) {
+        var lang = (state && state.lang) || 'de';
+        return (I18N[lang] && I18N[lang][key]) || I18N.de[key] || key;
+      }
+
+      function formatDecHours(h) {
+        return state.lang === 'de' ? h.toFixed(2).replace('.', ',') + 'h' : h.toFixed(2) + 'h';
+      }
+
+      function formatPrettyDate(ymd) {
+        var d = parseYMD(ymd);
+        var wdIdx = (d.getDay() + 6) % 7;
+        var wd = t('weekdaysShort')[wdIdx];
+        var mo = t('months')[d.getMonth()];
+        return state.lang === 'de'
+          ? wd + ', ' + d.getDate() + '. ' + mo + ' ' + d.getFullYear()
+          : wd + ', ' + mo + ' ' + d.getDate() + ', ' + d.getFullYear();
+      }
+
+      /* ========================================================================
+         4. STATE MANAGEMENT & NORMALIZATION
+         ======================================================================== */
+      function getDefaultState() {
+        return {
+          theme: 'light',
+          lang: 'de',
+          berlinHolidaysEnabled: true,
+          vacationAllowance: 30,
+          minBreakMinutes: 20,
+          customHolidays: [],
+          vacations: [],
+          sickDays: [],
+          homeOfficeDates: [],
+          timer: { isRunning: false, isPaused: false, startTime: null, accumulatedMs: 0, project: 'General', note: '' },
+          timeLogs: [],
+          appointments: [],
+          tasks: [],
+          reminders: []
+        };
+      }
+
+      function normalizeState(raw) {
+        var def = getDefaultState();
+        if (!raw || typeof raw !== 'object') return def;
+        return {
+          theme: raw.theme === 'dark' ? 'dark' : 'light',
+          lang: raw.lang === 'en' ? 'en' : 'de',
+          berlinHolidaysEnabled: typeof raw.berlinHolidaysEnabled === 'boolean' ? raw.berlinHolidaysEnabled : true,
+          vacationAllowance: Number.isFinite(Number(raw.vacationAllowance)) ? Math.max(0, Math.min(365, Number(raw.vacationAllowance))) : 30,
+          minBreakMinutes: (raw.minBreakMinutes !== undefined && raw.minBreakMinutes !== null && Number.isFinite(Number(raw.minBreakMinutes))) ? Math.max(0, Math.min(180, Number(raw.minBreakMinutes))) : 20,
+          customHolidays: Array.isArray(raw.customHolidays) ? raw.customHolidays : [],
+          vacations: Array.isArray(raw.vacations) ? raw.vacations : [],
+          sickDays: Array.isArray(raw.sickDays) ? raw.sickDays : [],
+          homeOfficeDates: Array.isArray(raw.homeOfficeDates) ? raw.homeOfficeDates : [],
+          timer: (raw.timer && typeof raw.timer === 'object') ? {
+            isRunning: !!raw.timer.isRunning,
+            isPaused: !!raw.timer.isPaused,
+            startTime: Number.isFinite(raw.timer.startTime) ? raw.timer.startTime : null,
+            accumulatedMs: Number.isFinite(raw.timer.accumulatedMs) ? raw.timer.accumulatedMs : 0,
+            project: typeof raw.timer.project === 'string' ? raw.timer.project : 'General',
+            note: typeof raw.timer.note === 'string' ? raw.timer.note : ''
+          } : def.timer,
+          timeLogs: Array.isArray(raw.timeLogs) ? raw.timeLogs : [],
+          appointments: Array.isArray(raw.appointments) ? raw.appointments : [],
+          tasks: Array.isArray(raw.tasks) ? raw.tasks : [],
+          reminders: Array.isArray(raw.reminders) ? raw.reminders : []
+        };
+      }
+
+      function loadState() {
+        try {
+          var str = safeStorage.getItem(STORAGE_KEY) || safeStorage.getItem('workdesk_v5_data');
+          if (!str) return getDefaultState();
+          return normalizeState(JSON.parse(str));
+        } catch (e) {
+          return getDefaultState();
+        }
+      }
+
+      var state = loadState();
+      function saveState() { safeStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+      var currentView = 'dashboard';
+      var taskViewMode = 'list';
+      var calViewMode = 'month';
+      var selectedCalDate = formatYMD(new Date());
+      var activeTriggeredReminderId = null;
+      var hoWarningShownDate = null;
+      var csvImportParsedRows = [];
+
+      /* ========================================================================
+         5. BERLIN PUBLIC HOLIDAYS & STRICT NON-WORKING DAY ENGINE
+         ======================================================================== */
+      function getEasterSunday(year) {
+        var a = year % 19;
+        var b = Math.floor(year / 100);
+        var c = year % 100;
+        var d = Math.floor(b / 4);
+        var e = b % 4;
+        var f = Math.floor((b + 8) / 25);
+        var g = Math.floor((b - f + 1) / 3);
+        var h = (19 * a + b - d - g + 15) % 30;
+        var i = Math.floor(c / 4);
+        var k = c % 4;
+        var l = (32 + 2 * e + 2 * i - h - k) % 7;
+        var m = Math.floor((a + 11 * h + 22 * l) / 451);
+        var month = Math.floor((h + l - 7 * m + 114) / 31);
+        var day = ((h + l - 7 * m + 114) % 31) + 1;
+        return year + '-' + pad2(month) + '-' + pad2(day);
+      }
+
+      function getBerlinHolidaysForYear(year) {
+        if (!state.berlinHolidaysEnabled) return [];
+        var easter = getEasterSunday(year);
+        var list = [
+          { date: year + '-01-01', de: 'Neujahr', en: "New Year's Day" },
+          { date: year + '-03-08', de: 'Internationaler Frauentag', en: "International Women's Day" },
+          { date: addDays(easter, -2), de: 'Karfreitag', en: 'Good Friday' },
+          { date: addDays(easter, 1), de: 'Ostermontag', en: 'Easter Monday' },
+          { date: year + '-05-01', de: 'Tag der Arbeit', en: 'Labour Day' },
+          { date: addDays(easter, 39), de: 'Christi Himmelfahrt', en: 'Ascension Day' },
+          { date: addDays(easter, 50), de: 'Pfingstmontag', en: 'Whit Monday' },
+          { date: year + '-10-03', de: 'Tag der Deutschen Einheit', en: 'German Unity Day' },
+          { date: year + '-12-25', de: '1. Weihnachtstag', en: 'Christmas Day' },
+          { date: year + '-12-26', de: '2. Weihnachtstag', en: 'Second Day of Christmas' }
+        ];
+        if (year === 2025) list.push({ date: '2025-05-08', de: 'Tag der Befreiung (Berlin)', en: '80th Anniversary of Liberation (Berlin)' });
+        if (year === 2028) list.push({ date: '2028-06-17', de: '75. Jahrestag 17. Juni (Berlin)', en: '75th Anniversary of 1953 Uprising (Berlin)' });
+        return list.map(function (h) {
+          return { id: 'berlin_' + h.date, date: h.date, name: state.lang === 'de' ? h.de : h.en, isBerlin: true };
+        }).sort(function (a, b) { return a.date.localeCompare(b.date); });
+      }
+
+      function getAllHolidaysForYear(year) {
+        var berlin = getBerlinHolidaysForYear(year);
+        var custom = state.customHolidays.filter(function (h) {
+          return h.date && h.date.indexOf(year + '-') === 0;
+        }).map(function (h) {
+          return { id: h.id, date: h.date, name: h.name, isBerlin: false };
+        });
+        return berlin.concat(custom).sort(function (a, b) { return a.date.localeCompare(b.date); });
+      }
+
+      function findHolidayOnDate(ymd) {
+        var yr = Number(ymd.slice(0, 4));
+        var hols = getAllHolidaysForYear(yr);
+        for (var i = 0; i < hols.length; i++) {
+          if (hols[i].date === ymd) return hols[i];
+        }
+        return null;
+      }
+
+      function getNonWorkingDayInfo(ymd) {
+        var dow = getDayOfWeek(ymd);
+        if (dow === 0 || dow === 6) {
+          return { type: 'weekend', label: t('weekendLabel'), short: t('weekendShort'), name: t('weekendDesc'), color: 'muted' };
+        }
+        var hol = findHolidayOnDate(ymd);
+        if (hol) {
+          return { type: 'holiday', label: t('holidayLabel'), short: t('holidayShort'), name: hol.name, color: 'violet' };
+        }
+        for (var i = 0; i < state.vacations.length; i++) {
+          var v = state.vacations[i];
+          if (ymd >= v.startDate && ymd <= v.endDate) {
+            return { type: 'vacation', label: t('vacationLabel'), short: t('vacationShort'), name: v.note || t('vacationLabel'), color: 'amber' };
+          }
+        }
+        for (var j = 0; j < state.sickDays.length; j++) {
+          var s = state.sickDays[j];
+          if (ymd >= s.startDate && ymd <= s.endDate) {
+            return { type: 'sick', label: t('sickLabel'), short: t('sickShort'), name: s.note || t('sickLabel'), color: 'rose' };
+          }
+        }
+        return null;
+      }
+
+      function countRangeDays(startYMD, endYMD) {
+        var cur = startYMD, workdays = 0, calDays = 0, guard = 0;
+        while (cur <= endYMD && guard < 400) {
+          guard++; calDays++;
+          var dow = getDayOfWeek(cur);
+          if (dow !== 0 && dow !== 6 && !findHolidayOnDate(cur)) workdays++;
+          cur = addDays(cur, 1);
+        }
+        return { workdays: workdays, calDays: calDays };
+      }
+
+      function renderOffBannerHTML(off, ymd) {
+        var cls = off.color === 'violet' ? 'banner-violet' : off.color === 'amber' ? 'banner-amber' : off.color === 'rose' ? 'banner-rose' : 'banner-muted';
+        return '<div class="banner ' + cls + '"><div><strong>' + escapeHTML(off.label) + ' — ' + escapeHTML(off.name) + '</strong>' +
+          (ymd ? '<div class="text-xs" style="margin-top:2px;">' + escapeHTML(t('noWorkPrefix') + ' (' + ymd + ')') + '</div>' : '') +
+          '</div><span class="badge badge-' + off.color + '">' + escapeHTML(off.short) + '</span></div>';
+      }
+
+      /* ========================================================================
+         6. WORK HOURS, TIMER & HOME OFFICE 8H CAP
+         ======================================================================== */
+      function isHomeOffice(ymd) { return state.homeOfficeDates.indexOf(ymd) !== -1; }
+      function setHomeOffice(ymd, enabled) {
+        var idx = state.homeOfficeDates.indexOf(ymd);
+        if (enabled && idx === -1) state.homeOfficeDates.push(ymd);
+        if (!enabled && idx !== -1) state.homeOfficeDates.splice(idx, 1);
+        saveState();
+      }
+
+      function getMinBreakMins() {
+        var v = Number(state.minBreakMinutes);
+        return Number.isFinite(v) && v >= 0 ? v : 20;
+      }
+
+      function getLoggedMinsForDate(ymd, excludeId) {
+        var sum = 0;
+        for (var i = 0; i < state.timeLogs.length; i++) {
+          var l = state.timeLogs[i];
+          if (l.date === ymd && l.id !== excludeId) sum += Number(l.durationMins) || 0;
+        }
+        return sum;
+      }
+
+      function getElapsedTimerMs() {
+        if (!state.timer || !state.timer.isRunning) return 0;
+        var base = Number(state.timer.accumulatedMs) || 0;
+        if (state.timer.isPaused || !state.timer.startTime) return base;
+        return base + Math.max(0, Date.now() - state.timer.startTime);
+      }
+
+      function getTodayTotalMinsWithTimer() {
+        var today = formatYMD(new Date());
+        return getLoggedMinsForDate(today, null) + (state.timer.isRunning ? getElapsedTimerMs() / 60000 : 0);
+      }
+
+      function startTimer() {
+        var today = formatYMD(new Date());
+        var off = getNonWorkingDayInfo(today);
+        if (off) { showToast(t('workBlockedErr') + ' ' + off.label, 'error'); return; }
+        if (isHomeOffice(today) && getLoggedMinsForDate(today, null) >= HO_LIMIT_MINS) {
+          showToast(t('hoLimitReached'), 'error'); return;
+        }
+        if (!state.timer.isRunning) {
+          state.timer.isRunning = true;
+          state.timer.isPaused = false;
+          state.timer.startTime = Date.now();
+          state.timer.accumulatedMs = 0;
+          saveState();
+          updateTimerUI();
+        }
+      }
+
+      function togglePauseTimer() {
+        if (!state.timer.isRunning) return;
+        if (state.timer.isPaused) {
+          state.timer.isPaused = false;
+          state.timer.startTime = Date.now();
+        } else {
+          state.timer.accumulatedMs += Date.now() - state.timer.startTime;
+          state.timer.isPaused = true;
+          state.timer.startTime = null;
+        }
+        saveState();
+        updateTimerUI();
+      }
+
+      function stopAndLogTimer(autoCapped) {
+        if (!state.timer.isRunning) return;
+        var today = formatYMD(new Date());
+        if (getNonWorkingDayInfo(today)) {
+          state.timer = { isRunning: false, isPaused: false, startTime: null, accumulatedMs: 0, project: state.timer.project, note: '' };
+          saveState(); updateTimerUI(); return;
+        }
+        var mins = Math.max(1, Math.round(getElapsedTimerMs() / 60000));
+        if (isHomeOffice(today)) {
+          mins = Math.min(mins, Math.max(0, HO_LIMIT_MINS - getLoggedMinsForDate(today, null)));
+        }
+        if (mins > 0) {
+          var now = new Date();
+          var start = new Date(now.getTime() - mins * 60000);
+          state.timeLogs.unshift({
+            id: uid(),
+            date: today,
+            startTime: pad2(start.getHours()) + ':' + pad2(start.getMinutes()),
+            endTime: pad2(now.getHours()) + ':' + pad2(now.getMinutes()),
+            breakMins: 0,
+            durationMins: mins,
+            project: state.timer.project || 'General',
+            note: (state.timer.note || 'Live Timer') + (autoCapped ? ' (8h HO Cap)' : '')
+          });
+        }
+        state.timer = { isRunning: false, isPaused: false, startTime: null, accumulatedMs: 0, project: state.timer.project, note: '' };
+        document.getElementById('timer-note-input').value = '';
+        saveState();
+        renderAll();
+        if (autoCapped) { playChime(); showToast(t('hoLimitReached'), 'warning'); }
+        else showToast(formatMinsToHours(mins), 'success');
+      }
+
+      function updateTimerUI() {
+        var today = formatYMD(new Date());
+        var todayOff = getNonWorkingDayInfo(today);
+        var selHoursDate = document.getElementById('hours-manage-date').value || today;
+        var selHoursOff = getNonWorkingDayInfo(selHoursDate);
+        var hms = formatDurationHMS(getElapsedTimerMs());
+        var running = state.timer.isRunning && !todayOff;
+        var paused = state.timer.isPaused;
+        var hoFull = isHomeOffice(today) && getLoggedMinsForDate(today, null) >= HO_LIMIT_MINS;
+
+        var pill = document.getElementById('header-timer-pill');
+        pill.classList.toggle('hidden', !running);
+        pill.textContent = hms;
+
+        // Dashboard Quick Timer: hidden on weekends AND non-working days
+        document.getElementById('dash-timer-card').classList.toggle('hidden', !!todayOff);
+
+        // Work Hours Live Timer: hidden when selected date or today is weekend/non-working
+        var hideHoursTimer = !!todayOff || !!selHoursOff;
+        document.getElementById('hours-timer-card').classList.toggle('hidden', hideHoursTimer);
+        document.getElementById('hours-chart-card').className = hideHoursTimer ? 'card col-12 stack-sm' : 'card col-7 stack-sm';
+
+        if (todayOff) return;
+
+        document.getElementById('dash-timer-display').textContent = hms;
+        document.getElementById('hours-timer-display').textContent = hms;
+        var dp = document.getElementById('dash-timer-project');
+        if (document.activeElement !== dp) dp.value = state.timer.project || 'General';
+
+        var st = document.getElementById('hours-timer-status');
+        st.textContent = hoFull && !running ? t('hoLimitReached') : !running ? t('idle') : paused ? t('paused') : t('running');
+        st.className = 'badge ' + (hoFull && !running ? 'badge-rose' : !running ? 'badge-muted' : paused ? 'badge-amber' : 'badge-emerald');
+
+        ['dash', 'hours'].forEach(function (p) {
+          var sb = document.getElementById(p + '-btn-start');
+          sb.classList.toggle('hidden', running);
+          sb.disabled = hoFull;
+          sb.textContent = hoFull ? t('hoLimitReached') : t('start');
+          var pb = document.getElementById(p + '-btn-pause');
+          pb.classList.toggle('hidden', !running);
+          pb.textContent = paused ? t('resume') : t('pause');
+          var stb = document.getElementById(p + '-btn-stop');
+          stb.classList.toggle('hidden', !running);
+          stb.textContent = t('stopLog');
+        });
+      }
+
+      function updateOfficePreview() {
+        var net = Math.max(0, timeStrToMins(document.getElementById('office-end').value) - timeStrToMins(document.getElementById('office-start').value) - Math.max(0, Number(document.getElementById('office-break').value) || 0));
+        document.getElementById('office-net-preview').textContent = pad2(Math.floor(net / 60)) + ':' + pad2(net % 60) + ' (' + formatDecHours(net / 60) + ')';
+      }
+
+      function renderWorkModePanels() {
+        var today = formatYMD(new Date());
+        var inp = document.getElementById('hours-manage-date');
+        if (!inp.value) inp.value = today;
+        var sel = inp.value;
+        var off = getNonWorkingDayInfo(sel);
+        var ho = isHomeOffice(sel);
+
+        var modeSeg = document.getElementById('hours-mode-segmented');
+        modeSeg.classList.toggle('hidden', !!off);
+        document.getElementById('btn-mode-office').className = 'seg-btn ' + (!off && !ho ? 'active-primary' : '');
+        document.getElementById('btn-mode-ho').className = 'seg-btn ' + (!off && ho ? 'active-teal' : '');
+
+        var lockEl = document.getElementById('hours-off-lock');
+        var offPanel = document.getElementById('office-day-panel');
+        var hoPanel = document.getElementById('hours-ho-cap-panel');
+
+        if (off) {
+          // Weekend UI Rule: completely hide any weekend notice banner on Work Hours
+          if (off.type === 'weekend') {
+            lockEl.innerHTML = '';
+            lockEl.classList.add('hidden');
+          } else {
+            lockEl.innerHTML = renderOffBannerHTML(off, sel);
+            lockEl.classList.remove('hidden');
+          }
+          offPanel.classList.add('hidden');
+          hoPanel.classList.add('hidden');
+        } else {
+          lockEl.classList.add('hidden');
+          offPanel.classList.toggle('hidden', ho);
+          hoPanel.classList.toggle('hidden', !ho);
+          if (!ho) {
+            var minBr = getMinBreakMins();
+            var brInput = document.getElementById('office-break');
+            brInput.min = String(minBr);
+            document.getElementById('office-break-hint').textContent = '(' + t('minBreakHint') + ' ' + minBr + ' ' + t('minUnit') + ')';
+            var existing = null;
+            for (var i = 0; i < state.timeLogs.length; i++) {
+              if (state.timeLogs[i].date === sel) { existing = state.timeLogs[i]; break; }
+            }
+            if (existing) {
+              document.getElementById('office-start').value = existing.startTime || '08:00';
+              document.getElementById('office-end').value = existing.endTime || minsToTimeStr(8 * 60 + 480 + minBr);
+              brInput.value = existing.breakMins != null ? existing.breakMins : minBr;
+              document.getElementById('office-project').value = existing.project || 'General';
+              document.getElementById('office-note').value = existing.note || '';
+              document.getElementById('office-schedule-status').textContent = t('officeScheduleExisting');
+              document.getElementById('office-save-btn').textContent = t('updateOfficeTimes');
+            } else {
+              document.getElementById('office-start').value = '08:00';
+              document.getElementById('office-end').value = minsToTimeStr(8 * 60 + 480 + minBr);
+              brInput.value = minBr;
+              document.getElementById('office-project').value = 'General';
+              document.getElementById('office-note').value = '';
+              document.getElementById('office-schedule-status').textContent = t('officeScheduleNew');
+              document.getElementById('office-save-btn').textContent = t('saveOfficeTimes');
+            }
+            updateOfficePreview();
+          } else {
+            var mins = sel === today ? getTodayTotalMinsWithTimer() : getLoggedMinsForDate(sel, null);
+            var hrs = mins / 60, rem = Math.max(0, 8 - hrs), pct = Math.min(100, (hrs / 8) * 100);
+            document.getElementById('hours-ho-cap-label').textContent = t('hoDailyCapLabel') + ' (' + sel + ')';
+            document.getElementById('hours-ho-cap-stats').textContent = formatDecHours(hrs) + ' / ' + formatDecHours(8) + ' — ' + formatDecHours(rem) + ' ' + t('remaining');
+            var bar = document.getElementById('hours-ho-cap-bar');
+            bar.style.width = pct + '%';
+            bar.style.background = pct >= 100 ? 'var(--rose)' : pct >= 90 ? 'var(--amber)' : 'var(--teal)';
+          }
+        }
+
+        // Dashboard Today HO bar
+        var todayOff = getNonWorkingDayInfo(today);
+        var todayHO = isHomeOffice(today);
+        var dt = document.getElementById('dash-ho-toggle');
+        dt.textContent = todayHO ? t('homeOffice') + ' (8h)' : t('office');
+        dt.className = 'badge ' + (todayHO ? 'badge-teal' : 'badge-primary');
+        document.getElementById('dash-ho-bar-wrap').classList.toggle('hidden', !todayHO || !!todayOff);
+        if (todayHO && !todayOff) {
+          var tHrs = getTodayTotalMinsWithTimer() / 60, tRem = Math.max(0, 8 - tHrs), tPct = Math.min(100, (tHrs / 8) * 100);
+          document.getElementById('dash-ho-bar-text').textContent = formatDecHours(tHrs) + ' / ' + formatDecHours(8) + ' — ' + formatDecHours(tRem) + ' ' + t('remaining');
+          var dBar = document.getElementById('dash-ho-bar');
+          dBar.style.width = tPct + '%';
+          dBar.style.background = tPct >= 100 ? 'var(--rose)' : tPct >= 90 ? 'var(--amber)' : 'var(--teal)';
+        }
+      }
+
+      /* ========================================================================
+         7. AUDIO CHIME, TICK & REMINDER CHECKER
+         ======================================================================== */
+      function playChime() {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          var ctx = new AC();
+          [587.33, 880].forEach(function (f, i) {
+            var osc = ctx.createOscillator(), g = ctx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(f, ctx.currentTime + i * 0.16);
+            g.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.16);
+            g.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.16 + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.16 + 0.5);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.16); osc.stop(ctx.currentTime + i * 0.16 + 0.55);
+          });
+        } catch (e) {}
+      }
+
+      var lastRemCheck = 0;
+      function tick() {
+        var now = new Date();
+        document.getElementById('header-date').textContent = formatPrettyDate(formatYMD(now)) + ' · ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+        if (state.timer.isRunning && !state.timer.isPaused) {
+          var today = formatYMD(now);
+          if (isHomeOffice(today)) {
+            var mins = getTodayTotalMinsWithTimer();
+            if (mins >= HO_LIMIT_MINS) { stopAndLogTimer(true); return; }
+            if (mins >= HO_WARN_MINS && hoWarningShownDate !== today) {
+              hoWarningShownDate = today; playChime(); showToast('15m left before 8h HO Cap', 'warning');
+            }
+          }
+          updateTimerUI();
+        }
+        if (Date.now() - lastRemCheck >= 5000) {
+          lastRemCheck = Date.now();
+          checkDueReminders();
+        }
+      }
+
+      function checkDueReminders() {
+        if (activeTriggeredReminderId) return;
+        var nowMs = Date.now();
+        for (var i = 0; i < state.reminders.length; i++) {
+          var r = state.reminders[i];
+          if (r.completed) continue;
+          var due = r.snoozedUntil || parseYMDHM(r.date, r.time);
+          if (nowMs >= due) {
+            activeTriggeredReminderId = r.id;
+            document.getElementById('alert-rem-title').textContent = r.title;
+            document.getElementById('alert-rem-notes').textContent = r.notes || '';
+            document.getElementById('reminder-alert-backdrop').classList.add('open');
+            playChime();
+            if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+              try { new Notification('WorkDesk: ' + r.title, { body: r.notes || '' }); } catch (e) {}
+            }
+            break;
+          }
+        }
+      }
+
+      /* ========================================================================
+         8. RENDERERS
+         ======================================================================== */
+      function getYearVacationStats(year) {
+        var used = 0;
+        for (var i = 0; i < state.vacations.length; i++) {
+          var v = state.vacations[i];
+          if (v.startDate.indexOf(year + '-') === 0 || v.endDate.indexOf(year + '-') === 0) {
+            used += countRangeDays(v.startDate, v.endDate).workdays;
+          }
+        }
+        var allow = Number(state.vacationAllowance) || 30;
+        return { allow: allow, used: used, rem: Math.max(0, allow - used) };
+      }
+
+      function prioBadge(p) {
+        var c = p === 'High' ? 'badge-rose' : p === 'Medium' ? 'badge-amber' : 'badge-muted';
+        var lbl = p === 'High' ? t('prioHigh') : p === 'Medium' ? t('prioMedium') : t('prioLow');
+        return '<span class="badge ' + c + '">' + lbl + '</span>';
+      }
+
+      function renderAll() {
+        var yr = new Date().getFullYear();
+        document.getElementById('nav-vac-badge').textContent = getYearVacationStats(yr).rem + 'd';
+        document.getElementById('nav-task-badge').textContent = state.tasks.filter(function (x) { return x.status !== 'Done'; }).length;
+        document.getElementById('nav-rem-badge').textContent = state.reminders.filter(function (x) { return !x.completed; }).length;
+        if (usingMemoryFallback) document.getElementById('storage-status-label').textContent = 'Memory Mode';
+
+        renderDashboard();
+        renderWorkModePanels();
+        updateTimerUI();
+        renderWeeklyChart();
+        renderTimeLogs();
+        renderCalendarView();
+        renderTimeOff();
+        renderTasks();
+        renderReminders();
+      }
+
+      function renderDashboard() {
+        var today = formatYMD(new Date());
+        var todayOff = getNonWorkingDayInfo(today);
+        var offBanner = document.getElementById('dash-off-banner');
+        // Weekend UI Rule: completely hide weekend banner on Dashboard; show single banner for Holiday/Vacation/Sick
+        if (todayOff && todayOff.type !== 'weekend') {
+          offBanner.innerHTML = renderOffBannerHTML(todayOff, today);
+          offBanner.classList.remove('hidden');
+        } else {
+          offBanner.innerHTML = '';
+          offBanner.classList.add('hidden');
+        }
+
+        var todayMins = getTodayTotalMinsWithTimer();
+        var weekDates = getWeekYMDList(today);
+        var weekMins = state.timeLogs.filter(function (l) { return weekDates.indexOf(l.date) !== -1; }).reduce(function (s, l) { return s + (Number(l.durationMins) || 0); }, 0);
+        document.getElementById('kpi-hours-today').textContent = formatDecHours(todayMins / 60);
+        document.getElementById('kpi-hours-week').textContent = formatDecHours(weekMins / 60);
+
+        var pill = document.getElementById('kpi-mode-pill');
+        var sub = document.getElementById('kpi-hours-sub');
+        if (todayOff) { pill.textContent = todayOff.short; pill.className = 'badge badge-' + todayOff.color; sub.textContent = todayOff.name; }
+        else if (isHomeOffice(today)) { pill.textContent = t('homeOffice'); pill.className = 'badge badge-teal'; sub.textContent = formatDecHours(Math.max(0, 8 - todayMins / 60)) + ' ' + t('remaining'); }
+        else { pill.textContent = t('office'); pill.className = 'badge badge-primary'; sub.textContent = t('office'); }
+
+        var openTasks = state.tasks.filter(function (x) { return x.status !== 'Done'; });
+        document.getElementById('kpi-open-tasks').textContent = openTasks.length;
+        document.getElementById('kpi-high-tasks').textContent = openTasks.filter(function (x) { return x.priority === 'High'; }).length + ' ' + t('highPriority');
+        document.getElementById('kpi-today-appts').textContent = state.appointments.filter(function (a) { return a.date === today; }).length;
+        document.getElementById('kpi-active-rems').textContent = state.reminders.filter(function (r) { return !r.completed; }).length + ' ' + t('activeReminders');
+
+        var appts = state.appointments.filter(function (a) { return a.date === today; }).sort(function (a, b) { return a.time.localeCompare(b.time); });
+        document.getElementById('dash-schedule-list').innerHTML = !appts.length
+          ? '<div class="text-xs text-muted">' + t('noScheduleToday') + '</div>'
+          : appts.map(function (a) {
+              return '<div class="flex items-center justify-between gap-2" style="padding:8px 10px; border-radius:10px; background:var(--surface-2);"><span class="text-xs font-bold tabular" style="color:var(--primary);">' + escapeHTML(a.time) + '</span><span class="text-sm font-bold flex-1 truncate">' + escapeHTML(a.title) + '</span></div>';
+            }).join('');
+
+        var prioOrder = { High: 0, Medium: 1, Low: 2 };
+        var topTasks = openTasks.slice().sort(function (a, b) { return (prioOrder[a.priority] || 1) - (prioOrder[b.priority] || 1); }).slice(0, 5);
+        document.getElementById('dash-tasks-list').innerHTML = !topTasks.length
+          ? '<div class="text-xs text-muted">' + t('allCaughtUp') + '</div>'
+          : topTasks.map(function (tk) {
+              return '<div class="flex items-center gap-2" style="padding:8px 10px; border-radius:10px; background:var(--surface-2);"><input type="checkbox" style="width:18px;height:18px;" data-action="toggle-task-done" data-id="' + tk.id + '" /><span class="text-sm font-bold flex-1 truncate">' + escapeHTML(tk.title) + '</span>' + prioBadge(tk.priority) + '</div>';
+            }).join('');
+      }
+
+      function renderWeeklyChart() {
+        var sel = document.getElementById('hours-manage-date').value || formatYMD(new Date());
+        var dates = getWeekYMDList(sel);
+        var days = t('weekdaysShort');
+        var totals = dates.map(function (d) { return getLoggedMinsForDate(d, null) / 60; });
+        var maxVal = Math.max(10, Math.max.apply(null, totals));
+        var sum = totals.reduce(function (a, b) { return a + b; }, 0);
+
+        document.getElementById('chart-week-range').textContent = dates[0] + ' – ' + dates[6];
+        document.getElementById('weekly-total-hours').textContent = formatDecHours(sum);
+        var lineBottom = 30 + (8 / maxVal) * 116;
+
+        var cols = dates.map(function (d, i) {
+          var hrs = totals[i], off = getNonWorkingDayInfo(d), ho = isHomeOffice(d);
+          var pct = off ? 0 : Math.min(100, Math.round((hrs / maxVal) * 100));
+          var barColor = ho ? 'var(--teal)' : 'var(--primary)';
+          var tag = off
+            ? '<span class="badge badge-' + off.color + '" style="font-size:9px; padding:0 4px;">' + escapeHTML(off.short) + '</span>'
+            : ho ? '<span class="badge badge-teal" style="font-size:9px; padding:0 4px;">HO</span>'
+            : '<span style="font-size:9px; opacity:0;">.</span>';
+          return '<div class="chart-col' + (off && off.type === 'weekend' ? ' weekend-col' : '') + '"><span class="text-xs text-muted tabular" style="font-size:10px;">' + (hrs > 0 ? hrs.toFixed(1) + 'h' : '') + '</span><div class="chart-bar-track"><div class="chart-bar" style="height:' + pct + '%; background:' + barColor + ';"></div></div><span class="text-xs font-bold">' + days[i] + '</span>' + tag + '</div>';
+        }).join('');
+
+        document.getElementById('weekly-chart').innerHTML = '<div class="chart-ref-line" style="bottom:' + lineBottom + 'px;"><span class="badge badge-teal" style="margin-top:-13px; font-size:9px;">8h HO</span></div>' + cols;
+      }
+
+      function renderTimeLogs() {
+        var from = document.getElementById('filter-log-from').value;
+        var to = document.getElementById('filter-log-to').value;
+        var proj = document.getElementById('filter-log-project').value;
+        var list = state.timeLogs.filter(function (l) {
+          return (!from || l.date >= from) && (!to || l.date <= to) && (proj === 'ALL' || l.project === proj);
+        }).sort(function (a, b) { return b.date.localeCompare(a.date) || (b.startTime || '').localeCompare(a.startTime || ''); });
+
+        var tbody = document.getElementById('time-logs-tbody');
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="text-xs text-muted" style="text-align:center; padding:20px;">' + t('noLogsFound') + '</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map(function (l) {
+          return '<tr><td class="tabular font-bold">' + escapeHTML(l.date) + '</td>' +
+            '<td>' + (isHomeOffice(l.date) ? '<span class="badge badge-teal">' + t('homeOffice') + '</span>' : '<span class="badge badge-primary">' + t('office') + '</span>') + '</td>' +
+            '<td class="tabular text-xs">' + escapeHTML(l.startTime) + '–' + escapeHTML(l.endTime) + (l.breakMins ? ' (-' + l.breakMins + 'm)' : '') + '</td>' +
+            '<td><span class="badge badge-muted">' + escapeHTML(l.project) + '</span></td>' +
+            '<td class="tabular font-bold">' + formatMinsToHours(l.durationMins) + '</td>' +
+            '<td class="text-xs text-muted truncate" style="max-width:180px;">' + escapeHTML(l.note) + '</td>' +
+            '<td style="text-align:right; white-space:nowrap;"><button type="button" class="btn-link" data-action="open-timelog-modal" data-id="' + l.id + '">' + t('edit') + '</button> <button type="button" class="btn-link btn-link-danger" data-action="delete-timelog" data-id="' + l.id + '">' + t('delete') + '</button></td></tr>';
+        }).join('');
+      }
+
+      function renderCalendarView() {
+        ['day', 'week', 'month'].forEach(function (m) {
+          document.getElementById('btn-cal-' + m).classList.toggle('active', calViewMode === m);
+        });
+        var d = parseYMD(selectedCalDate);
+        var lbl = document.getElementById('cal-header-label');
+        var box = document.getElementById('calendar-view-container');
+        var today = formatYMD(new Date());
+
+        if (calViewMode === 'month') {
+          lbl.textContent = t('months')[d.getMonth()] + ' ' + d.getFullYear();
+          var yr = d.getFullYear(), mo = d.getMonth();
+          var firstDow = (new Date(yr, mo, 1).getDay() + 6) % 7;
+          var daysInMonth = new Date(yr, mo + 1, 0).getDate();
+          var cells = '';
+          for (var b = 0; b < firstDow; b++) cells += '<div></div>';
+          for (var day = 1; day <= daysInMonth; day++) {
+            var iso = yr + '-' + pad2(mo + 1) + '-' + pad2(day);
+            var off = getNonWorkingDayInfo(iso), ho = isHomeOffice(iso);
+            var evs = state.appointments.filter(function (a) { return a.date === iso; }).sort(function (a, b) { return a.time.localeCompare(b.time); });
+            var cls = 'cal-cell' + (iso === selectedCalDate ? ' selected' : '') + (iso === today ? ' today' : '') + (off ? ' off-' + off.type : '');
+            cells += '<button type="button" class="' + cls + '" data-action="cal-select-date" data-val="' + iso + '">' +
+              '<div class="flex justify-between" style="width:100%;"><span class="text-xs font-bold">' + day + '</span>' +
+              (!off && ho ? '<span class="badge badge-teal" style="font-size:9px; padding:0 3px;">HO</span>' : '') + '</div>' +
+              (off ? '<div class="cal-pill" style="background:var(--' + (off.color === 'muted' ? 'surface-2' : off.color + '-soft') + '); color:var(--' + (off.color === 'muted' ? 'text-muted' : off.color) + ');">' + escapeHTML(off.short) + '</div>' : '') +
+              evs.slice(0, 2).map(function (ev) { return '<div class="cal-pill" style="background:var(--primary-soft); color:var(--primary);">' + escapeHTML(ev.time + ' ' + ev.title) + '</div>'; }).join('') +
+              '</button>';
+          }
+          var selOff = getNonWorkingDayInfo(selectedCalDate);
+          var dayAppts = state.appointments.filter(function (a) { return a.date === selectedCalDate; }).sort(function (a, b) { return a.time.localeCompare(b.time); });
+          box.innerHTML = '<div class="grid grid-12"><div class="card col-8"><div class="cal-month-grid" style="margin-bottom:6px; text-align:center;">' +
+            t('weekdaysShort').map(function (w) { return '<div class="text-xs font-bold text-muted">' + w + '</div>'; }).join('') +
+            '</div><div class="cal-month-grid">' + cells + '</div></div>' +
+            '<div class="card col-4 stack-sm"><div class="flex items-center justify-between"><div><div class="h4">' + formatPrettyDate(selectedCalDate) + '</div><div class="text-xs text-muted">' + t('selectedDayAgenda') + '</div></div><button type="button" class="btn btn-soft" style="min-height:34px; padding:4px 10px;" data-action="open-appt-modal" data-date="' + selectedCalDate + '">+ Add</button></div>' +
+            (selOff ? renderOffBannerHTML(selOff) : '') +
+            (!dayAppts.length ? '<div class="text-xs text-muted">' + t('noApptsDate') + '</div>' : dayAppts.map(function (a) {
+              return '<div style="padding:10px; border-radius:10px; background:var(--surface-2);"><div class="flex justify-between text-xs"><strong style="color:var(--primary);">' + escapeHTML(a.time + (a.endTime ? '–' + a.endTime : '')) + '</strong><span><button type="button" class="btn-link" data-action="open-appt-modal" data-id="' + a.id + '">' + t('edit') + '</button> <button type="button" class="btn-link btn-link-danger" data-action="delete-appt" data-id="' + a.id + '">' + t('delete') + '</button></span></div><div class="text-sm font-bold" style="margin-top:3px;">' + escapeHTML(a.title) + '</div>' + (a.location ? (/^https?:\/\//i.test(a.location) ? '<a href="' + escapeHTML(a.location) + '" target="_blank" rel="noopener" class="text-xs">' + escapeHTML(a.location) + '</a>' : '<div class="text-xs text-muted">' + escapeHTML(a.location) + '</div>') : '') + '</div>';
+            }).join('')) + '</div></div>';
+        } else if (calViewMode === 'week') {
+          var weekDates = getWeekYMDList(selectedCalDate);
+          lbl.textContent = weekDates[0] + ' – ' + weekDates[6];
+          var startH = 7, endH = 20, hPx = 44, totalH = (endH - startH) * hPx;
+          var header = weekDates.map(function (iso, idx) {
+            var off = getNonWorkingDayInfo(iso);
+            return '<div data-action="cal-jump-day" data-val="' + iso + '" style="cursor:pointer; padding:6px 4px; text-align:center; border-left:1px solid var(--border);"><div class="text-xs text-muted font-bold">' + t('weekdaysShort')[idx] + '</div><div class="font-bold" style="color:' + (iso === today ? 'var(--primary)' : 'inherit') + ';">' + parseYMD(iso).getDate() + '</div>' + (off ? '<span class="badge badge-' + off.color + '" style="font-size:9px;">' + escapeHTML(off.short) + '</span>' : '') + '</div>';
+          }).join('');
+          var times = '';
+          for (var h = startH; h < endH; h++) times += '<div style="height:' + hPx + 'px; padding-right:6px; text-align:right; font-size:11px; color:var(--text-muted);">' + pad2(h) + ':00</div>';
+          var cols = weekDates.map(function (iso) {
+            var off = getNonWorkingDayInfo(iso);
+            var bg = off && off.type === 'weekend' ? 'background:var(--surface-2);' : '';
+            var slots = '';
+            for (var hr = startH; hr < endH; hr++) slots += '<div data-action="open-appt-modal" data-date="' + iso + '" data-time="' + pad2(hr) + ':00" style="height:' + hPx + 'px; border-bottom:1px solid var(--border); cursor:pointer;"></div>';
+            var evs = state.appointments.filter(function (a) { return a.date === iso; }).map(function (ev) {
+              var sM = timeStrToMins(ev.time), eM = ev.endTime ? Math.max(sM + 30, timeStrToMins(ev.endTime)) : sM + 45;
+              return '<div data-action="open-appt-modal" data-id="' + ev.id + '" style="position:absolute; left:2px; right:2px; top:' + Math.max(0, ((sM - startH * 60) / 60) * hPx) + 'px; height:' + Math.max(22, ((eM - sM) / 60) * hPx) + 'px; background:var(--primary-soft); border-left:3px solid var(--primary); border-radius:6px; padding:2px 4px; font-size:11px; overflow:hidden; cursor:pointer;"><strong>' + escapeHTML(ev.title) + '</strong></div>';
+            }).join('');
+            return '<div style="position:relative; height:' + totalH + 'px; border-left:1px solid var(--border); ' + bg + '">' + slots + evs + '</div>';
+          }).join('');
+          box.innerHTML = '<div class="card" style="padding:0; overflow-x:auto;"><div style="min-width:680px;"><div style="display:grid; grid-template-columns:52px repeat(7,1fr); border-bottom:1px solid var(--border);"><div></div>' + header + '</div><div style="display:grid; grid-template-columns:52px repeat(7,1fr);"><div>' + times + '</div>' + cols + '</div></div></div>';
+        } else {
+          lbl.textContent = formatPrettyDate(selectedCalDate);
+          var dOff = getNonWorkingDayInfo(selectedCalDate);
+          var sH = 7, eH = 20, px = 50, tot = (eH - sH) * px;
+          var tCol = '', sCol = '';
+          for (var hh = sH; hh < eH; hh++) {
+            tCol += '<div style="height:' + px + 'px; padding-right:8px; text-align:right; font-size:12px; color:var(--text-muted);">' + pad2(hh) + ':00</div>';
+            sCol += '<div data-action="open-appt-modal" data-date="' + selectedCalDate + '" data-time="' + pad2(hh) + ':00" style="height:' + px + 'px; border-bottom:1px solid var(--border); cursor:pointer;"></div>';
+          }
+          var dEvs = state.appointments.filter(function (a) { return a.date === selectedCalDate; }).map(function (ev) {
+            var sM = timeStrToMins(ev.time), eM = ev.endTime ? Math.max(sM + 30, timeStrToMins(ev.endTime)) : sM + 45;
+            var locHTML = ev.location ? (/^https?:\/\//i.test(ev.location) ? '<a href="' + escapeHTML(ev.location) + '" target="_blank" rel="noopener" class="text-xs">' + escapeHTML(ev.location) + '</a>' : '<div class="text-xs text-muted">' + escapeHTML(ev.location) + '</div>') : '';
+            return '<div data-action="open-appt-modal" data-id="' + ev.id + '" style="position:absolute; left:6px; right:6px; top:' + Math.max(0, ((sM - sH * 60) / 60) * px) + 'px; height:' + Math.max(44, ((eM - sM) / 60) * px) + 'px; background:var(--primary-soft); border-left:4px solid var(--primary); border-radius:8px; padding:6px 10px; cursor:pointer;"><div class="flex justify-between"><strong>' + escapeHTML(ev.title) + '</strong><span class="text-xs tabular">' + escapeHTML(ev.time + (ev.endTime ? '–' + ev.endTime : '')) + '</span></div>' + locHTML + '</div>';
+          }).join('');
+          box.innerHTML = '<div class="stack-sm">' + (dOff ? renderOffBannerHTML(dOff, selectedCalDate) : '') + '<div class="card"><div style="display:grid; grid-template-columns:56px 1fr;"><div>' + tCol + '</div><div style="position:relative; height:' + tot + 'px; border-left:1px solid var(--border);">' + sCol + dEvs + '</div></div></div></div>';
+        }
+      }
+
+      function renderTimeOff() {
+        var sel = document.getElementById('timeoff-year-select');
+        if (!sel.value) sel.value = String(new Date().getFullYear());
+        var year = Number(sel.value);
+        document.getElementById('berlin-auto-toggle').checked = !!state.berlinHolidaysEnabled;
+
+        var vs = getYearVacationStats(year);
+        document.getElementById('to-kpi-allow').textContent = vs.allow;
+        document.getElementById('to-kpi-used').textContent = vs.used;
+        document.getElementById('to-kpi-rem').textContent = vs.rem;
+
+        var sicks = state.sickDays.filter(function (s) { return s.startDate.indexOf(year + '-') === 0 || s.endDate.indexOf(year + '-') === 0; });
+        var sw = 0, sc = 0;
+        sicks.forEach(function (s) { var c = countRangeDays(s.startDate, s.endDate); sw += c.workdays; sc += c.calDays; });
+        document.getElementById('to-kpi-sick').textContent = sw;
+        document.getElementById('to-kpi-sick-sub').textContent = sw + ' ' + t('workdaysUnit') + ' / ' + sc + ' ' + t('calDaysUnit');
+
+        var vacs = state.vacations.filter(function (v) { return v.startDate.indexOf(year + '-') === 0 || v.endDate.indexOf(year + '-') === 0; }).sort(function (a, b) { return a.startDate.localeCompare(b.startDate); });
+        document.getElementById('vacation-list').innerHTML = !vacs.length ? '<div class="text-xs text-muted">' + t('noVacations') + '</div>' : vacs.map(function (v) {
+          var c = countRangeDays(v.startDate, v.endDate);
+          return '<div class="flex items-center justify-between gap-2" style="padding:10px; border-radius:10px; background:var(--amber-soft); border:1px solid var(--amber-border);"><div><div class="text-sm font-bold tabular">' + escapeHTML(v.startDate + (v.endDate !== v.startDate ? ' – ' + v.endDate : '')) + '</div><div class="text-xs text-muted">' + c.workdays + ' ' + t('workdaysUnit') + (v.note ? ' · ' + escapeHTML(v.note) : '') + '</div></div><div><button type="button" class="btn-link" data-action="open-vac-modal" data-id="' + v.id + '">' + t('edit') + '</button> <button type="button" class="btn-link btn-link-danger" data-action="delete-vac" data-id="' + v.id + '">' + t('delete') + '</button></div></div>';
+        }).join('');
+
+        document.getElementById('sick-list').innerHTML = !sicks.length ? '<div class="text-xs text-muted">' + t('noSickDays') + '</div>' : sicks.map(function (s) {
+          var c = countRangeDays(s.startDate, s.endDate);
+          return '<div class="flex items-center justify-between gap-2" style="padding:10px; border-radius:10px; background:var(--rose-soft); border:1px solid var(--rose-border);"><div><div class="text-sm font-bold tabular">' + escapeHTML(s.startDate + (s.endDate !== s.startDate ? ' – ' + s.endDate : '')) + '</div><div class="text-xs text-muted">' + c.workdays + ' ' + t('workdaysUnit') + (s.note ? ' · ' + escapeHTML(s.note) : '') + '</div></div><div><button type="button" class="btn-link" data-action="open-sick-modal" data-id="' + s.id + '">' + t('edit') + '</button> <button type="button" class="btn-link btn-link-danger" data-action="delete-sick" data-id="' + s.id + '">' + t('delete') + '</button></div></div>';
+        }).join('');
+
+        var hols = getAllHolidaysForYear(year);
+        document.getElementById('holidays-tbody').innerHTML = hols.map(function (h) {
+          var wd = t('weekdaysShort')[(getDayOfWeek(h.date) + 6) % 7];
+          return '<tr><td class="tabular font-bold">' + escapeHTML(h.date) + '</td><td class="text-xs text-muted">' + wd + '</td><td class="font-bold">' + escapeHTML(h.name) + '</td><td>' + (h.isBerlin ? '<span class="badge badge-violet">' + t('typeBerlin') + '</span>' : '<span class="badge badge-primary">' + t('typeCustom') + '</span>') + '</td><td style="text-align:right;">' + (h.isBerlin ? '—' : '<button type="button" class="btn-link btn-link-danger" data-action="delete-holiday" data-id="' + h.id + '">' + t('delete') + '</button>') + '</td></tr>';
+        }).join('');
+      }
+
+      function renderTasks() {
+        document.getElementById('btn-task-list').classList.toggle('active', taskViewMode === 'list');
+        document.getElementById('btn-task-kanban').classList.toggle('active', taskViewMode === 'kanban');
+        var q = (document.getElementById('task-search').value || '').toLowerCase();
+        var pf = document.getElementById('task-filter-priority').value;
+        var sf = document.getElementById('task-filter-status').value;
+        var list = state.tasks.filter(function (tk) {
+          return (!q || tk.title.toLowerCase().indexOf(q) !== -1) && (pf === 'ALL' || tk.priority === pf) && (sf === 'ALL' || tk.status === sf);
+        });
+        var box = document.getElementById('tasks-container');
+        if (taskViewMode === 'list') {
+          box.innerHTML = !list.length ? '<div class="card text-xs text-muted" style="text-align:center;">' + t('noTasksFilter') + '</div>' : '<div class="card stack-sm">' + list.map(function (tk) {
+            return '<div class="flex flex-wrap items-center justify-between gap-2" style="padding:10px; border-radius:10px; background:var(--surface-2);"><div class="flex items-center gap-3 flex-1"><input type="checkbox" style="width:18px;height:18px;" data-action="toggle-task-done" data-id="' + tk.id + '" ' + (tk.status === 'Done' ? 'checked' : '') + ' /><div><div class="text-sm font-bold" style="' + (tk.status === 'Done' ? 'text-decoration:line-through; opacity:0.6;' : '') + '">' + escapeHTML(tk.title) + '</div><div class="text-xs text-muted">' + escapeHTML(tk.tag || 'General') + (tk.dueDate ? ' · ' + tk.dueDate : '') + '</div></div></div><div class="flex items-center gap-2">' + prioBadge(tk.priority) + '<select class="select" style="width:auto; min-height:34px; font-size:13px;" data-action="task-status-change" data-id="' + tk.id + '"><option value="To Do" ' + (tk.status === 'To Do' ? 'selected' : '') + '>' + t('statusTodo') + '</option><option value="In Progress" ' + (tk.status === 'In Progress' ? 'selected' : '') + '>' + t('statusInProgress') + '</option><option value="Done" ' + (tk.status === 'Done' ? 'selected' : '') + '>' + t('statusDone') + '</option></select><button type="button" class="btn-link" data-action="open-task-modal" data-id="' + tk.id + '">' + t('edit') + '</button><button type="button" class="btn-link btn-link-danger" data-action="delete-task" data-id="' + tk.id + '">' + t('delete') + '</button></div></div>';
+          }).join('') + '</div>';
+        } else {
+          var cols = [['To Do', t('statusTodo')], ['In Progress', t('statusInProgress')], ['Done', t('statusDone')]];
+          box.innerHTML = '<div class="grid grid-3">' + cols.map(function (col) {
+            var st = col[0], lbl = col[1];
+            var items = list.filter(function (tk) { return tk.status === st; });
+            return '<div class="card card-sm stack-sm" style="background:var(--surface-2);"><div class="flex justify-between"><span class="kpi-label">' + lbl + '</span><span class="badge badge-muted">' + items.length + '</span></div>' +
+              (!items.length ? '<div class="text-xs text-muted" style="text-align:center; padding:14px 0;">' + t('noTasksCol') + '</div>' : items.map(function (tk) {
+                return '<div class="card card-sm stack-sm"><div class="flex justify-between">' + prioBadge(tk.priority) + '<span class="text-xs text-muted">' + escapeHTML(tk.dueDate || '') + '</span></div><div class="text-sm font-bold">' + escapeHTML(tk.title) + '</div><div class="flex justify-between gap-1">' +
+                  (st !== 'To Do' ? '<button type="button" class="btn btn-outline" style="min-height:32px; padding:2px 8px; font-size:12px;" data-action="task-move" data-id="' + tk.id + '" data-val="' + (st === 'Done' ? 'In Progress' : 'To Do') + '">&larr;</button>' : '<span></span>') +
+                  '<div class="flex gap-1"><button type="button" class="btn-link" data-action="open-task-modal" data-id="' + tk.id + '">' + t('edit') + '</button>' +
+                  (st !== 'Done' ? '<button type="button" class="btn btn-primary" style="min-height:32px; padding:2px 8px; font-size:12px;" data-action="task-move" data-id="' + tk.id + '" data-val="' + (st === 'To Do' ? 'In Progress' : 'Done') + '">&rarr;</button>' : '') + '</div></div></div>';
+              }).join('')) + '</div>';
+          }).join('') + '</div>';
+        }
+      }
+
+      function renderReminders() {
+        var list = state.reminders.slice().sort(function (a, b) { return Number(a.completed) - Number(b.completed) || (a.date + a.time).localeCompare(b.date + b.time); });
+        document.getElementById('reminders-list').innerHTML = !list.length
+          ? '<div class="card text-xs text-muted" style="grid-column:span 2; text-align:center;">' + t('noReminders') + '</div>'
+          : list.map(function (r) {
+              return '<div class="card card-sm stack-sm" style="' + (r.completed ? 'opacity:0.6;' : '') + '"><div class="flex justify-between text-xs"><span class="badge ' + (r.completed ? 'badge-muted' : 'badge-amber') + '">' + (r.completed ? t('completed') : r.date + ' ' + r.time) + '</span></div><div class="h4">' + escapeHTML(r.title) + '</div>' + (r.notes ? '<div class="text-xs text-muted">' + escapeHTML(r.notes) + '</div>' : '') + '<div class="flex justify-between" style="padding-top:8px; border-top:1px solid var(--border);"><button type="button" class="btn-link" data-action="toggle-rem-done" data-id="' + r.id + '">' + (r.completed ? t('reactivate') : t('markDone')) + '</button><div><button type="button" class="btn-link" data-action="open-rem-modal" data-id="' + r.id + '">' + t('edit') + '</button> <button type="button" class="btn-link btn-link-danger" data-action="delete-rem" data-id="' + r.id + '">' + t('delete') + '</button></div></div></div>';
+            }).join('');
+      }
+
+      /* ========================================================================
+         9. MODALS, TOASTS, CLIPBOARD & DOWNLOAD HELPERS
+         ======================================================================== */
+      function openModal(title, html, wide) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = html;
+        document.getElementById('modal-card').className = 'modal-card' + (wide ? ' wide' : '');
+        document.getElementById('modal-backdrop').classList.add('open');
+      }
+
+      function closeModal() {
+        document.getElementById('modal-backdrop').classList.remove('open');
+      }
+
+      function showToast(msg, type) {
+        var el = document.createElement('div');
+        el.className = 'toast ' + (type || '');
+        el.textContent = msg;
+        document.getElementById('toast-container').appendChild(el);
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3000);
+      }
+
+      function copyTextFallback(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus(); ta.select();
+        try { document.execCommand('copy'); showToast('Copied!', 'success'); }
+        catch (e) { showToast('Copy manually', 'warning'); }
+        document.body.removeChild(ta);
+      }
+
+      function triggerDownload(content, filename, mime) {
+        try {
+          var blob = new Blob([content], { type: mime });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = filename;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        } catch (e) {}
+      }
+
+      /* ========================================================================
+         10. MODAL OPENERS & VALIDATION
+         ======================================================================== */
+      function openTimeLogModal(id) {
+        var item = id ? state.timeLogs.filter(function (l) { return l.id === id; })[0] : null;
+        var dv = item ? item.date : (document.getElementById('hours-manage-date').value || formatYMD(new Date()));
+        var minBr = getMinBreakMins();
+        var defEnd = minsToTimeStr(8 * 60 + 480 + minBr);
+        openModal(item ? t('editTimeEntry') : t('manualTimeEntry'),
+          '<form data-action="save-timelog" data-id="' + (id || '') + '" class="stack-sm">' +
+          '<div class="flex items-center justify-between gap-2"><div class="flex-1"><label class="label">' + t('colDate') + '</label><input id="tl-date" name="date" type="date" required class="input" value="' + dv + '" data-action="validate-timelog" data-id="' + (id || '') + '" /></div>' +
+          '<label class="badge badge-teal" style="padding:10px; margin-top:18px; cursor:pointer;"><input id="tl-ho" name="isHomeOffice" type="checkbox" ' + (isHomeOffice(dv) ? 'checked' : '') + ' data-action="validate-timelog" data-id="' + (id || '') + '" /> ' + t('homeOffice') + '</label></div>' +
+          '<div id="tl-block-alert" class="hidden"></div>' +
+          '<div class="grid grid-2"><div><label class="label">' + t('startTime') + '</label><input id="tl-start" name="startTime" type="time" required class="input" value="' + (item ? item.startTime : '08:00') + '" data-action="validate-timelog" data-id="' + (id || '') + '" /></div><div><label class="label">' + t('endTime') + '</label><input id="tl-end" name="endTime" type="time" required class="input" value="' + (item ? item.endTime : defEnd) + '" data-action="validate-timelog" data-id="' + (id || '') + '" /></div></div>' +
+          '<div class="grid grid-2"><div><label class="label">' + t('breakMins') + ' (' + t('minBreakHint') + ' ' + minBr + ' ' + t('minUnit') + ')</label><input id="tl-break" name="breakMins" type="number" min="' + minBr + '" class="input" value="' + (item && item.breakMins != null ? item.breakMins : minBr) + '" data-action="validate-timelog" data-id="' + (id || '') + '" /></div><div><label class="label">' + t('project') + '</label><select name="project" class="select">' + ['General', 'Client Work', 'Development', 'Design', 'Meetings', 'Admin'].map(function (p) { return '<option value="' + p + '" ' + (item && item.project === p ? 'selected' : '') + '>' + p + '</option>'; }).join('') + '</select></div></div>' +
+          '<div><label class="label">' + t('notes') + '</label><input name="note" class="input" value="' + escapeHTML(item ? item.note : '') + '" /></div>' +
+          '<div class="flex justify-end gap-2"><button type="button" class="btn btn-outline" data-action="close-modal">' + t('cancel') + '</button><button id="tl-submit-btn" type="submit" class="btn btn-primary">' + t('saveEntry') + '</button></div></form>');
+        validateTimeLogModal(id || '');
+      }
+
+      function validateTimeLogModal(editId) {
+        var dvEl = document.getElementById('tl-date');
+        if (!dvEl) return false;
+        var dv = dvEl.value;
+        var ho = document.getElementById('tl-ho').checked;
+        var box = document.getElementById('tl-block-alert');
+        var btn = document.getElementById('tl-submit-btn');
+        var off = getNonWorkingDayInfo(dv);
+        if (off) { box.innerHTML = renderOffBannerHTML(off, dv); box.classList.remove('hidden'); btn.disabled = true; return false; }
+        var minBr = getMinBreakMins();
+        var br = Math.max(0, Number(document.getElementById('tl-break').value) || 0);
+        if (br < minBr) {
+          box.innerHTML = '<div class="banner banner-amber"><span>' + t('minBreakErr') + ' ' + minBr + ' ' + t('minUnit') + '</span><button type="button" class="btn btn-amber" data-action="apply-modal-min-break" data-id="' + (editId || '') + '">' + t('applyMinBreak') + '</button></div>';
+          box.classList.remove('hidden'); btn.disabled = true; return false;
+        }
+        var diff = timeStrToMins(document.getElementById('tl-end').value) - timeStrToMins(document.getElementById('tl-start').value) - br;
+        if (ho && diff > 0) {
+          var rem = Math.max(0, HO_LIMIT_MINS - getLoggedMinsForDate(dv, editId || null));
+          if (diff > rem) {
+            box.innerHTML = '<div class="banner banner-rose"><span>' + t('hoExceedMsg') + ' ' + formatDecHours(rem / 60) + '</span>' + (rem > 0 ? '<button type="button" class="btn btn-rose" data-action="cap-modal-rem" data-id="' + (editId || '') + '">' + t('capToRemaining') + '</button>' : '') + '</div>';
+            box.classList.remove('hidden'); btn.disabled = true; return false;
+          }
+        }
+        box.classList.add('hidden'); btn.disabled = false; return true;
+      }
+
+      function openVacationModal(id) {
+        var item = id ? state.vacations.filter(function (v) { return v.id === id; })[0] : null;
+        var def = formatYMD(new Date());
+        openModal(t('vacationSection'), '<form data-action="save-vac" data-id="' + (id || '') + '" class="stack-sm"><div class="grid grid-2"><div><label class="label">' + t('fromDate') + '</label><input name="startDate" type="date" required class="input" value="' + (item ? item.startDate : def) + '" /></div><div><label class="label">' + t('toDate') + '</label><input name="endDate" type="date" required class="input" value="' + (item ? item.endDate : def) + '" /></div></div><div><label class="label">' + t('notes') + '</label><input name="note" class="input" value="' + escapeHTML(item ? item.note : '') + '" /></div><div class="flex justify-end gap-2"><button type="button" class="btn btn-outline" data-action="close-modal">' + t('cancel') + '</button><button type="submit" class="btn btn-amber">' + t('save') + '</button></div></form>');
+      }
+
+      function openSickModal(id) {
+        var item = id ? state.sickDays.filter(function (s) { return s.id === id; })[0] : null;
+        var def = formatYMD(new Date());
+        openModal(t('sickSection'), '<form data-action="save-sick" data-id="' + (id || '') + '" class="stack-sm"><div class="grid grid-2"><div><label class="label">' + t('fromDate') + '</label><input name="startDate" type="date" required class="input" value="' + (item ? item.startDate : def) + '" /></div><div><label class="label">' + t('toDate') + '</label><input name="endDate" type="date" required class="input" value="' + (item ? item.endDate : def) + '" /></div></div><div><label class="label">' + t('notes') + '</label><input name="note" class="input" value="' + escapeHTML(item ? item.note : '') + '" /></div><div class="flex justify-end gap-2"><button type="button" class="btn btn-outline" data-action="close-modal">' + t('cancel') + '</button><button type="submit" class="btn btn-rose">' + t('save') + '</button></div></form>');
+      }
+
+      function openCustomHolidayModal() {
+        openModal(t('addCustomHolidayBtn'), '<form data-action="save-holiday" class="stack-sm"><div><label class="label">' + t('colDate') + '</label><input name="date" type="date" required class="input" value="' + formatYMD(new Date()) + '" /></div><div><label class="label">' + t('colHolidayName') + '</label><input name="name" required class="input" /></div><div class="flex justify-end gap-2"><button type="button" class="btn btn-outline" data-action="close-modal">' + t('cancel') + '</button><button type="submit" class="btn btn-primary">' + t('save') + '</button></div></form>');
+      }
+
+      function openAppointmentModal(id, d, tm) {
+        var item = id ? state.appointments.filter(function (a) { return a.id === id; })[0] : null;
+        var st = item ? item.time : (tm || '10:00');
+        openModal(t('newAppointmentBtn'), '<form data-action="save-appt" data-id="' + (id || '') + '" class="stack-sm"><div><label class="label">Title</label><input name="title" required class="input" value="' + escapeHTML(item ? item.title : '') + '" /></div><div class="grid grid-3"><div><label class="label">' + t('colDate') + '</label><input name="date" type="date" required class="input" value="' + (item ? item.date : (d || selectedCalDate)) + '" /></div><div><label class="label">' + t('startTime') + '</label><input name="time" type="time" required class="input" value="' + st + '" /></div><div><label class="label">' + t('endTime') + '</label><input name="endTime" type="time" class="input" value="' + (item ? item.endTime : minsToTimeStr(timeStrToMins(st) + 60)) + '" /></div></div><div><label class="label">Location / Link</label><input name="location" class="input" value="' + escapeHTML(item ? item.location : '') + '" /></div><div class="flex justify-end gap-2"><button type="button" class="btn btn-outline" data-action="close-modal">' + t('cancel') + '</button><button type="submit" class="btn btn-primary">' + t('save') + '</button></div></form>');
+      }
+
+      function openTaskModal(id) {
+        var item = id ? state.tasks.filter(function (x) { return x.id === id; })[0] : null;
+        openModal(t('newTaskBtn'), '<form data-action="save-task" data-id="' + (id || '') + '" class="stack-sm"><div><label class="label">Title</label><input name="title" required class="input" value="' + escapeHTML(item ? item.title : '') + '" /></div><div class="grid grid-2"><div><label class="label">Due Date</label><input name="dueDate" type="date" class="input" value="' + (item ? item.dueDate : formatYMD(new Date())) + '" /></div><div><label class="label">Priority</label><select name="priority" class="select">' + ['High', 'Medium', 'Low'].map(function (p) { return '<option ' + (item && item.priority === p ? 'selected' : '') + '>' + p + '</option>'; }).join('') + '</select></div></div><div class="grid grid-2"><div><label class="label">Status</label><select name="status" class="select">' + ['To Do', 'In Progress', 'Done'].map(function (s) { return '<option ' + (item && item.status === s ? 'selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div><div><label class="label">' + t('projectTag') + '</label><input name="tag" class="input" value="' + escapeHTML(item ? item.tag : 'General') + '" /></div></div><div class="flex justify-end gap-2"><button type="button" class="btn btn-outline" data-action="close-modal">' + t('cancel') + '</button><button type="submit" class="btn btn-primary">' + t('save') + '</button></div></form>');
+      }
+
+      function openReminderModal(id) {
+        var item = id ? state.reminders.filter(function (r) { return r.id === id; })[0] : null;
+        var soon = new Date(Date.now() + 15 * 60000);
+        openModal(t('newReminderBtn'), '<form data-action="save-rem" data-id="' + (id || '') + '" class="stack-sm"><div><label class="label">Title</label><input name="title" required class="input" value="' + escapeHTML(item ? item.title : '') + '" /></div><div class="grid grid-2"><div><label class="label">' + t('colDate') + '</label><input name="date" type="date" required class="input" value="' + (item ? item.date : formatYMD(soon)) + '" /></div><div><label class="label">' + t('colTime') + '</label><input name="time" type="time" required class="input" value="' + (item ? item.time : pad2(soon.getHours()) + ':' + pad2(soon.getMinutes())) + '" /></div></div><div><label class="label">' + t('notes') + '</label><input name="notes" class="input" value="' + escapeHTML(item ? item.notes : '') + '" /></div><div class="flex justify-end gap-2"><button type="button" class="btn btn-outline" data-action="close-modal">' + t('cancel') + '</button><button type="submit" class="btn btn-primary">' + t('save') + '</button></div></form>');
+      }
+
+      /* ========================================================================
+         11. CSV EXPORT / IMPORT
+         ======================================================================== */
+      function buildCSVString(delim) {
+        var d = delim || (state.lang === 'de' ? ';' : ',');
+        var header = ['Date', 'Project', 'WorkMode', 'StartTime', 'EndTime', 'BreakMin', 'DurationHours', 'Notes'].join(d);
+        var rows = state.timeLogs.map(function (l) {
+          return [l.date, '"' + (l.project || '').replace(/"/g, '""') + '"', isHomeOffice(l.date) ? 'Home Office' : 'Office', l.startTime, l.endTime, l.breakMins || 0, (l.durationMins / 60).toFixed(2), '"' + (l.note || '').replace(/"/g, '""') + '"'].join(d);
+        });
+        return [header].concat(rows).join('\n');
+      }
+
+      function buildSampleCSV() {
+        var d = state.lang === 'de' ? ';' : ',';
+        return [
+          ['Date', 'Project', 'WorkMode', 'StartTime', 'EndTime', 'BreakMin', 'DurationHours', 'Notes'].join(d),
+          ['2026-12-16', 'Development', 'Home Office', '08:00', '16:20', '20', '8.00', '"Sample HO"'].join(d),
+          ['2026-12-19', 'Admin', 'Office', '09:00', '17:00', '20', '7.67', '"Blocked Weekend"'].join(d)
+        ].join('\n');
+      }
+
+      function parseCSV(text) {
+        var clean = String(text || '').replace(/^\uFEFF/, '');
+        var first = clean.split(/\r?\n/)[0] || '';
+        var delim = first.split(';').length > first.split(',').length ? ';' : ',';
+        var rows = [], row = [], f = '', q = false;
+        for (var i = 0; i < clean.length; i++) {
+          var c = clean[i], n = clean[i + 1];
+          if (q) { if (c === '"' && n === '"') { f += '"'; i++; } else if (c === '"') q = false; else f += c; }
+          else {
+            if (c === '"') q = true;
+            else if (c === delim) { row.push(f.trim()); f = ''; }
+            else if (c === '\r' && n === '\n') { row.push(f.trim()); rows.push(row); row = []; f = ''; i++; }
+            else if (c === '\n' || c === '\r') { row.push(f.trim()); rows.push(row); row = []; f = ''; }
+            else f += c;
+          }
+        }
+        if (f || row.length) { row.push(f.trim()); rows.push(row); }
+        return rows.filter(function (r) { return r.some(function (x) { return x !== ''; }); });
+      }
+
+      function parseCSVIntoPreview(text) {
+        var m = parseCSV(text);
+        if (m.length < 2) { showToast('No CSV rows found', 'warning'); return; }
+        var h = m[0].map(function (x) { return x.toLowerCase().replace(/[^a-z0-9]/g, ''); });
+        function col(names) { for (var k = 0; k < names.length; k++) { var idx = h.indexOf(names[k]); if (idx !== -1) return idx; } return -1; }
+        var iD = col(['date', 'datum']), iS = col(['starttime', 'start']), iE = col(['endtime', 'end']), iB = col(['breakmin', 'break', 'pause']), iH = col(['durationhours', 'hours', 'stunden']), iP = col(['project', 'projekt']), iN = col(['notes', 'note', 'notizen']), iM = col(['workmode', 'mode', 'modus']);
+        if (iD === -1) { showToast('Missing Date column', 'error'); return; }
+        csvImportParsedRows = [];
+        for (var i = 1; i < m.length; i++) {
+          var row = m[i], dt = row[iD];
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) continue;
+          var st = (iS !== -1 && row[iS]) || '08:00', br = (iB !== -1 && parseInt(row[iB], 10)) || 0, mins = 0;
+          if (iH !== -1 && row[iH]) mins = Math.round(Number(row[iH].replace(',', '.')) * 60);
+          else if (iS !== -1 && iE !== -1) mins = Math.max(0, timeStrToMins(row[iE]) - timeStrToMins(st) - br);
+          if (mins <= 0) continue;
+          var en = (iE !== -1 && row[iE]) || minsToTimeStr(timeStrToMins(st) + mins + br);
+          var ms = iM !== -1 ? (row[iM] || '').toLowerCase() : '';
+          csvImportParsedRows.push({ date: dt, startTime: st, endTime: en, breakMins: br, durationMins: mins, project: (iP !== -1 && row[iP]) || 'General', note: (iN !== -1 && row[iN]) || 'CSV Import', isHO: ms.indexOf('home') !== -1 || ms === 'ho' });
+        }
+        renderCSVPreview();
+      }
+
+      function buildCSVPlan() {
+        var autoCap = document.getElementById('csv-cap') ? document.getElementById('csv-cap').checked : true;
+        var totals = {};
+        return csvImportParsedRows.map(function (r) {
+          var off = getNonWorkingDayInfo(r.date);
+          if (off) return { row: r, ho: false, finalMins: 0, blocked: true, badge: 'badge-' + off.color, status: 'Blocked (' + off.short + ')' };
+          var ho = isHomeOffice(r.date) || r.isHO;
+          if (totals[r.date] === undefined) totals[r.date] = getLoggedMinsForDate(r.date, null);
+          var finalMins = r.durationMins, status = 'OK', badge = 'badge-emerald';
+          if (ho) {
+            var rem = Math.max(0, HO_LIMIT_MINS - totals[r.date]);
+            if (finalMins > rem) {
+              if (autoCap) { finalMins = rem; status = rem === 0 ? 'Skipped (8h)' : 'Cap -> ' + formatMinsToHours(rem); badge = 'badge-amber'; }
+              else { finalMins = 0; status = '> 8h HO'; badge = 'badge-rose'; }
+            }
+          }
+          totals[r.date] += finalMins;
+          return { row: r, ho: ho, finalMins: finalMins, blocked: finalMins === 0, badge: badge, status: status };
+        });
+      }
+
+      function renderCSVPreview() {
+        var prev = document.getElementById('csv-prev'), btn = document.getElementById('csv-go');
+        if (!prev || !btn) return;
+        if (!csvImportParsedRows.length) { prev.classList.add('hidden'); btn.disabled = true; return; }
+        var plan = buildCSVPlan();
+        prev.classList.remove('hidden');
+        btn.disabled = !plan.some(function (p) { return p.finalMins > 0; });
+        document.getElementById('csv-prev-body').innerHTML = plan.map(function (p) {
+          return '<tr><td class="tabular">' + p.row.date + '</td><td class="tabular font-bold">' + formatMinsToHours(p.finalMins) + '</td><td>' + (p.ho ? t('homeOffice') : t('office')) + '</td><td><span class="badge ' + p.badge + '">' + escapeHTML(p.status) + '</span></td></tr>';
+        }).join('');
+      }
+
+      function openExportCSVModal() {
+        var csv = buildCSVString();
+        openModal(t('exportCSVTitle'),
+          '<div class="stack-sm"><textarea id="csv-export-ta" class="textarea tabular" readonly>' + escapeHTML(csv) + '</textarea>' +
+          '<div class="flex flex-wrap justify-end gap-2"><button type="button" class="btn btn-outline" data-action="copy-csv-export">' + t('copyText') + '</button><button type="button" class="btn btn-primary" data-action="download-csv-export">' + t('downloadFile') + '</button></div></div>', true);
+      }
+
+      function openImportCSVModal() {
+        csvImportParsedRows = [];
+        openModal(t('importCSVTitle'),
+          '<div class="stack-sm">' +
+          '<div class="dropzone" data-action="trigger-csv-file"><div class="text-sm font-bold">' + t('csvDropPrompt') + '</div><input id="csv-file-in" type="file" accept=".csv,text/csv" class="hidden" data-action="csv-file-selected" /></div>' +
+          '<textarea id="csv-paste-ta" class="textarea tabular" placeholder="' + escapeHTML(t('csvPastePlaceholder')) + '"></textarea>' +
+          '<div class="flex flex-wrap justify-between items-center gap-2 text-xs">' +
+          '<div class="flex gap-2"><button type="button" class="btn-link" data-action="download-sample-csv">' + t('downloadSampleCSV') + '</button><button type="button" class="btn-link" data-action="copy-sample-csv">' + t('copySampleCSV') + '</button></div>' +
+          '<button type="button" class="btn btn-soft" style="min-height:34px; padding:4px 10px;" data-action="parse-pasted-csv">' + t('parsePastedCSV') + '</button>' +
+          '</div>' +
+          '<label class="text-xs font-bold"><input id="csv-cap" type="checkbox" checked data-action="csv-cap-toggle" /> ' + t('autoCapHO') + '</label>' +
+          '<div id="csv-prev" class="hidden table-wrap" style="max-height:200px; border:1px solid var(--border); border-radius:10px;"><table><thead><tr><th>' + t('colDate') + '</th><th>' + t('colDuration') + '</th><th>' + t('colMode') + '</th><th>Status</th></tr></thead><tbody id="csv-prev-body"></tbody></table></div>' +
+          '<div class="flex justify-end gap-2"><button type="button" class="btn btn-outline" data-action="close-modal">' + t('cancel') + '</button><button type="button" id="csv-go" class="btn btn-primary" disabled data-action="confirm-csv-import">' + t('confirmImport') + '</button></div></div>', true);
+      }
+
+      /* ========================================================================
+         12. SETTINGS MODAL & AUTOMATED SELF-TEST
+         ======================================================================== */
+      function openSettingsModal() {
+        openModal(t('settingsTitle'),
+          '<div class="stack-sm">' +
+          '<div class="grid grid-2">' +
+          '<div><label class="label">' + t('vacAllowanceSetting') + '</label><input id="settings-vac-allow" type="number" min="0" max="365" class="input tabular" value="' + (Number(state.vacationAllowance) || 30) + '" data-action="setting-vac-allow" /></div>' +
+          '<div><label class="label">' + t('minBreakLabel') + '</label><input id="settings-min-break" type="number" min="0" max="180" class="input tabular" value="' + getMinBreakMins() + '" data-action="setting-min-break" /></div>' +
+          '</div>' +
+          '<label class="flex items-center gap-2 text-xs font-bold"><input id="settings-berlin-toggle" type="checkbox" ' + (state.berlinHolidaysEnabled ? 'checked' : '') + ' data-action="toggle-berlin-holidays" /><span>' + t('enableBerlinAuto') + '</span></label>' +
+          '<div class="grid grid-2" style="padding-top:10px; border-top:1px solid var(--border);">' +
+          '<button type="button" class="btn btn-primary" data-action="export-json">' + t('exportJSON') + '</button>' +
+          '<button type="button" class="btn btn-outline" data-action="copy-json">' + t('copyJSON') + '</button>' +
+          '<button type="button" class="btn btn-outline" data-action="trigger-json-import">' + t('importJSON') + '</button>' +
+          '<button type="button" class="btn btn-outline" data-action="open-paste-json">' + t('pasteJSON') + '</button>' +
+          '</div>' +
+          '<div class="grid grid-2" style="padding-top:10px; border-top:1px solid var(--border);">' +
+          '<button type="button" class="btn btn-soft" data-action="load-sample">' + t('loadSampleBtn') + '</button>' +
+          '<button type="button" class="btn btn-rose-soft" data-action="clear-all">' + t('clearAllBtn') + '</button>' +
+          '</div>' +
+          '<div style="padding-top:10px; border-top:1px solid var(--border);">' +
+          '<button type="button" class="btn btn-outline" style="width:100%;" data-action="run-self-test">' + t('runSelfTestBtn') + '</button>' +
+          '<div id="self-test-results" class="stack-sm" style="margin-top:8px;"></div>' +
+          '</div></div>');
+      }
+
+      function runSelfTest() {
+        var results = [];
+        function check(name, pass) { results.push({ name: name, pass: !!pass }); }
+        safeStorage.setItem('__wd_test', '1');
+        check('Storage read/write safe', safeStorage.getItem('__wd_test') === '1' || usingMemoryFallback);
+        check('Timer helper getElapsedTimerMs()', typeof getElapsedTimerMs === 'function' && Number.isFinite(getElapsedTimerMs()));
+        check('Berlin Holiday: Frauentag (2026-03-08)', getBerlinHolidaysForYear(2026).some(function (h) { return h.date === '2026-03-08'; }));
+        check('Berlin Special Holidays (2025-05-08 & 2028-06-17)', getBerlinHolidaysForYear(2025).some(function (h) { return h.date === '2025-05-08'; }) && getBerlinHolidaysForYear(2028).some(function (h) { return h.date === '2028-06-17'; }));
+        check('Weekend Lock (Sat 2026-12-19 & Sun 2026-12-20)', getNonWorkingDayInfo('2026-12-19').type === 'weekend' && getNonWorkingDayInfo('2026-12-20').type === 'weekend');
+        check('Min Break (20m) & Net Duration (08:00–16:20 = 480m)', getMinBreakMins() === 20 && (timeStrToMins('16:20') - timeStrToMins('08:00') - 20 === 480));
+        check('HO 8h Cap constant (480m)', HO_LIMIT_MINS === 480);
+        check('Annual Vacation Days setting', Number.isFinite(Number(state.vacationAllowance)) && Number(state.vacationAllowance) >= 0);
+        check('Net Vacation Workdays (Fri–Tue = 3 workdays)', countRangeDays('2026-12-18', '2026-12-22').workdays === 3);
+        check('CSV Semicolon & Comma Parsing', parseCSV('Date;Hours\n2026-12-16;8').length === 2 && parseCSV('Date,Hours\n2026-12-16,8').length === 2);
+        check('DOM Event Delegation active', !!document.querySelector('[data-action="open-settings"]'));
+
+        var out = document.getElementById('self-test-results');
+        if (out) {
+          out.innerHTML = results.map(function (r) {
+            return '<div class="flex justify-between text-xs" style="padding:6px 10px; border-radius:8px; background:var(--surface-2);"><span>' + escapeHTML(r.name) + '</span><span class="badge ' + (r.pass ? 'badge-emerald' : 'badge-rose') + '">' + (r.pass ? 'PASS' : 'FAIL') + '</span></div>';
+          }).join('');
+        }
+      }
+
+      /* ========================================================================
+         13. THEME, LANGUAGE & NAVIGATION
+         ======================================================================== */
+      function applyStaticTranslations() {
+        document.documentElement.lang = state.lang;
+        document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-i18n-placeholder')); });
+        document.querySelectorAll('.lang-btn-en').forEach(function (b) { b.classList.toggle('active', state.lang === 'en'); });
+        document.querySelectorAll('.lang-btn-de').forEach(function (b) { b.classList.toggle('active', state.lang === 'de'); });
+        var titles = { dashboard: t('navDashboard'), hours: t('navHours'), appointments: t('navAppointments'), timeoff: t('navTimeOff'), tasks: t('navTasks'), reminders: t('navReminders') };
+        document.getElementById('header-view-title').textContent = titles[currentView] || 'WorkDesk';
+      }
+
+      function applyTheme() { document.documentElement.classList.toggle('dark', state.theme === 'dark'); }
+
+      function switchView(view) {
+        currentView = view;
+        document.querySelectorAll('.view-section').forEach(function (s) { s.classList.add('hidden'); });
+        var target = document.getElementById('view-' + view);
+        if (target) target.classList.remove('hidden');
+        document.querySelectorAll('.nav-btn, .mob-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-view') === view); });
+        applyStaticTranslations();
+        renderAll();
+      }
+
+      /* ========================================================================
+         14. SINGLE-SOURCE EVENT DELEGATION (CLICK, CHANGE, INPUT, SUBMIT)
+         ======================================================================== */
+      document.addEventListener('click', function (e) {
+        var el = e.target.closest('[data-action]');
+        if (!el) return;
+        var action = el.getAttribute('data-action');
+        var id = el.getAttribute('data-id') || '';
+        var val = el.getAttribute('data-val') || '';
+
+        if (action === 'backdrop-close') {
+          if (e.target === el) closeModal();
+          return;
+        }
+        if (action === 'close-modal') { closeModal(); return; }
+        if (action === 'dismiss-error') { document.getElementById('global-error-banner').classList.add('hidden'); return; }
+        if (action === 'nav') { switchView(el.getAttribute('data-view')); return; }
+        if (action === 'set-lang') { state.lang = val === 'en' ? 'en' : 'de'; saveState(); applyStaticTranslations(); renderAll(); tick(); return; }
+        if (action === 'toggle-theme') { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); applyTheme(); return; }
+        if (action === 'open-settings') { openSettingsModal(); return; }
+
+        // Timer & Work Hours
+        if (action === 'toggle-today-ho') {
+          var today = formatYMD(new Date());
+          if (!getNonWorkingDayInfo(today)) { setHomeOffice(today, !isHomeOffice(today)); renderAll(); }
+          return;
+        }
+        if (action === 'timer-start') { startTimer(); return; }
+        if (action === 'timer-pause') { togglePauseTimer(); return; }
+        if (action === 'timer-stop') { stopAndLogTimer(false); return; }
+        if (action === 'shift-hours-date') {
+          var inp = document.getElementById('hours-manage-date');
+          var delta = parseInt(val, 10) || 0;
+          inp.value = delta === 0 ? formatYMD(new Date()) : addDays(inp.value || formatYMD(new Date()), delta);
+          renderWorkModePanels(); updateTimerUI(); renderWeeklyChart();
+          return;
+        }
+        if (action === 'set-date-mode') {
+          var ymd = document.getElementById('hours-manage-date').value || formatYMD(new Date());
+          if (!getNonWorkingDayInfo(ymd)) { setHomeOffice(ymd, val === 'ho'); renderAll(); }
+          return;
+        }
+        if (action === 'open-timelog-modal') { openTimeLogModal(id || null); return; }
+        if (action === 'delete-timelog') { state.timeLogs = state.timeLogs.filter(function (l) { return l.id !== id; }); saveState(); renderAll(); return; }
+        if (action === 'apply-modal-min-break') { document.getElementById('tl-break').value = getMinBreakMins(); validateTimeLogModal(id); return; }
+        if (action === 'cap-modal-rem') {
+          var rem = Math.max(0, HO_LIMIT_MINS - getLoggedMinsForDate(document.getElementById('tl-date').value, id || null));
+          if (rem > 0) {
+            document.getElementById('tl-end').value = minsToTimeStr(timeStrToMins(document.getElementById('tl-start').value) + rem + Math.max(0, Number(document.getElementById('tl-break').value) || 0));
+            validateTimeLogModal(id);
+          }
+          return;
+        }
+
+        // CSV
+        if (action === 'open-import-csv') { openImportCSVModal(); return; }
+        if (action === 'open-export-csv') { openExportCSVModal(); return; }
+        if (action === 'copy-csv-export') { copyTextFallback(document.getElementById('csv-export-ta').value); return; }
+        if (action === 'download-csv-export') { triggerDownload('\uFEFF' + document.getElementById('csv-export-ta').value, 'workdesk-' + formatYMD(new Date()) + '.csv', 'text/csv;charset=utf-8;'); return; }
+        if (action === 'trigger-csv-file') { var fi = document.getElementById('csv-file-in'); if (fi) fi.click(); return; }
+        if (action === 'download-sample-csv') { triggerDownload('\uFEFF' + buildSampleCSV(), 'workdesk-sample.csv', 'text/csv;charset=utf-8;'); return; }
+        if (action === 'copy-sample-csv') { copyTextFallback(buildSampleCSV()); return; }
+        if (action === 'parse-pasted-csv') { parseCSVIntoPreview(document.getElementById('csv-paste-ta').value); return; }
+        if (action === 'confirm-csv-import') {
+          var count = 0;
+          buildCSVPlan().forEach(function (p) {
+            if (!p.blocked && p.finalMins > 0) {
+              if (p.row.isHO) setHomeOffice(p.row.date, true);
+              state.timeLogs.unshift({ id: uid(), date: p.row.date, startTime: p.row.startTime, endTime: p.row.endTime, breakMins: p.row.breakMins, durationMins: p.finalMins, project: p.row.project, note: p.row.note });
+              count++;
+            }
+          });
+          saveState(); closeModal(); renderAll(); showToast('Imported ' + count, 'success');
+          return;
+        }
+
+        // Calendar
+        if (action === 'cal-nav') {
+          var dlt = parseInt(val, 10) || 0;
+          if (calViewMode === 'day') selectedCalDate = addDays(selectedCalDate, dlt);
+          else if (calViewMode === 'week') selectedCalDate = addDays(selectedCalDate, dlt * 7);
+          else { var cd = parseYMD(selectedCalDate); selectedCalDate = formatYMD(new Date(cd.getFullYear(), cd.getMonth() + dlt, 1)); }
+          renderCalendarView();
+          return;
+        }
+        if (action === 'cal-today') { selectedCalDate = formatYMD(new Date()); renderCalendarView(); return; }
+        if (action === 'cal-mode') { calViewMode = val; renderCalendarView(); return; }
+        if (action === 'cal-select-date') { selectedCalDate = val; renderCalendarView(); return; }
+        if (action === 'cal-jump-day') { selectedCalDate = val; calViewMode = 'day'; renderCalendarView(); return; }
+        if (action === 'open-appt-modal') { openAppointmentModal(id || null, el.getAttribute('data-date') || null, el.getAttribute('data-time') || null); return; }
+        if (action === 'delete-appt') { state.appointments = state.appointments.filter(function (a) { return a.id !== id; }); saveState(); renderAll(); return; }
+
+        // Time Off
+        if (action === 'open-vac-modal') { openVacationModal(id || null); return; }
+        if (action === 'delete-vac') { state.vacations = state.vacations.filter(function (v) { return v.id !== id; }); saveState(); renderAll(); return; }
+        if (action === 'open-sick-modal') { openSickModal(id || null); return; }
+        if (action === 'delete-sick') { state.sickDays = state.sickDays.filter(function (s) { return s.id !== id; }); saveState(); renderAll(); return; }
+        if (action === 'open-holiday-modal') { openCustomHolidayModal(); return; }
+        if (action === 'delete-holiday') { state.customHolidays = state.customHolidays.filter(function (h) { return h.id !== id; }); saveState(); renderAll(); return; }
+
+        // Tasks
+        if (action === 'task-mode') { taskViewMode = val; renderTasks(); return; }
+        if (action === 'open-task-modal') { openTaskModal(id || null); return; }
+        if (action === 'delete-task') { state.tasks = state.tasks.filter(function (x) { return x.id !== id; }); saveState(); renderAll(); return; }
+        if (action === 'task-move') {
+          for (var ti = 0; ti < state.tasks.length; ti++) { if (state.tasks[ti].id === id) { state.tasks[ti].status = val; break; } }
+          saveState(); renderAll(); return;
+        }
+
+        // Reminders
+        if (action === 'open-rem-modal') { openReminderModal(id || null); return; }
+        if (action === 'delete-rem') { state.reminders = state.reminders.filter(function (r) { return r.id !== id; }); saveState(); renderAll(); return; }
+        if (action === 'toggle-rem-done') {
+          for (var ri = 0; ri < state.reminders.length; ri++) { if (state.reminders[ri].id === id) { state.reminders[ri].completed = !state.reminders[ri].completed; break; } }
+          saveState(); renderAll(); return;
+        }
+        if (action === 'snooze-rem') {
+          var sm = parseInt(val, 10) || 5;
+          for (var si = 0; si < state.reminders.length; si++) { if (state.reminders[si].id === activeTriggeredReminderId) { state.reminders[si].snoozedUntil = Date.now() + sm * 60000; break; } }
+          saveState(); activeTriggeredReminderId = null; document.getElementById('reminder-alert-backdrop').classList.remove('open'); renderAll(); return;
+        }
+        if (action === 'dismiss-rem') {
+          for (var di = 0; di < state.reminders.length; di++) { if (state.reminders[di].id === activeTriggeredReminderId) { state.reminders[di].completed = true; state.reminders[di].snoozedUntil = null; break; } }
+          saveState(); activeTriggeredReminderId = null; document.getElementById('reminder-alert-backdrop').classList.remove('open'); renderAll(); return;
+        }
+
+        // Settings & Backup
+        if (action === 'export-json') { triggerDownload(JSON.stringify(state, null, 2), 'workdesk-backup-' + formatYMD(new Date()) + '.json', 'application/json'); showToast('Backup exported', 'success'); return; }
+        if (action === 'copy-json') { copyTextFallback(JSON.stringify(state, null, 2)); return; }
+        if (action === 'trigger-json-import') { document.getElementById('import-json-input').click(); return; }
+        if (action === 'open-paste-json') {
+          openModal(t('pasteJSON'), '<div class="stack-sm"><textarea id="json-paste-ta" class="textarea" placeholder="{...}"></textarea><button type="button" class="btn btn-primary" data-action="import-pasted-json">' + t('importJSON') + '</button></div>');
+          return;
+        }
+        if (action === 'import-pasted-json') {
+          try {
+            state = normalizeState(JSON.parse(document.getElementById('json-paste-ta').value));
+            saveState(); applyTheme(); applyStaticTranslations(); closeModal(); renderAll(); showToast('Backup imported', 'success');
+          } catch (err) { showToast('Invalid JSON', 'error'); }
+          return;
+        }
+        if (action === 'load-sample') {
+          var d = formatYMD(new Date());
+          var wd = addDays(d, -1);
+          while (getDayOfWeek(wd) === 0 || getDayOfWeek(wd) === 6) wd = addDays(wd, -1);
+          setHomeOffice(wd, true);
+          state.timeLogs.unshift({ id: uid(), date: wd, startTime: '08:00', endTime: '16:20', breakMins: 20, durationMins: 480, project: 'Development', note: 'Sample HO (8h)' });
+          state.appointments.push({ id: uid(), date: d, time: '10:00', endTime: '10:45', title: 'Weekly Sync', location: 'https://meet.google.com/abc' });
+          state.tasks.unshift({ id: uid(), title: 'Review Q4 milestones', dueDate: d, priority: 'High', status: 'In Progress', tag: 'Client Work' });
+          saveState(); closeModal(); renderAll(); showToast('Sample data loaded', 'success');
+          return;
+        }
+        if (action === 'clear-all') {
+          var th = state.theme, lg = state.lang;
+          state = getDefaultState(); state.theme = th; state.lang = lg;
+          saveState(); closeModal(); renderAll(); showToast('Data cleared', 'success');
+          return;
+        }
+        if (action === 'run-self-test') { runSelfTest(); return; }
+      });
+
+      document.addEventListener('change', function (e) {
+        var el = e.target.closest('[data-action]');
+        if (!el) return;
+        var action = el.getAttribute('data-action');
+        var id = el.getAttribute('data-id') || '';
+
+        if (action === 'hours-date-change') { renderWorkModePanels(); updateTimerUI(); renderWeeklyChart(); return; }
+        if (action === 'timer-meta-change') {
+          state.timer.project = document.getElementById('timer-project-select').value;
+          state.timer.note = document.getElementById('timer-note-input').value;
+          document.getElementById('dash-timer-project').value = state.timer.project;
+          saveState(); return;
+        }
+        if (action === 'filter-logs') { renderTimeLogs(); return; }
+        if (action === 'timeoff-year-change') { renderTimeOff(); return; }
+        if (action === 'toggle-berlin-holidays') { state.berlinHolidaysEnabled = !!el.checked; saveState(); renderAll(); return; }
+        if (action === 'filter-tasks') { renderTasks(); return; }
+        if (action === 'toggle-task-done') {
+          for (var i = 0; i < state.tasks.length; i++) { if (state.tasks[i].id === id) { state.tasks[i].status = state.tasks[i].status === 'Done' ? 'To Do' : 'Done'; break; } }
+          saveState(); renderAll(); return;
+        }
+        if (action === 'task-status-change') {
+          for (var j = 0; j < state.tasks.length; j++) { if (state.tasks[j].id === id) { state.tasks[j].status = el.value; break; } }
+          saveState(); renderAll(); return;
+        }
+        if (action === 'validate-timelog') { validateTimeLogModal(id); return; }
+        if (action === 'csv-cap-toggle') { renderCSVPreview(); return; }
+        if (action === 'csv-file-selected') {
+          var f = el.files && el.files[0]; if (!f) return;
+          var r = new FileReader();
+          r.onload = function (ev) { parseCSVIntoPreview(ev.target.result); };
+          r.readAsText(f); return;
+        }
+        if (action === 'setting-vac-allow') {
+          state.vacationAllowance = Math.max(0, Math.min(365, parseInt(el.value, 10) || 0));
+          saveState(); renderAll(); showToast(t('vacAllowance') + ': ' + state.vacationAllowance, 'success'); return;
+        }
+        if (action === 'setting-min-break') {
+          state.minBreakMinutes = Math.max(0, Math.min(180, parseInt(el.value, 10) || 0));
+          saveState(); renderAll(); showToast(t('minBreakLabel') + ': ' + state.minBreakMinutes + ' ' + t('minUnit'), 'success'); return;
+        }
+        if (action === 'import-json-file') {
+          var jf = el.files && el.files[0]; if (!jf) return;
+          var jr = new FileReader();
+          jr.onload = function (ev) {
+            try {
+              state = normalizeState(JSON.parse(ev.target.result));
+              saveState(); applyTheme(); applyStaticTranslations(); closeModal(); renderAll(); showToast('Backup imported', 'success');
+            } catch (err) { showToast('Invalid JSON', 'error'); }
+          };
+          jr.readAsText(jf); el.value = ''; return;
+        }
+      });
+
+      document.addEventListener('input', function (e) {
+        var el = e.target.closest('[data-action]');
+        if (!el) return;
+        var action = el.getAttribute('data-action');
+        if (action === 'office-preview') { updateOfficePreview(); return; }
+        if (action === 'validate-timelog') { validateTimeLogModal(el.getAttribute('data-id') || ''); return; }
+        if (action === 'filter-tasks') { renderTasks(); return; }
+        if (action === 'timer-project-input') { state.timer.project = el.value || 'General'; saveState(); return; }
+      });
+
+      document.addEventListener('submit', function (e) {
+        var form = e.target.closest('form[data-action]');
+        if (!form) return;
+        e.preventDefault();
+        var action = form.getAttribute('data-action');
+        var id = form.getAttribute('data-id') || '';
+        var fd = new FormData(form);
+
+        if (action === 'save-office-schedule') {
+          var ymd = document.getElementById('hours-manage-date').value || formatYMD(new Date());
+          var off = getNonWorkingDayInfo(ymd);
+          if (off) { showToast(t('workBlockedErr') + ' ' + off.label, 'error'); return; }
+          var st = document.getElementById('office-start').value;
+          var en = document.getElementById('office-end').value;
+          var minBr = getMinBreakMins();
+          var br = Math.max(0, Number(document.getElementById('office-break').value) || 0);
+          if (br < minBr) {
+            document.getElementById('office-break').value = minBr;
+            updateOfficePreview();
+            showToast(t('minBreakErr') + ' ' + minBr + ' ' + t('minUnit'), 'warning');
+            return;
+          }
+          var dur = timeStrToMins(en) - timeStrToMins(st) - br;
+          if (dur <= 0) { showToast(t('endAfterStartErr'), 'error'); return; }
+          setHomeOffice(ymd, false);
+          var idx = -1;
+          for (var i = 0; i < state.timeLogs.length; i++) { if (state.timeLogs[i].date === ymd) { idx = i; break; } }
+          var entry = { id: idx !== -1 ? state.timeLogs[idx].id : uid(), date: ymd, startTime: st, endTime: en, breakMins: br, durationMins: dur, project: document.getElementById('office-project').value, note: document.getElementById('office-note').value.trim() };
+          if (idx !== -1) state.timeLogs[idx] = entry; else state.timeLogs.unshift(entry);
+          saveState(); renderAll(); showToast(t('saveOfficeTimes'), 'success');
+          return;
+        }
+
+        if (action === 'save-timelog') {
+          if (!validateTimeLogModal(id)) return;
+          var brM = Math.max(0, Number(fd.get('breakMins')) || 0);
+          var durM = timeStrToMins(fd.get('endTime')) - timeStrToMins(fd.get('startTime')) - brM;
+          if (durM <= 0) { showToast(t('endAfterStartErr'), 'error'); return; }
+          setHomeOffice(fd.get('date'), fd.get('isHomeOffice') === 'on');
+          var tl = { id: id || uid(), date: fd.get('date'), startTime: fd.get('startTime'), endTime: fd.get('endTime'), breakMins: brM, durationMins: durM, project: fd.get('project'), note: String(fd.get('note') || '').trim() };
+          if (id) { for (var k = 0; k < state.timeLogs.length; k++) { if (state.timeLogs[k].id === id) { state.timeLogs[k] = tl; break; } } }
+          else state.timeLogs.unshift(tl);
+          saveState(); closeModal(); renderAll(); return;
+        }
+
+        if (action === 'save-vac' || action === 'save-sick') {
+          var sd = fd.get('startDate'), ed = fd.get('endDate');
+          if (ed < sd) { showToast('End >= Start', 'error'); return; }
+          var arr = action === 'save-vac' ? state.vacations : state.sickDays;
+          var rec = { id: id || uid(), startDate: sd, endDate: ed, note: String(fd.get('note') || '').trim() };
+          if (id) { for (var m = 0; m < arr.length; m++) { if (arr[m].id === id) { arr[m] = rec; break; } } }
+          else arr.push(rec);
+          saveState(); closeModal(); renderAll(); return;
+        }
+
+        if (action === 'save-holiday') {
+          state.customHolidays.push({ id: uid(), date: fd.get('date'), name: String(fd.get('name') || '').trim() });
+          saveState(); closeModal(); renderAll(); return;
+        }
+
+        if (action === 'save-appt') {
+          var ap = { id: id || uid(), title: String(fd.get('title') || '').trim(), date: fd.get('date'), time: fd.get('time'), endTime: fd.get('endTime'), location: String(fd.get('location') || '').trim() };
+          if (id) { for (var n = 0; n < state.appointments.length; n++) { if (state.appointments[n].id === id) { state.appointments[n] = ap; break; } } }
+          else state.appointments.push(ap);
+          selectedCalDate = ap.date; saveState(); closeModal(); renderAll(); return;
+        }
+
+        if (action === 'save-task') {
+          var tk = { id: id || uid(), title: String(fd.get('title') || '').trim(), dueDate: fd.get('dueDate'), priority: fd.get('priority'), status: fd.get('status'), tag: String(fd.get('tag') || 'General').trim() };
+          if (id) { for (var p = 0; p < state.tasks.length; p++) { if (state.tasks[p].id === id) { state.tasks[p] = tk; break; } } }
+          else state.tasks.unshift(tk);
+          saveState(); closeModal(); renderAll(); return;
+        }
+
+        if (action === 'save-rem') {
+          var rm = { id: id || uid(), title: String(fd.get('title') || '').trim(), date: fd.get('date'), time: fd.get('time'), notes: String(fd.get('notes') || '').trim(), completed: false, snoozedUntil: null };
+          if (id) { for (var q = 0; q < state.reminders.length; q++) { if (state.reminders[q].id === id) { state.reminders[q] = rm; break; } } }
+          else state.reminders.push(rm);
+          saveState(); closeModal(); renderAll(); return;
+        }
+      });
+
+      /* ========================================================================
+         15. INITIALIZATION
+         ======================================================================== */
+      window.addEventListener('load', function () {
+        applyTheme();
+        applyStaticTranslations();
+        document.getElementById('hours-manage-date').value = formatYMD(new Date());
+        document.getElementById('timeoff-year-select').value = String(new Date().getFullYear());
+        document.getElementById('timer-project-select').value = state.timer.project || 'General';
+        document.getElementById('timer-note-input').value = state.timer.note || '';
+        switchView('dashboard');
+        tick();
+        setInterval(tick, 1000);
+      });
+    })();
+  </script>
+</body>
+</html>
