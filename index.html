@@ -310,15 +310,33 @@
     .btn-rose { background: var(--rose); color: #fff; }
     .btn-rose-soft { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
     .btn-icon {
-      min-width: 38px;
-      min-height: 38px;
+      min-width: 36px;
+      min-height: 36px;
+      padding: 0 6px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
+      background: var(--surface);
       color: var(--text-muted);
-      font-size: 16px;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .btn-lang-compact {
+      min-width: 36px;
+      min-height: 36px;
+      padding: 0 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
     }
     .btn-link { padding: 4px 6px; font-size: 12.5px; font-weight: 600; color: var(--primary); }
     .btn-link-danger { color: var(--rose); }
@@ -507,6 +525,7 @@
     </nav>
     <div class="sidebar-footer">
       <button type="button" class="btn btn-outline" style="width:100%;" data-action="open-settings" data-i18n="backupSettings">Einstellungen &amp; Backup</button>
+      <a href="info.html" class="btn btn-outline" style="width:100%;" data-i18n="infoLinkLabel">&#9432; Info &amp; Impressum</a>
       <div class="flex items-center justify-between text-xs text-muted" style="padding:0 4px;">
         <span id="storage-status-label" data-i18n="storedLocally">Lokal gespeichert</span>
         <span style="color:var(--emerald); font-weight:600;" data-i18n="offlineReady">Offline-fähig</span>
@@ -517,19 +536,17 @@
   <!-- ==================== MAIN WRAPPER ==================== -->
   <div class="main-wrap">
     <header class="topbar">
-      <div class="flex items-center gap-2 truncate">
+      <div class="flex items-center gap-2 flex-1" style="min-width:0;">
         <div class="brand-icon mobile-only" style="width:30px;height:30px;font-size:14px;">W</div>
-        <div class="truncate">
+        <div class="flex-1" style="min-width:0;">
           <div id="header-view-title" class="font-bold truncate" style="font-size:16px;">Übersicht</div>
           <div id="header-date" class="text-xs text-muted truncate">...</div>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button type="button" id="header-timer-pill" class="badge badge-primary hidden tabular" data-action="nav" data-view="hours" style="padding:6px 10px; font-size:12px;">00:00:00</button>
-        <div class="segmented">
-          <button type="button" class="seg-btn lang-btn-en" data-action="set-lang" data-val="en">EN</button>
-          <button type="button" class="seg-btn lang-btn-de" data-action="set-lang" data-val="de">DE</button>
-        </div>
+      <div class="flex items-center" style="gap:6px; flex-shrink:0;">
+        <button type="button" id="header-timer-pill" class="badge badge-primary hidden tabular" data-action="nav" data-view="hours" style="padding:5px 8px; font-size:11px;">00:00:00</button>
+        <button type="button" id="btn-lang-toggle" class="btn-lang-compact" data-action="toggle-lang" aria-label="Sprache wechseln">DE</button>
+        <a href="info.html" class="btn-icon" id="header-info-link" aria-label="Info &amp; Impressum" title="Info &amp; Impressum">&#9432;</a>
         <button type="button" class="btn-icon" data-action="open-settings" aria-label="Settings">&#9881;</button>
         <button type="button" class="btn-icon" data-action="toggle-theme" aria-label="Theme" id="theme-btn">&#9790;</button>
       </div>
@@ -973,6 +990,14 @@
       var memoryFallback = {};
       var usingMemoryFallback = false;
 
+      // Module-level UI state variables (all declared cleanly in scope)
+      var currentView = 'dashboard';
+      var calViewMode = 'month';
+      var taskViewMode = 'list';
+      var activeTriggeredReminderId = null;
+      var hoWarningShownDate = '';
+      var csvImportParsedRows = [];
+
       function uid() {
         return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
       }
@@ -1009,6 +1034,8 @@
       function formatYMD(d) {
         return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
       }
+
+      var selectedCalDate = formatYMD(new Date());
 
       function parseYMD(ymd) {
         if (!ymd || typeof ymd !== 'string') return new Date();
@@ -1125,6 +1152,7 @@
           exportCSVTitle: 'Arbeitszeiten exportieren (CSV)', copyText: 'In Zwischenablage kopieren', downloadFile: 'Datei herunterladen',
           settingsTitle: 'Einstellungen & Backup', exportJSON: 'JSON exportieren', copyJSON: 'JSON kopieren', importJSON: 'JSON importieren', pasteJSON: 'JSON einfügen',
           loadSampleBtn: 'Beispieldaten laden (Werktage)', clearAllBtn: 'Alle Daten löschen', runSelfTestBtn: 'Selbsttest ausführen',
+          infoLinkLabel: 'ⓘ Info & Impressum', infoLegalBtn: 'Info, Datenschutz & Impressum', infoTooltip: 'Info & Impressum',
           minBreakLabel: 'Minimale Pausenzeit (Min.)', minBreakHint: 'Min.', minUnit: 'Min.',
           minBreakErr: 'Pause muss mindestens', applyMinBreak: 'Minimum übernehmen',
           vacAllowanceSetting: 'Jahresurlaubstage (Tage/Jahr)',
@@ -1184,6 +1212,7 @@
           exportCSVTitle: 'Export Work Hours (CSV)', copyText: 'Copy to Clipboard', downloadFile: 'Download File',
           settingsTitle: 'Settings & Backup', exportJSON: 'Export JSON', copyJSON: 'Copy JSON', importJSON: 'Import JSON', pasteJSON: 'Paste JSON',
           loadSampleBtn: 'Load Sample Data (Weekdays)', clearAllBtn: 'Clear All Data', runSelfTestBtn: 'Run Self-Test',
+          infoLinkLabel: 'ⓘ Info & Legal', infoLegalBtn: 'Info, Privacy & Legal', infoTooltip: 'Info & Legal',
           minBreakLabel: 'Minimum Break Time (min)', minBreakHint: 'Min.', minUnit: 'min',
           minBreakErr: 'Break must be at least', applyMinBreak: 'Apply minimum',
           vacAllowanceSetting: 'Annual Vacation Days (days/year)',
@@ -1273,19 +1302,13 @@
       }
 
       var state = loadState();
-      function saveState() { safeStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      function saveState() {
+        safeStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        safeStorage.setItem('workdesk_lang', state.lang);
+        safeStorage.setItem('workdesk_theme', state.theme);
+      }
 
-      var currentView = 'dashboard';
-      var taskViewMode = 'list';
-      var calViewMode = 'month';
-      var selectedCalDate = formatYMD(new Date());
-      var activeTriggeredReminderId = null;
-      var hoWarningShownDate = null;
-      var csvImportParsedRows = [];
-
-      /* ========================================================================
-         5. BERLIN PUBLIC HOLIDAYS & STRICT NON-WORKING DAY ENGINE
-         ======================================================================== */
+      // Meeus/Jones/Butcher algorithm for Easter Sunday
       function getEasterSunday(year) {
         var a = year % 19;
         var b = Math.floor(year / 100);
@@ -2239,6 +2262,9 @@
           '<button type="button" class="btn btn-rose-soft" data-action="clear-all">' + t('clearAllBtn') + '</button>' +
           '</div>' +
           '<div style="padding-top:10px; border-top:1px solid var(--border);">' +
+          '<a href="info.html" class="btn btn-soft" style="width:100%;">&#9432; ' + t('infoLegalBtn') + '</a>' +
+          '</div>' +
+          '<div style="padding-top:10px; border-top:1px solid var(--border);">' +
           '<button type="button" class="btn btn-outline" style="width:100%;" data-action="run-self-test">' + t('runSelfTestBtn') + '</button>' +
           '<div id="self-test-results" class="stack-sm" style="margin-top:8px;"></div>' +
           '</div></div>');
@@ -2249,6 +2275,7 @@
         function check(name, pass) { results.push({ name: name, pass: !!pass }); }
         safeStorage.setItem('__wd_test', '1');
         check('Storage read/write safe', safeStorage.getItem('__wd_test') === '1' || usingMemoryFallback);
+        check('State variable currentView defined', typeof currentView === 'string' && currentView.length > 0);
         check('Timer helper getElapsedTimerMs()', typeof getElapsedTimerMs === 'function' && Number.isFinite(getElapsedTimerMs()));
         check('Berlin Holiday: Frauentag (2026-03-08)', getBerlinHolidaysForYear(2026).some(function (h) { return h.date === '2026-03-08'; }));
         check('Berlin Special Holidays (2025-05-08 & 2028-06-17)', getBerlinHolidaysForYear(2025).some(function (h) { return h.date === '2025-05-08'; }) && getBerlinHolidaysForYear(2028).some(function (h) { return h.date === '2028-06-17'; }));
@@ -2259,6 +2286,7 @@
         check('Net Vacation Workdays (Fri–Tue = 3 workdays)', countRangeDays('2026-12-18', '2026-12-22').workdays === 3);
         check('CSV Semicolon & Comma Parsing', parseCSV('Date;Hours\n2026-12-16;8').length === 2 && parseCSV('Date,Hours\n2026-12-16,8').length === 2);
         check('DOM Event Delegation active', !!document.querySelector('[data-action="open-settings"]'));
+        check('Info & Legal links (info.html)', document.querySelectorAll('a[href="info.html"]').length >= 2);
 
         var out = document.getElementById('self-test-results');
         if (out) {
@@ -2275,13 +2303,23 @@
         document.documentElement.lang = state.lang;
         document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
         document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-i18n-placeholder')); });
-        document.querySelectorAll('.lang-btn-en').forEach(function (b) { b.classList.toggle('active', state.lang === 'en'); });
-        document.querySelectorAll('.lang-btn-de').forEach(function (b) { b.classList.toggle('active', state.lang === 'de'); });
+        var langToggle = document.getElementById('btn-lang-toggle');
+        if (langToggle) langToggle.textContent = state.lang.toUpperCase();
         var titles = { dashboard: t('navDashboard'), hours: t('navHours'), appointments: t('navAppointments'), timeoff: t('navTimeOff'), tasks: t('navTasks'), reminders: t('navReminders') };
         document.getElementById('header-view-title').textContent = titles[currentView] || 'WorkDesk';
+        var infoLink = document.getElementById('header-info-link');
+        if (infoLink) {
+          infoLink.setAttribute('aria-label', t('infoTooltip'));
+          infoLink.setAttribute('title', t('infoTooltip'));
+        }
       }
 
-      function applyTheme() { document.documentElement.classList.toggle('dark', state.theme === 'dark'); }
+      function applyTheme() {
+        var isDark = state.theme === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        var tb = document.getElementById('theme-btn');
+        if (tb) tb.innerHTML = isDark ? '&#9728;' : '&#9790;';
+      }
 
       function switchView(view) {
         currentView = view;
@@ -2310,6 +2348,7 @@
         if (action === 'close-modal') { closeModal(); return; }
         if (action === 'dismiss-error') { document.getElementById('global-error-banner').classList.add('hidden'); return; }
         if (action === 'nav') { switchView(el.getAttribute('data-view')); return; }
+        if (action === 'toggle-lang') { state.lang = state.lang === 'de' ? 'en' : 'de'; saveState(); applyStaticTranslations(); renderAll(); tick(); return; }
         if (action === 'set-lang') { state.lang = val === 'en' ? 'en' : 'de'; saveState(); applyStaticTranslations(); renderAll(); tick(); return; }
         if (action === 'toggle-theme') { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); applyTheme(); return; }
         if (action === 'open-settings') { openSettingsModal(); return; }
