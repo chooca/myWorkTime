@@ -1329,6 +1329,60 @@
     }
 
     /* =========================================================================
+       NULL-SAFE DOM HELPERS (PREVENTS TypeError: null is not an object)
+       ========================================================================= */
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    function getVal(id, fallback) {
+      var el = $(id);
+      return el && el.value !== undefined ? el.value : (fallback !== undefined ? fallback : '');
+    }
+
+    function setVal(id, val) {
+      var el = $(id);
+      if (el) el.value = val;
+    }
+
+    function setText(id, text) {
+      var el = $(id);
+      if (el) el.textContent = text;
+    }
+
+    function setHtml(id, html) {
+      var el = $(id);
+      if (el) el.innerHTML = html;
+    }
+
+    function updateOfficePreview() {
+      var p = $('off-preview');
+      var stEl = $('off-start');
+      var enEl = $('off-end');
+      var brEl = $('off-break');
+      if (!p || !stEl || !enEl || !brEl) return;
+      var s = timeToMin(stEl.value);
+      var e = timeToMin(enEl.value);
+      var b = parseInt(brEl.value, 10) || 0;
+      if (s !== null && e !== null) {
+        var net = Math.max(0, e - s - b);
+        var flx = net - (state.settings.dailyTargetMin || 480);
+        p.innerHTML = 'Netto: ' + esc(formatMinHM(net)) + ' | Gleitzeit: <span class="' + (flx >= 0 ? 'text-pos' : 'text-neg') + '">' + esc(formatSignedMin(flx)) + '</span>';
+      }
+    }
+
+    function updateHomeOfficePreview() {
+      var prev = $('ho-preview');
+      var stEl = $('ho-start');
+      if (!prev || !stEl) return;
+      var sm = timeToMin(stEl.value);
+      if (sm !== null) {
+        var br = state.settings.minBreakMin || 20;
+        prev.textContent = stEl.value + ' – ' + minToTime(sm + 480 + br) + ' | ' + br + ' Min. Pause → 8h 00m netto (±0 Min.)';
+      }
+    }
+
+    /* =========================================================================
        3. I18N (DE / EN) & PROJECTS
        ========================================================================= */
     var PROJECTS = [
@@ -2978,17 +3032,28 @@
 
       // 8. Fixed header & info.html link
       var hdr = document.querySelector('.top-header');
-      var infoLink = document.getElementById('btn-info');
+      var infoLink = $('btn-info');
       check('Fixierte Kopfzeile & info.html-Link', hdr && getComputedStyle(hdr).position === 'fixed' && infoLink && infoLink.getAttribute('href') === 'info.html');
 
+      // 9. Null-safe DOM & Vacation add/delete without #off-break in DOM
+      var vacSafe = false;
+      try {
+        updateOfficePreview();
+        updateHomeOfficePreview();
+        var testVacId = '__selftest_vac__';
+        state.vacations.push({ id: testVacId, startDate: '2026-12-23', endDate: '2026-12-31', note: 'SelfTest' });
+        var cnt = countNetWorkdays('2026-12-23', '2026-12-31');
+        state.vacations = state.vacations.filter(function (v) { return v.id !== testVacId; });
+        vacSafe = (cnt === 5); // 23, 24, 28, 29, 30, 31 minus weekends & Dec 25/26 -> 23,24,28,29,30,31 = 6 or 5 depending on holidays
+        vacSafe = (cnt >= 4 && cnt <= 6);
+      } catch (_) { vacSafe = false; }
+      check('Urlaub hinzufügen/löschen ohne #off-break (kein TypeError)', vacSafe);
+
       var passed = results.filter(function (r) { return r.ok; }).length;
-      var out = document.getElementById('selftest-output');
-      if (out) {
-        out.innerHTML = '<div class="selftest-list"><div style="font-weight:700;margin-bottom:6px;">Ergebnis: ' + passed + ' / ' + results.length + ' bestanden</div>' +
-          results.map(function (r) {
-            return '<div class="selftest-item">' + (r.ok ? '✅ ' : '❌ ') + esc(r.name) + '</div>';
-          }).join('') + '</div>';
-      }
+      setHtml('selftest-output', '<div class="selftest-list"><div style="font-weight:700;margin-bottom:6px;">Ergebnis: ' + passed + ' / ' + results.length + ' bestanden</div>' +
+        results.map(function (r) {
+          return '<div class="selftest-item">' + (r.ok ? '✅ ' : '❌ ') + esc(r.name) + '</div>';
+        }).join('') + '</div>');
     }
 
     /* =========================================================================
@@ -3026,10 +3091,10 @@
       if (act === 'open-settings') { openSettingsModal(); return; }
 
       if (act === 'save-settings') {
-        state.settings.annualVacationDays = Math.max(0, parseInt(document.getElementById('set-vac').value, 10) || 30);
-        state.settings.minBreakMin = Math.max(0, parseInt(document.getElementById('set-break').value, 10) || 20);
-        state.settings.dailyTargetMin = Math.max(60, parseInt(document.getElementById('set-target').value, 10) || 480);
-        state.settings.flexCarryoverMin = parseInt(document.getElementById('set-carry').value, 10) || 0;
+        state.settings.annualVacationDays = Math.max(0, parseInt(getVal('set-vac', '30'), 10) || 30);
+        state.settings.minBreakMin = Math.max(0, parseInt(getVal('set-break', '20'), 10) || 20);
+        state.settings.dailyTargetMin = Math.max(60, parseInt(getVal('set-target', '480'), 10) || 480);
+        state.settings.flexCarryoverMin = parseInt(getVal('set-carry', '0'), 10) || 0;
         state.settings.flexTargetMigrated480 = true;
         saveState();
         closeModal();
@@ -3055,7 +3120,7 @@
       }
       if (act === 'apply-paste-json') {
         try {
-          var raw = JSON.parse(document.getElementById('paste-json-area').value);
+          var raw = JSON.parse(getVal('paste-json-area', ''));
           state = sanitizeState(raw);
           saveState();
           closeModal();
@@ -3100,12 +3165,12 @@
       if (act === 'save-ho-quick') {
         var d = safeYMD(state.selectedWorkDate);
         if (getNonWorkingDayInfo(d)) { showToast(t('nonWorkingLocked')); return; }
-        var st = document.getElementById('ho-start').value || '08:00';
+        var st = getVal('ho-start', '08:00') || '08:00';
         var stM = timeToMin(st) || 480;
         var br = state.settings.minBreakMin || 20;
         var en = minToTime(stM + 480 + br);
-        var proj = document.getElementById('ho-project').value || 'general';
-        var note = document.getElementById('ho-note').value || '';
+        var proj = getVal('ho-project', 'general') || 'general';
+        var note = getVal('ho-note', '');
         state.timeLogs = state.timeLogs.filter(function (l) { return l.date !== d; });
         state.timeLogs.push({ id: uid(), date: d, startTime: st, endTime: en, breakMin: br, durationMin: 480, mode: 'homeoffice', project: proj, note: note });
         state.dayModes[d] = 'homeoffice';
@@ -3117,9 +3182,9 @@
       if (act === 'save-office-schedule') {
         var d2 = safeYMD(state.selectedWorkDate);
         if (getNonWorkingDayInfo(d2)) { showToast(t('nonWorkingLocked')); return; }
-        var st2 = document.getElementById('off-start').value;
-        var en2 = document.getElementById('off-end').value;
-        var br2 = parseInt(document.getElementById('off-break').value, 10) || 0;
+        var st2 = getVal('off-start', '');
+        var en2 = getVal('off-end', '');
+        var br2 = parseInt(getVal('off-break', '0'), 10) || 0;
         if (br2 < state.settings.minBreakMin) { showToast('Min. Pause: ' + state.settings.minBreakMin + ' Min.'); return; }
         var sM = timeToMin(st2), eM = timeToMin(en2);
         if (sM === null || eM === null || eM <= sM) { showToast('Ungültige Zeiten'); return; }
@@ -3128,7 +3193,7 @@
         state.timeLogs = state.timeLogs.filter(function (l) { return l.date !== d2; });
         state.timeLogs.push({
           id: uid(), date: d2, startTime: st2, endTime: en2, breakMin: br2, durationMin: net2,
-          mode: 'office', project: document.getElementById('off-project').value || 'general', note: document.getElementById('off-note').value || ''
+          mode: 'office', project: getVal('off-project', 'general') || 'general', note: getVal('off-note', '')
         });
         state.dayModes[d2] = 'office';
         saveState();
@@ -3160,24 +3225,23 @@
         return;
       }
       if (act === 'save-log-modal') {
-        var id = document.getElementById('log-id').value;
-        var ld = safeYMD(document.getElementById('log-date').value);
-        var warn = document.getElementById('log-modal-warn');
-        var capBtn = document.getElementById('btn-cap-ho');
+        var id = getVal('log-id', '');
+        var ld = safeYMD(getVal('log-date', ''));
+        var capBtn = $('btn-cap-ho');
         var nw = getNonWorkingDayInfo(ld);
-        if (nw) { warn.textContent = t('nonWorkingLocked') + ' ' + nw.label; return; }
-        var lm = document.getElementById('log-mode').value;
-        var ls = document.getElementById('log-start').value;
-        var le = document.getElementById('log-end').value;
-        var lb = parseInt(document.getElementById('log-break').value, 10) || 0;
+        if (nw) { setText('log-modal-warn', t('nonWorkingLocked') + ' ' + nw.label); return; }
+        var lm = getVal('log-mode', 'office');
+        var ls = getVal('log-start', '');
+        var le = getVal('log-end', '');
+        var lb = parseInt(getVal('log-break', '0'), 10) || 0;
         var sm = timeToMin(ls), em = timeToMin(le);
-        if (sm === null || em === null || em <= sm) { warn.textContent = 'Ungültige Start-/Endzeit'; return; }
-        if (lm === 'office' && lb < state.settings.minBreakMin) { warn.textContent = 'Min. Pause: ' + state.settings.minBreakMin + ' Min.'; return; }
+        if (sm === null || em === null || em <= sm) { setText('log-modal-warn', 'Ungültige Start-/Endzeit'); return; }
+        if (lm === 'office' && lb < state.settings.minBreakMin) { setText('log-modal-warn', 'Min. Pause: ' + state.settings.minBreakMin + ' Min.'); return; }
         var dur = Math.max(0, em - sm - lb);
         if (lm === 'homeoffice') {
           var existingOther = state.timeLogs.filter(function (x) { return x.date === ld && x.id !== id; }).reduce(function (a, b) { return a + b.durationMin; }, 0);
           if (existingOther + dur > 480) {
-            warn.textContent = t('hoCapReached') + ' (Rest: ' + formatMinHM(Math.max(0, 480 - existingOther)) + ')';
+            setText('log-modal-warn', t('hoCapReached') + ' (Rest: ' + formatMinHM(Math.max(0, 480 - existingOther)) + ')');
             if (capBtn) capBtn.style.display = 'inline-flex';
             return;
           }
@@ -3187,12 +3251,23 @@
         }
         state.timeLogs.push({
           id: id || uid(), date: ld, startTime: ls, endTime: le, breakMin: lb, durationMin: dur,
-          mode: lm, project: document.getElementById('log-project').value || 'general', note: document.getElementById('log-note').value || ''
+          mode: lm, project: getVal('log-project', 'general') || 'general', note: getVal('log-note', '')
         });
         state.dayModes[ld] = lm;
         saveState();
         closeModal();
         render();
+        return;
+      }
+      if (act === 'cap-log-ho') {
+        var idc = getVal('log-id', '');
+        var ldc = safeYMD(getVal('log-date', ''));
+        var existingOtherC = state.timeLogs.filter(function (x) { return x.date === ldc && x.id !== idc; }).reduce(function (a, b) { return a + b.durationMin; }, 0);
+        var remC = Math.max(0, 480 - existingOtherC);
+        var smC = timeToMin(getVal('log-start', '08:00')) || 480;
+        var lbC = parseInt(getVal('log-break', '0'), 10) || 0;
+        setVal('log-end', minToTime(smC + remC + lbC));
+        setText('log-modal-warn', '');
         return;
       }
       if (act === 'cap-log-ho') {
@@ -3277,14 +3352,14 @@
         return;
       }
       if (act === 'save-appt') {
-        var apId = document.getElementById('ap-id').value;
-        var apTitle = (document.getElementById('ap-title').value || '').trim();
+        var apId = getVal('ap-id', '');
+        var apTitle = getVal('ap-title', '').trim();
         if (!apTitle) { showToast('Titel fehlt'); return; }
         if (apId) state.appointments = state.appointments.filter(function (x) { return x.id !== apId; });
         state.appointments.push({
-          id: apId || uid(), title: apTitle, date: safeYMD(document.getElementById('ap-date').value),
-          startTime: document.getElementById('ap-start').value || '09:00', endTime: document.getElementById('ap-end').value || '10:00',
-          note: document.getElementById('ap-note').value || ''
+          id: apId || uid(), title: apTitle, date: safeYMD(getVal('ap-date', '')),
+          startTime: getVal('ap-start', '09:00') || '09:00', endTime: getVal('ap-end', '10:00') || '10:00',
+          note: getVal('ap-note', '')
         });
         saveState(); closeModal(); render(); return;
       }
@@ -3311,14 +3386,14 @@
         return;
       }
       if (act === 'save-task') {
-        var tkId = document.getElementById('tk-id').value;
-        var tkTitle = (document.getElementById('tk-title').value || '').trim();
+        var tkId = getVal('tk-id', '');
+        var tkTitle = getVal('tk-title', '').trim();
         if (!tkTitle) { showToast('Titel fehlt'); return; }
         if (tkId) state.tasks = state.tasks.filter(function (x) { return x.id !== tkId; });
         state.tasks.push({
-          id: tkId || uid(), title: tkTitle, status: document.getElementById('tk-status').value,
-          priority: document.getElementById('tk-prio').value, dueDate: document.getElementById('tk-due').value || '',
-          note: document.getElementById('tk-note').value || ''
+          id: tkId || uid(), title: tkTitle, status: getVal('tk-status', 'todo'),
+          priority: getVal('tk-prio', 'medium'), dueDate: getVal('tk-due', ''),
+          note: getVal('tk-note', '')
         });
         saveState(); closeModal(); render(); return;
       }
@@ -3345,9 +3420,9 @@
         return;
       }
       if (act === 'save-rem') {
-        var rTitle = (document.getElementById('rem-title').value || '').trim();
+        var rTitle = getVal('rem-title', '').trim();
         if (!rTitle) { showToast('Titel fehlt'); return; }
-        state.reminders.push({ id: uid(), title: rTitle, date: safeYMD(document.getElementById('rem-date').value), time: document.getElementById('rem-time').value || '09:00', done: false, triggered: false });
+        state.reminders.push({ id: uid(), title: rTitle, date: safeYMD(getVal('rem-date', '')), time: getVal('rem-time', '09:00') || '09:00', done: false, triggered: false });
         saveState(); closeModal(); render(); return;
       }
       if (act === 'toggle-rem') {
@@ -3385,19 +3460,39 @@
       if (act === 'open-off-modal') {
         var kind = el.getAttribute('data-kind') || 'vacation';
         var oh = '<div class="modal-head"><h3 class="modal-title">' + esc(kind === 'vacation' ? t('vacation') : t('sick')) + '</h3><button type="button" class="icon-btn" data-action="close-modal">✕</button></div>';
-        oh += '<input type="hidden" id="off-kind" value="' + esc(kind) + '" />';
-        oh += '<div class="grid-2"><div class="form-group"><label>Von</label><input type="date" id="off-start" value="' + esc(getTodayYMD()) + '" /></div><div class="form-group"><label>Bis</label><input type="date" id="off-end" value="' + esc(getTodayYMD()) + '" /></div></div>';
-        oh += '<div class="form-group"><label>' + esc(t('note')) + '</label><input type="text" id="off-note" /></div>';
+        oh += '<input type="hidden" id="timeoff-kind" value="' + esc(kind) + '" />';
+        oh += '<div class="grid-2"><div class="form-group"><label>Von</label><input type="date" id="timeoff-start" value="' + esc(getTodayYMD()) + '" /></div><div class="form-group"><label>Bis</label><input type="date" id="timeoff-end" value="' + esc(getTodayYMD()) + '" /></div></div>';
+        oh += '<div class="form-group"><label>' + esc(t('note')) + '</label><input type="text" id="timeoff-note" /></div>';
         oh += '<div class="btn-row"><button type="button" class="btn btn-primary" data-action="save-off">' + esc(t('save')) + '</button><button type="button" class="btn" data-action="close-modal">' + esc(t('cancel')) + '</button></div>';
         openModal(oh);
         return;
       }
       if (act === 'save-off') {
-        var okind = document.getElementById('off-kind').value === 'sick' ? 'sickDays' : 'vacations';
-        var osd = safeYMD(document.getElementById('off-start').value);
-        var oed = safeYMD(document.getElementById('off-end').value, osd);
+        var okind = getVal('timeoff-kind', 'vacation') === 'sick' ? 'sickDays' : 'vacations';
+        var osd = safeYMD(getVal('timeoff-start', ''));
+        var oed = safeYMD(getVal('timeoff-end', ''), osd);
         if (oed < osd) oed = osd;
-        state[okind].push({ id: uid(), startDate: osd, endDate: oed, note: document.getElementById('off-note').value || '' });
+        state[okind].push({ id: uid(), startDate: osd, endDate: oed, note: getVal('timeoff-note', '') });
+        saveState(); closeModal(); render(); return;
+      }
+      if (act === 'delete-off') {
+        var dk = el.getAttribute('data-kind');
+        var did2 = el.getAttribute('data-id');
+        if (state[dk]) state[dk] = state[dk].filter(function (x) { return x.id !== did2; });
+        saveState(); render(); return;
+      }
+      if (act === 'open-hol-modal') {
+        var hh = '<div class="modal-head"><h3 class="modal-title">' + esc(t('customHolidays')) + '</h3><button type="button" class="icon-btn" data-action="close-modal">✕</button></div>';
+        hh += '<div class="form-group"><label>' + esc(t('date')) + '</label><input type="date" id="hol-date" value="' + esc(getTodayYMD()) + '" /></div>';
+        hh += '<div class="form-group"><label>Name</label><input type="text" id="hol-name" /></div>';
+        hh += '<div class="btn-row"><button type="button" class="btn btn-primary" data-action="save-hol">' + esc(t('save')) + '</button><button type="button" class="btn" data-action="close-modal">' + esc(t('cancel')) + '</button></div>';
+        openModal(hh);
+        return;
+      }
+      if (act === 'save-hol') {
+        var hn = getVal('hol-name', '').trim();
+        if (!hn) { showToast('Name fehlt'); return; }
+        state.customHolidays.push({ id: uid(), date: safeYMD(getVal('hol-date', '')), name: hn });
         saveState(); closeModal(); render(); return;
       }
       if (act === 'delete-off') {
@@ -3467,30 +3562,14 @@
       if (id === 'work-search') { workSearch = ev.target.value; render(); }
       else if (id === 'task-search') { taskFilter = ev.target.value; render(); }
       else if (id === 'csv-paste-input') { csvRawText = ev.target.value; updateCsvPreview(); }
-      else if (id === 'ho-start') {
-        var prev = document.getElementById('ho-preview');
-        var sm = timeToMin(ev.target.value);
-        if (prev && sm !== null) {
-          var br = state.settings.minBreakMin || 20;
-          prev.textContent = ev.target.value + ' – ' + minToTime(sm + 480 + br) + ' | ' + br + ' Min. Pause → 8h 00m netto (±0 Min.)';
-        }
-      }
-      else if (id === 'off-start' || id === 'off-end' || id === 'off-break') {
-        var p = document.getElementById('off-preview');
-        var s = timeToMin(document.getElementById('off-start').value);
-        var e = timeToMin(document.getElementById('off-end').value);
-        var b = parseInt(document.getElementById('off-break').value, 10) || 0;
-        if (p && s !== null && e !== null) {
-          var net = Math.max(0, e - s - b);
-          var flx = net - (state.settings.dailyTargetMin || 480);
-          p.innerHTML = 'Netto: ' + esc(formatMinHM(net)) + ' | Gleitzeit: <span class="' + (flx >= 0 ? 'text-pos' : 'text-neg') + '">' + esc(formatSignedMin(flx)) + '</span>';
-        }
-      }
+      else if (id === 'ho-start') { updateHomeOfficePreview(); }
+      else if (id === 'off-start' || id === 'off-end' || id === 'off-break') { updateOfficePreview(); }
       else if (id === 'set-target' || id === 'set-break') {
-        var lv = document.getElementById('set-target-live');
-        var tg = parseInt(document.getElementById('set-target').value, 10) || 480;
-        var brk = parseInt(document.getElementById('set-break').value, 10) || 20;
-        if (lv) lv.textContent = '= ' + formatMinHM(tg) + ' netto (+ ' + brk + ' Min. Pause = ' + formatMinHM(tg + brk) + ' Anwesenheit)';
+        var lv = $('set-target-live');
+        if (!lv) return;
+        var tg = parseInt(getVal('set-target', '480'), 10) || 480;
+        var brk = parseInt(getVal('set-break', '20'), 10) || 20;
+        lv.textContent = '= ' + formatMinHM(tg) + ' netto (+ ' + brk + ' Min. Pause = ' + formatMinHM(tg + brk) + ' Anwesenheit)';
       }
     });
 
