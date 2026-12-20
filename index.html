@@ -11,6 +11,9 @@
   <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23ffffff' stroke-width='4.5'/%3E%3Cpath d='M32 19v13l8.5 5.5' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='2.8' fill='%23ffffff'/%3E%3C/svg%3E">
   <link id="app-apple-icon" rel="apple-touch-icon" href="">
   <style>
+    /* =====================================================================
+       1. DESIGN TOKENS & RESET
+       ===================================================================== */
     :root {
       --bg: #f6f8fb;
       --surface: #ffffff;
@@ -46,10 +49,11 @@
       --r: 14px;
       --rs: 10px;
       --sh: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
-      --sh-lg: 0 18px 40px rgba(15, 23, 42, 0.18);
+      --sh-lg: 0 18px 40px rgba(15, 23, 42, 0.22);
       --side: 244px;
       --header-h: 58px;
     }
+
     [data-theme="dark"] {
       --bg: #0b1120;
       --surface: #111827;
@@ -83,22 +87,244 @@
       --err: #f87171;
       --err-soft: rgba(248, 113, 113, 0.16);
       --sh: 0 1px 3px rgba(0, 0, 0, 0.35);
-      --sh-lg: 0 20px 44px rgba(0, 0, 0, 0.6);
+      --sh-lg: 0 20px 44px rgba(0, 0, 0, 0.65);
     }
-    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     html, body {
-      width: 100%; max-width: 100%; overflow-x: hidden; overscroll-behavior-x: none;
-      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-x: none;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 15px; line-height: 1.45; min-height: 100%; -webkit-font-smoothing: antialiased;
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100%;
+      -webkit-font-smoothing: antialiased;
     }
+
+    /* =====================================================================
+       2. CORE SHELL, FIXED HEADER, FIXED BOTTOM NAV, MODALS & TOAST
+          (Placed at top so component CSS can never break overlays or nav)
+       ===================================================================== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    .sidebar {
+      width: var(--side);
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 900;
+    }
+
+    .main-wrap {
+      flex: 1;
+      min-width: 0;
+      max-width: 100%;
+      margin-left: var(--side);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .top-header {
+      position: fixed;
+      top: 0;
+      left: var(--side);
+      right: 0;
+      z-index: 1000;
+      min-height: calc(var(--header-h) + env(safe-area-inset-top));
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 6px rgba(15, 23, 42, 0.06);
+      padding: 10px 18px;
+      padding-top: calc(10px + env(safe-area-inset-top));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .view-container {
+      padding: calc(var(--header-h) + env(safe-area-inset-top) + 16px) 20px 36px;
+      max-width: 1160px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1000;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -1px 8px rgba(15, 23, 42, 0.06);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 2px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      padding-top: calc(14px + env(safe-area-inset-top));
+      padding-bottom: calc(14px + env(safe-area-inset-bottom));
+      background: rgba(15, 23, 42, 0.55);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 540px;
+      max-height: calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      box-shadow: var(--sh-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .toast-box {
+      position: fixed;
+      left: 50%;
+      bottom: calc(88px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--sh-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 2100;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .error-banner {
+      display: none;
+      background: var(--err-soft);
+      color: var(--err);
+      border: 1px solid var(--err);
+      padding: 12px 14px;
+      border-radius: var(--rs);
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: pre-wrap;
+    }
+
+    .error-banner.show {
+      display: block;
+    }
+
+    /* =====================================================================
+       3. TYPOGRAPHY, FORM CONTROLS & ICONS
+       ===================================================================== */
     .tnum { font-variant-numeric: tabular-nums; }
     input, select, textarea, button { font-family: inherit; color: var(--text); }
     input[type="text"], input[type="date"], input[type="time"], input[type="number"],
     input[type="url"], input[type="search"], select, textarea {
-      font-size: 16px; width: 100%; max-width: 100%; min-width: 0; height: 42px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--rs);
-      padding: 0 12px; line-height: 1.3; -webkit-appearance: none; appearance: none; outline: none;
+      font-size: 16px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      height: 42px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--rs);
+      padding: 0 12px;
+      line-height: 1.3;
+      -webkit-appearance: none;
+      appearance: none;
+      outline: none;
     }
     textarea { height: auto; min-height: 80px; padding: 10px 12px; resize: vertical; }
     input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
@@ -106,7 +332,9 @@
       background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
                         linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
       background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
-      background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-right: 32px;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      padding-right: 32px;
     }
     input[disabled], select[disabled] { opacity: 0.65; background: var(--surface-2); }
     button { cursor: pointer; border: none; background: transparent; padding: 0; font-size: 14px; }
@@ -114,12 +342,9 @@
     svg.ico { width: 18px; height: 18px; flex-shrink: 0; display: inline-block; vertical-align: middle; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     svg.ico-sm { width: 15px; height: 15px; }
 
-    /* Shell */
-    .app-shell { display: flex; min-height: 100vh; width: 100%; max-width: 100%; overflow-x: hidden; }
-    .sidebar {
-      width: var(--side); flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border);
-      display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 30;
-    }
+    /* =====================================================================
+       4. NAVIGATION & HEADER DETAILS
+       ===================================================================== */
     .sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 18px 16px 14px; border-bottom: 1px solid var(--border); }
     .brand-icon { width: 32px; height: 32px; flex-shrink: 0; display: inline-flex; }
     .brand-icon svg { width: 100%; height: 100%; display: block; }
@@ -138,15 +363,6 @@
     }
     .sidebar-link:hover { background: var(--surface-2); color: var(--text); }
 
-    .main-wrap { flex: 1; min-width: 0; max-width: 100%; margin-left: var(--side); display: flex; flex-direction: column; min-height: 100vh; }
-    .top-header {
-      position: fixed; top: 0; left: var(--side); right: 0; z-index: 1000;
-      min-height: calc(var(--header-h) + env(safe-area-inset-top));
-      background: var(--surface); border-bottom: 1px solid var(--border);
-      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.06);
-      padding: 10px 18px; padding-top: calc(10px + env(safe-area-inset-top));
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
     .header-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; overflow: hidden; }
     .mobile-brand {
       display: none; align-items: center; gap: 5px; padding: 3px 8px 3px 4px; border-radius: 999px;
@@ -163,13 +379,6 @@
     }
     .icon-btn:hover { background: var(--border); }
 
-    .view-container { padding: calc(var(--header-h) + env(safe-area-inset-top) + 16px) 20px 36px; max-width: 1160px; width: 100%; margin: 0 auto; flex: 1; min-width: 0; }
-    .bottom-nav {
-      display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000;
-      background: var(--surface); border-top: 1px solid var(--border);
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-      grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; width: 100%; max-width: 100%;
-    }
     .bottom-tab {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
       min-height: 46px; padding: 4px 2px; border-radius: 10px; color: var(--text-muted); font-size: 10px; font-weight: 600; min-width: 0;
@@ -177,7 +386,9 @@
     .bottom-tab .b-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .bottom-tab.active { color: var(--primary); background: var(--primary-soft); }
 
-    /* Primitives */
+    /* =====================================================================
+       5. CARDS, GRIDS, BUTTONS, BADGES & TAGS
+       ===================================================================== */
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 16px; box-shadow: var(--sh); min-width: 0; max-width: 100%; }
     .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; min-width: 0; }
     .card-title { font-size: 15px; font-weight: 700; margin: 0; display: inline-flex; align-items: center; gap: 7px; min-width: 0; overflow-wrap: anywhere; }
@@ -191,7 +402,6 @@
     .date-bar { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px auto; gap: 6px; align-items: center; width: 100%; max-width: 420px; }
     .date-bar .btn-sq { width: 40px; height: 42px; padding: 0; }
 
-    /* Buttons */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 14px;
       min-height: 40px; border-radius: var(--rs); font-weight: 600; font-size: 14px; line-height: 1.2; white-space: nowrap; max-width: 100%;
@@ -207,7 +417,6 @@
     .btn-sm { min-height: 34px; padding: 0 10px; font-size: 13px; border-radius: 8px; }
     .btn-xs { min-height: 30px; padding: 0 8px; font-size: 12px; border-radius: 8px; }
 
-    /* Badges & Tags */
     .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; max-width: 100%; }
     .b-pri { background: var(--primary-soft); color: var(--primary); }
     .b-ho { background: var(--ho-soft); color: var(--ho); }
@@ -226,8 +435,10 @@
       border-radius: 999px; font-size: 13px; font-weight: 600; border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
     }
     .tag-chip-btn.selected { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .swatch-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .swatch-btn { width: 22px; height: 22px; border-radius: 999px; border: 2px solid transparent; }
+    .swatch-btn.active { border-color: var(--text); transform: scale(1.1); }
 
-    /* KPIs, Banners, Progress, Segmented */
     .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 14px; box-shadow: var(--sh); min-width: 0; }
     .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .kpi-value { font-size: clamp(19px, 4.2vw, 25px); font-weight: 800; margin-top: 6px; letter-spacing: -0.02em; line-height: 1.15; }
@@ -241,12 +452,13 @@
     .seg-btn { padding: 0 11px; min-height: 34px; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
     .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--sh); }
 
-    /* Forms */
     .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; max-width: 100%; }
     .field label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
     .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; min-width: 0; }
 
-    /* Weekly Chart */
+    /* =====================================================================
+       6. CHARTS, TABLES, ITEM ROWS, KANBAN & CALENDAR
+       ===================================================================== */
     .chart-wrap { position: relative; padding-top: 8px; }
     .chart-cap-line { position: absolute; left: 0; right: 0; bottom: 34px; border-top: 1.5px dashed var(--ho); opacity: 0.5; pointer-events: none; }
     .chart-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; height: 160px; position: relative; }
@@ -258,7 +470,6 @@
     .chart-bar.is-ho { background: var(--ho); }
     .chart-day { font-size: 11px; font-weight: 700; color: var(--text-muted); }
 
-    /* Tables & Mobile Cards */
     .desktop-table { width: 100%; }
     table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
     table.data-table th, table.data-table td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
@@ -266,7 +477,6 @@
     .mobile-cards { display: none; flex-direction: column; gap: 10px; min-width: 0; }
     .m-card { border: 1px solid var(--border); border-radius: var(--rs); padding: 12px; background: var(--bg); display: flex; flex-direction: column; gap: 6px; min-width: 0; max-width: 100%; }
 
-    /* Item Rows */
     .item-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: var(--rs); background: var(--bg); min-width: 0; max-width: 100%; }
     .item-main { flex: 1; min-width: 0; }
     .item-title { font-weight: 700; font-size: 14px; overflow-wrap: anywhere; word-break: break-word; }
@@ -274,7 +484,9 @@
     .item-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; overflow-wrap: anywhere; }
     .item-notes { font-size: 12px; color: var(--text-muted); margin-top: 5px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
 
-    /* Calendar */
+    .kanban-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; min-width: 0; }
+    .kanban-col { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
     .cal-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
     .cal-leg-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
     .cal-leg-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
@@ -316,15 +528,10 @@
     .agenda-wh-box { padding: 10px 12px; border-radius: var(--rs); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .agenda-wh-office { background: var(--office-soft); border: 1px solid var(--office-border); border-left: 4px solid var(--office); }
     .agenda-wh-ho { background: var(--ho-soft); border: 1px solid var(--ho-border); border-left: 4px solid var(--ho); }
-      position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(16px);
-      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
-      box-shadow: var(--sh-lg); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 2100; max-width: calc(100vw - 24px); text-align: center;
-    }
-    .toast-box.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    .error-banner { display: none; background: var(--err-soft); color: var(--err); border: 1px solid var(--err); padding: 12px 14px; border-radius: var(--rs); margin-bottom: 12px; font-size: 13px; font-weight: 600; white-space: pre-wrap; }
-    .error-banner.show { display: block; }
 
-    /* Responsive */
+    /* =====================================================================
+       7. RESPONSIVE BREAKPOINTS
+       ===================================================================== */
     @media (max-width: 900px) {
       :root { --header-h: 54px; }
       .sidebar { display: none; }
@@ -339,12 +546,12 @@
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-3, .grid-2 { grid-template-columns: 1fr; }
     }
-    @media (max-width: 820px) {
+    @media (max-width: 860px) {
       .week-desktop-grid { display: none; }
       .week-mobile-agenda { display: flex; }
       .kanban-grid { grid-template-columns: 1fr; }
     }
-    @media (max-width: 720px) {
+    @media (max-width: 768px) {
       .desktop-table { display: none; }
       .mobile-cards { display: flex; }
       .form-grid { grid-template-columns: 1fr; }
@@ -364,6 +571,7 @@
 </head>
 <body>
   <div class="app-shell">
+    <!-- Desktop Sidebar -->
     <aside class="sidebar" aria-label="Navigation">
       <div class="sidebar-brand">
         <span class="brand-icon" aria-hidden="true">
@@ -381,6 +589,7 @@
       <div class="sidebar-footer"><a class="sidebar-link" href="info.html" id="sidebar-info-link">Info &amp; Impressum</a></div>
     </aside>
 
+    <!-- Main Column -->
     <div class="main-wrap">
       <header class="top-header">
         <div class="header-left">
@@ -421,11 +630,12 @@
       </main>
     </div>
 
+    <!-- Mobile Bottom Navigation -->
     <nav class="bottom-nav" id="bottom-nav" aria-label="Mobile Navigation"></nav>
   </div>
 
-  <!-- Main Modal -->
-  <div class="modal-backdrop" id="modal-backdrop" data-action="backdrop-close">
+  <!-- Main Modal Overlay (with inline display:none belt-and-suspenders safeguard) -->
+  <div class="modal-backdrop" id="modal-backdrop" data-action="backdrop-close" style="display:none;">
     <div class="modal-dialog" role="dialog" aria-modal="true">
       <div class="modal-head">
         <h3 id="modal-title">Dialog</h3>
@@ -438,8 +648,8 @@
     </div>
   </div>
 
-  <!-- Confirm Modal -->
-  <div class="modal-backdrop" id="confirm-backdrop">
+  <!-- Confirm Modal Overlay -->
+  <div class="modal-backdrop" id="confirm-backdrop" style="display:none;">
     <div class="modal-dialog" style="max-width:400px;" role="alertdialog" aria-modal="true">
       <div class="modal-head">
         <h3 id="confirm-title">Bestätigen</h3>
@@ -457,7 +667,7 @@
 
   <div class="toast-box" id="toast-box" role="status" aria-live="polite"></div>
 
-  <!-- Pre-Boot Diagnostic Script (Anti-Blank-Screen Guard) -->
+  <!-- Pre-Boot Diagnostic Script -->
   <script>
     window.__MWT_BOOTED = false;
     window.__MWT_ERRORS = [];
@@ -465,13 +675,10 @@
       function showBootError(msg) {
         try {
           window.__MWT_ERRORS.push(String(msg || 'Unknown error'));
-          var main = document.getElementById('appMain');
           var err = document.getElementById('error-banner');
           if (err) {
             err.textContent = 'myWorkTime Diagnose:\n' + window.__MWT_ERRORS.join('\n');
             err.classList.add('show');
-          } else if (main) {
-            main.innerHTML = '<div style="padding:14px;border:1px solid #dc2626;border-radius:10px;background:#fee2e2;color:#991b1b;font-size:13px;"><strong>myWorkTime Diagnose:</strong><br>' + String(msg) + '</div>';
           }
         } catch (e) {}
       }
@@ -484,9 +691,9 @@
       });
       setTimeout(function () {
         if (!window.__MWT_BOOTED) {
-          showBootError('App konnte nicht initialisiert werden. Bitte Seite neu laden oder Browser-Konsole prüfen.');
+          showBootError('App konnte nicht initialisiert werden. Bitte Seite neu laden.');
         }
-      }, 1200);
+      }, 1500);
     })();
   </script>
 
@@ -499,7 +706,7 @@
        1. CONSTANTS, ICONS & RUNTIME STATE
        ===================================================================== */
     var STORAGE_KEY = 'myworktime_state';
-    var LEGACY_KEY = 'workdesk_state';
+    var LEGACY_KEYS = ['myworktime_state_v1', 'workdesk_v6_data', 'workdesk_state'];
     var TAG_COLORS = ['#2563eb', '#dc2626', '#0d9488', '#d97706', '#7c3aed', '#16a34a', '#db2777', '#475569'];
     var PROJECT_KEYS = ['General', 'Client Work', 'Development', 'Concept & Design', 'Meetings', 'Admin'];
 
@@ -573,7 +780,7 @@
         project: 'Projekt', notes: 'Notiz', save: 'Speichern', cancel: 'Abbrechen', edit: 'Bearbeiten', del: 'Löschen',
         done: 'Erledigt', active: 'Aktiv', all: 'Alle', manualEntry: 'Manueller Eintrag', exportCsv: 'CSV Export',
         importCsv: 'CSV Import', copyCsv: 'CSV kopieren', sampleCsv: 'Beispiel-CSV', weeklyChart: 'Wochenstunden',
-        allProjects: 'Alle Projekte', allTags: 'Alle Tags', showWorkHours: 'Arbeitszeiten',
+        timeLogs: 'Zeiteinträge', allProjects: 'Alle Projekte', allTags: 'Alle Tags', showWorkHours: 'Arbeitszeiten',
         showReminders: 'Erinnerungen', day: 'Tag', week: 'Woche', month: 'Monat', today: 'Heute', newAppt: 'Neuer Termin',
         newTask: 'Neue Aufgabe', list: 'Liste', kanban: 'Kanban', todo: 'Zu erledigen', inprogress: 'In Arbeit',
         high: 'Hoch', medium: 'Mittel', low: 'Niedrig', allPriorities: 'Alle Prioritäten', allStatuses: 'Alle Status',
@@ -606,7 +813,7 @@
         project: 'Project', notes: 'Notes', save: 'Save', cancel: 'Cancel', edit: 'Edit', del: 'Delete',
         done: 'Done', active: 'Active', all: 'All', manualEntry: 'Manual Entry', exportCsv: 'Export CSV',
         importCsv: 'Import CSV', copyCsv: 'Copy CSV', sampleCsv: 'Sample CSV', weeklyChart: 'Weekly Hours',
-        allProjects: 'All Projects', allTags: 'All Tags', showWorkHours: 'Work Hours',
+        timeLogs: 'Time Logs', allProjects: 'All Projects', allTags: 'All Tags', showWorkHours: 'Work Hours',
         showReminders: 'Reminders', day: 'Day', week: 'Week', month: 'Month', today: 'Today', newAppt: 'New Event',
         newTask: 'New Task', list: 'List', kanban: 'Kanban', todo: 'To Do', inprogress: 'In Progress',
         high: 'High', medium: 'Medium', low: 'Low', allPriorities: 'All Priorities', allStatuses: 'All Statuses',
@@ -645,7 +852,7 @@
     }
 
     /* =====================================================================
-       3. PURE-JS UTILITIES (iOS-SAFE)
+       3. PURE-JS UTILITIES & MODAL HELPERS (BELT-AND-SUSPENDERS)
        ===================================================================== */
     function uid() {
       return 'mwt_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 1e9).toString(36);
@@ -715,6 +922,21 @@
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
     }
+
+    function openOverlay(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('open');
+      el.style.display = 'flex';
+    }
+
+    function closeOverlay(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('open');
+      el.style.display = 'none';
+    }
+
     function openConfirm(msg, onOk) {
       pendingConfirmFn = onOk;
       var tEl = document.getElementById('confirm-title');
@@ -725,13 +947,20 @@
       if (mEl) mEl.textContent = msg;
       if (cBtn) cBtn.textContent = t('cancel');
       if (oBtn) oBtn.textContent = t('confirmTitle');
-      document.getElementById('confirm-backdrop').classList.add('open');
+      openOverlay('confirm-backdrop');
     }
+
     function closeModal() {
-      document.getElementById('modal-backdrop').classList.remove('open');
+      closeOverlay('modal-backdrop');
       activeEditId = '';
       activeTriggeredRemId = '';
     }
+
+    function closeConfirm() {
+      closeOverlay('confirm-backdrop');
+      pendingConfirmFn = null;
+    }
+
     function copyTextFallback(text) {
       try {
         var ta = document.createElement('textarea');
@@ -964,7 +1193,13 @@
     function loadState() {
       var raw = null;
       try {
-        var str = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+        var str = localStorage.getItem(STORAGE_KEY);
+        if (!str) {
+          for (var i = 0; i < LEGACY_KEYS.length; i++) {
+            str = localStorage.getItem(LEGACY_KEYS[i]);
+            if (str) break;
+          }
+        }
         if (str) raw = JSON.parse(str);
       } catch (e) { raw = memStore; }
       state = normalizeState(raw);
@@ -975,8 +1210,11 @@
       memStore = state;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem('myworktime_lang', state.settings.lang);
+        localStorage.setItem('myworktime_theme', state.settings.theme);
         localStorage.setItem('workdesk_lang', state.settings.lang);
         localStorage.setItem('workdesk_theme', state.settings.theme);
+        localStorage.setItem('workdesk_info_prefs', JSON.stringify({ lang: state.settings.lang, theme: state.settings.theme }));
       } catch (e) {}
     }
 
@@ -1340,7 +1578,7 @@
         + '<button type="button" class="btn btn-secondary btn-sm" data-action="export-csv">' + esc(t('exportCsv')) + '</button>'
         + '</div></div></div>';
 
-      // Mode Toggle + Schedule Form (Hidden on Weekends; single banner on Holiday/Vacation/Sick)
+      // Mode Toggle + Schedule Form
       if (!nw) {
         html += '<div class="card"><div class="card-header"><h2 class="card-title">' + esc(mode === 'homeoffice' ? t('hoSchedule') : t('officeSchedule')) + '</h2>'
           + '<div class="seg"><button type="button" class="seg-btn' + (mode === 'office' ? ' active' : '') + '" data-action="set-day-mode" data-date="' + d + '" data-mode="office">' + esc(t('office')) + '</button>'
@@ -1441,7 +1679,7 @@
     }
 
     /* =====================================================================
-       10. VIEW: CALENDAR (DAY / WEEK / MONTH + REMINDERS + WORK HOURS)
+       10. VIEW: CALENDAR (DAY / WEEK / MONTH + OFFICE vs HO COLORS)
        ===================================================================== */
     function renderCalendar() {
       var cur = selectedCalDate || todayYMD();
@@ -1537,7 +1775,6 @@
         var mon = getMonday(cur);
         var wDays = [];
         for (var w = 0; w < 7; w++) wDays.push(addDays(mon, w));
-        // Desktop 7-col hourly grid
         html += '<div class="card"><div class="week-desktop-grid"><div class="week-head-cell">Zeit</div>';
         wDays.forEach(function (wd) {
           var wi = getCalendarDayWorkInfo(wd);
@@ -1559,7 +1796,6 @@
           });
         }
         html += '</div>';
-        // Mobile vertical 7-day stacked agenda (Zero horizontal scroll)
         html += '<div class="week-mobile-agenda">' + wDays.map(function (wd) {
           return renderDayAgendaCard(wd, appts, rems, showWH, showRem);
         }).join('') + '</div></div>';
@@ -1720,7 +1956,7 @@
             + '<button type="button" class="btn btn-secondary btn-sm" data-action="snooze-rem" data-min="15">+15m</button>'
             + '<button type="button" class="btn btn-secondary btn-sm" data-action="snooze-rem" data-min="60">+1h</button>'
             + '<button type="button" class="btn btn-primary btn-sm" data-action="done-triggered-rem">' + esc(t('done')) + '</button>';
-          document.getElementById('modal-backdrop').classList.add('open');
+          openOverlay('modal-backdrop');
           break;
         }
       }
@@ -1746,7 +1982,6 @@
         + '<div class="kpi-card"><div class="kpi-label"><span>Jahr / Year</span></div><div style="margin-top:6px;"><select id="timeoff-year-select">' + yrs.join('') + '</select></div></div>'
         + '</div>';
 
-      // Vacation & Sick List
       html += '<div class="card"><div class="card-header"><h2 class="card-title">' + esc(t('vacation')) + ' &amp; ' + esc(t('sick')) + '</h2>'
         + '<button type="button" class="btn btn-primary btn-sm" data-action="open-timeoff-modal">' + ICO.plus + ' ' + esc(t('addTimeOff')) + '</button></div><div class="stack-sm">'
         + (yrOff.length ? yrOff.map(function (x) {
@@ -1756,7 +1991,6 @@
         }).join('') : '<div class="item-meta">' + esc(t('noItems')) + '</div>')
         + '</div></div>';
 
-      // Berlin & Custom Holidays
       html += '<div class="card"><div class="card-header"><h2 class="card-title">' + esc(t('berlinHolidays')) + ' (' + timeOffYear + ')</h2>'
         + '<div class="row"><button type="button" class="btn btn-xs ' + (state.settings.berlinHolidays ? 'btn-primary' : 'btn-secondary') + '" data-action="toggle-berlin-hol">' + (state.settings.berlinHolidays ? 'ON' : 'OFF') + '</button>'
         + '<button type="button" class="btn btn-secondary btn-xs" data-action="open-holiday-modal">' + ICO.plus + ' ' + esc(t('addHoliday')) + '</button></div></div><div class="stack-sm">'
@@ -1799,7 +2033,7 @@
         + '</div><div class="field"><label>' + esc(t('notes')) + '</label><input type="text" name="notes" value="' + esc(l ? l.notes : '') + '"></div>'
         + '<div id="ml-ho-cap-box"></div></form>';
       document.getElementById('modal-foot').innerHTML = '<button type="button" class="btn btn-secondary" data-action="close-modal">' + esc(t('cancel')) + '</button><button type="submit" form="modal-form" class="btn btn-primary">' + esc(t('save')) + '</button>';
-      document.getElementById('modal-backdrop').classList.add('open');
+      openOverlay('modal-backdrop');
     }
 
     function openApptModal(id, dateStr, timeStr) {
@@ -1815,7 +2049,7 @@
         + '<div class="field"><label>' + esc(t('notes')) + '</label><textarea name="notes">' + esc(a ? a.notes : '') + '</textarea></div>'
         + renderModalTagPicker(a ? a.tags : []) + '</form>';
       document.getElementById('modal-foot').innerHTML = '<button type="button" class="btn btn-secondary" data-action="close-modal">' + esc(t('cancel')) + '</button><button type="submit" form="modal-form" class="btn btn-primary">' + esc(t('save')) + '</button>';
-      document.getElementById('modal-backdrop').classList.add('open');
+      openOverlay('modal-backdrop');
     }
 
     function openTaskModal(id) {
@@ -1829,7 +2063,7 @@
         + '<div class="field"><label>' + esc(t('notes')) + '</label><textarea name="notes">' + esc(tk ? tk.notes : '') + '</textarea></div>'
         + renderModalTagPicker(tk ? tk.tags : []) + '</form>';
       document.getElementById('modal-foot').innerHTML = '<button type="button" class="btn btn-secondary" data-action="close-modal">' + esc(t('cancel')) + '</button><button type="submit" form="modal-form" class="btn btn-primary">' + esc(t('save')) + '</button>';
-      document.getElementById('modal-backdrop').classList.add('open');
+      openOverlay('modal-backdrop');
     }
 
     function openRemModal(id, dateStr) {
@@ -1843,7 +2077,7 @@
         + '<div class="field"><label>' + esc(t('notes')) + '</label><textarea name="notes">' + esc(r ? r.notes : '') + '</textarea></div>'
         + renderModalTagPicker(r ? r.tags : []) + '</form>';
       document.getElementById('modal-foot').innerHTML = '<button type="button" class="btn btn-secondary" data-action="close-modal">' + esc(t('cancel')) + '</button><button type="submit" form="modal-form" class="btn btn-rem">' + esc(t('save')) + '</button>';
-      document.getElementById('modal-backdrop').classList.add('open');
+      openOverlay('modal-backdrop');
     }
 
     function openTimeOffModal() {
@@ -1855,7 +2089,7 @@
         + '<div class="field"><label>Bis</label><input type="date" name="endDate" value="' + d + '" required></div></div>'
         + '<div class="field"><label>' + esc(t('notes')) + '</label><input type="text" name="notes"></div></form>';
       document.getElementById('modal-foot').innerHTML = '<button type="button" class="btn btn-secondary" data-action="close-modal">' + esc(t('cancel')) + '</button><button type="submit" form="modal-form" class="btn btn-primary">' + esc(t('save')) + '</button>';
-      document.getElementById('modal-backdrop').classList.add('open');
+      openOverlay('modal-backdrop');
     }
 
     function openHolidayModal() {
@@ -1864,7 +2098,7 @@
         + '<div class="field"><label>Datum</label><input type="date" name="date" value="' + timeOffYear + '-12-24" required></div>'
         + '<div class="field"><label>Name</label><input type="text" name="name" required></div></form>';
       document.getElementById('modal-foot').innerHTML = '<button type="button" class="btn btn-secondary" data-action="close-modal">' + esc(t('cancel')) + '</button><button type="submit" form="modal-form" class="btn btn-primary">' + esc(t('save')) + '</button>';
-      document.getElementById('modal-backdrop').classList.add('open');
+      openOverlay('modal-backdrop');
     }
 
     function openSettingsModal() {
@@ -1909,7 +2143,7 @@
         + '<button type="button" class="btn btn-danger btn-sm" data-action="clear-all-data">' + esc(t('clearSample')) + '</button></div></div>'
         + '<div id="selftest-output"></div></div>';
       document.getElementById('modal-foot').innerHTML = '<button type="button" class="btn btn-secondary" data-action="close-modal">' + esc(t('cancel')) + '</button>';
-      document.getElementById('modal-backdrop').classList.add('open');
+      openOverlay('modal-backdrop');
     }
 
     /* =====================================================================
@@ -2066,7 +2300,7 @@
         + '<label class="row" style="font-size:13px;"><input type="checkbox" id="csv-opt-replace" style="width:18px;height:18px;"><span>' + esc(t('csvReplace')) + '</span></label>'
         + '<div id="csv-preview-box"></div></div>';
       document.getElementById('modal-foot').innerHTML = '<button type="button" class="btn btn-secondary" data-action="close-modal">' + esc(t('cancel')) + '</button><button type="button" class="btn btn-primary" data-action="confirm-csv-import">' + esc(t('importCsv')) + '</button>';
-      document.getElementById('modal-backdrop').classList.add('open');
+      openOverlay('modal-backdrop');
     }
 
     function renderCsvPreview() {
@@ -2083,7 +2317,7 @@
     }
 
     /* =====================================================================
-       16. SELF-TEST
+       16. SELF-TEST (INCLUDING MODAL OVERLAY & FIXED NAV CHECKS)
        ===================================================================== */
     function runSelfTest() {
       var checks = [];
@@ -2091,6 +2325,12 @@
       chk('Title is myWorkTime', document.title === 'myWorkTime');
       var hdr = document.querySelector('.top-header');
       chk('Fixed top header', !!hdr && getComputedStyle(hdr).position === 'fixed');
+      var bnav = document.querySelector('.bottom-nav');
+      chk('Fixed bottom-nav CSS', !!bnav && getComputedStyle(bnav).position === 'fixed');
+      var mb = document.getElementById('modal-backdrop');
+      var cb = document.getElementById('confirm-backdrop');
+      chk('Modal backdrop is fixed overlay', !!mb && getComputedStyle(mb).position === 'fixed' && getComputedStyle(mb).display === 'flex');
+      chk('Confirm backdrop hidden by default', !!cb && getComputedStyle(cb).position === 'fixed' && getComputedStyle(cb).display === 'none');
       chk('Zero horizontal overflow', document.documentElement.scrollWidth <= window.innerWidth);
       chk('Berlin Frauentag (Mar 8)', !!getHolidayInfo('2026-03-08'));
       chk('Weekend lock (Sat 2026-12-19)', getNonWorkingDayInfo('2026-12-19').type === 'weekend');
@@ -2156,6 +2396,15 @@
     }
 
     function bindEvents() {
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          var cb = document.getElementById('confirm-backdrop');
+          if (cb && cb.classList.contains('open')) { closeConfirm(); return; }
+          var mb = document.getElementById('modal-backdrop');
+          if (mb && mb.classList.contains('open')) { closeModal(); }
+        }
+      });
+
       document.addEventListener('click', function (e) {
         var el = e.target.closest('[data-action]');
         if (!el) return;
@@ -2167,8 +2416,8 @@
         else if (act === 'toggle-theme') { state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark'; saveState(); renderAll(); }
         else if (act === 'open-settings') { openSettingsModal(); }
         else if (act === 'close-modal' || act === 'backdrop-close') { closeModal(); }
-        else if (act === 'confirm-cancel') { document.getElementById('confirm-backdrop').classList.remove('open'); pendingConfirmFn = null; }
-        else if (act === 'confirm-ok') { document.getElementById('confirm-backdrop').classList.remove('open'); var fn = pendingConfirmFn; pendingConfirmFn = null; if (fn) fn(); }
+        else if (act === 'confirm-cancel') { closeConfirm(); }
+        else if (act === 'confirm-ok') { var fn = pendingConfirmFn; closeConfirm(); if (fn) fn(); }
         else if (act === 'set-day-mode') { state.dayModes[el.getAttribute('data-date')] = el.getAttribute('data-mode'); saveState(); renderAll(); }
         else if (act === 'timer-start') { startTimer(); }
         else if (act === 'timer-pause') { pauseTimer(); }
@@ -2181,7 +2430,7 @@
         else if (act === 'export-csv') { downloadFile('myWorkTime-hours-' + todayYMD() + '.csv', buildCsvContent(), 'text/csv;charset=utf-8'); }
         else if (act === 'copy-csv') { copyTextFallback(buildCsvContent()); }
         else if (act === 'open-csv-modal') { openCsvModal(); }
-        else if (act === 'dl-sample-csv') { downloadFile('myWorkTime-sample.csv', '\uFEFFDatum;Start;Ende;PauseMin;Dauer;Modus;Projekt;Notiz\n18.12.26;08:40;15:30;20;06:50;Office;general;\n21.12.26;08:00;16:40;20;08:40;Office;General;', 'text/csv;charset=utf-8'); }
+        else if (act === 'dl-sample-csv') { downloadFile('myWorkTime-sample.csv', '\uFEFFDatum;Start;Ende;PauseMin;Dauer;Modus;Projekt;Notiz\n18.12.26;08:40;15:30;20;06:50;Office;general;\n21.12.26;08:00;16:20;20;08:00;Office;General;', 'text/csv;charset=utf-8'); }
         else if (act === 'parse-csv-paste') { var ta = document.getElementById('csv-paste-input'); csvParsedRows = parseCsvText(ta ? ta.value : ''); renderCsvPreview(); }
         else if (act === 'confirm-csv-import') {
           var add = 0;
