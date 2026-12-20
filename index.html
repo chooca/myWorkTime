@@ -21,10 +21,22 @@
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
       --primary-soft: rgba(37, 99, 235, 0.10);
+      --office: #2563eb;
+      --office-soft: #eff6ff;
+      --office-border: #93c5fd;
       --ho: #0d9488;
-      --ho-soft: rgba(13, 148, 136, 0.12);
-      --rem: #7c3aed;
-      --rem-soft: rgba(124, 58, 237, 0.12);
+      --ho-soft: #f0fdfa;
+      --ho-border: #5eead4;
+      --appt: #6366f1;
+      --appt-soft: rgba(99, 102, 241, 0.12);
+      --rem: #d97706;
+      --rem-soft: #fffbeb;
+      --vac: #059669;
+      --vac-soft: rgba(5, 150, 105, 0.12);
+      --sick: #e11d48;
+      --sick-soft: rgba(225, 29, 72, 0.12);
+      --hol: #9333ea;
+      --hol-soft: rgba(147, 51, 234, 0.12);
       --ok: #16a34a;
       --ok-soft: rgba(22, 163, 74, 0.12);
       --warn: #d97706;
@@ -48,10 +60,22 @@
       --primary: #3b82f6;
       --primary-hover: #60a5fa;
       --primary-soft: rgba(59, 130, 246, 0.16);
-      --ho: #14b8a6;
-      --ho-soft: rgba(20, 184, 166, 0.16);
-      --rem: #a78bfa;
-      --rem-soft: rgba(167, 139, 250, 0.16);
+      --office: #60a5fa;
+      --office-soft: rgba(59, 130, 246, 0.18);
+      --office-border: rgba(96, 165, 250, 0.45);
+      --ho: #2dd4bf;
+      --ho-soft: rgba(20, 184, 166, 0.18);
+      --ho-border: rgba(45, 212, 191, 0.45);
+      --appt: #818cf8;
+      --appt-soft: rgba(129, 140, 248, 0.18);
+      --rem: #fbbf24;
+      --rem-soft: rgba(251, 191, 36, 0.16);
+      --vac: #34d399;
+      --vac-soft: rgba(52, 211, 153, 0.18);
+      --sick: #fb7185;
+      --sick-soft: rgba(251, 113, 133, 0.18);
+      --hol: #c084fc;
+      --hol-soft: rgba(192, 132, 252, 0.18);
       --ok: #4ade80;
       --ok-soft: rgba(74, 222, 128, 0.16);
       --warn: #fbbf24;
@@ -251,47 +275,47 @@
     .item-notes { font-size: 12px; color: var(--text-muted); margin-top: 5px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
 
     /* Calendar */
+    .cal-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+    .cal-leg-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .cal-leg-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
     .cal-month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; width: 100%; }
     .cal-dow { text-align: center; font-size: 11px; font-weight: 700; color: var(--text-muted); padding: 4px 0; }
-    .cal-cell { min-height: 80px; border: 1px solid var(--border); border-radius: 10px; padding: 5px; background: var(--surface); display: flex; flex-direction: column; gap: 3px; cursor: pointer; min-width: 0; overflow: hidden; }
+    .cal-cell { min-height: 82px; border: 1px solid var(--border); border-radius: 10px; padding: 5px; background: var(--surface); display: flex; flex-direction: column; gap: 3px; cursor: pointer; min-width: 0; overflow: hidden; }
     .cal-cell.other-month { opacity: 0.42; }
     .cal-cell.is-we { background: var(--surface-2); }
+    .cal-cell.cal-cell-office { background: var(--office-soft); border-color: var(--office-border); }
+    .cal-cell.cal-cell-ho { background: var(--ho-soft); border-color: var(--ho-border); }
+    .cal-cell.cal-cell-mixed { background: linear-gradient(135deg, var(--office-soft) 0%, var(--ho-soft) 100%); border-color: var(--ho-border); }
     .cal-cell.is-selected { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
     .cal-cell.is-today .cal-day-num { background: var(--primary); color: #fff; border-radius: 999px; padding: 1px 6px; }
     .cal-cell-head { display: flex; align-items: center; justify-content: space-between; gap: 2px; font-size: 12px; font-weight: 700; }
+    .cal-mode-tag { font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 4px; line-height: 1.2; white-space: nowrap; }
+    .cal-mode-office { background: var(--office); color: #fff; }
+    .cal-mode-ho { background: var(--ho); color: #fff; }
     .cal-pill { font-size: 10px; font-weight: 600; padding: 2px 5px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .cal-pill-appt { background: var(--primary-soft); color: var(--primary); }
+    .cal-pill-appt { background: var(--appt-soft); color: var(--appt); }
     .cal-pill-rem { background: var(--rem-soft); color: var(--rem); }
-    .cal-pill-wh { background: var(--ho-soft); color: var(--ho); }
-    .cal-pill-off { background: var(--err-soft); color: var(--err); }
+    .cal-pill-wh-office { background: var(--office-soft); color: var(--office); border: 1px solid var(--office-border); }
+    .cal-pill-wh-ho { background: var(--ho-soft); color: var(--ho); border: 1px solid var(--ho-border); }
+    .cal-pill-vac { background: var(--vac-soft); color: var(--vac); }
+    .cal-pill-sick { background: var(--sick-soft); color: var(--sick); }
+    .cal-pill-hol { background: var(--hol-soft); color: var(--hol); }
     .cal-dots { display: none; gap: 3px; flex-wrap: wrap; margin-top: 3px; }
     .cal-dot { width: 6px; height: 6px; border-radius: 50%; }
 
     .week-desktop-grid { display: grid; grid-template-columns: 50px repeat(7, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: var(--rs); overflow: hidden; width: 100%; }
     .week-head-cell { padding: 8px 4px; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); background: var(--surface-2); font-size: 11px; font-weight: 700; text-align: center; min-width: 0; }
+    .week-head-office { background: var(--office-soft); color: var(--office); }
+    .week-head-ho { background: var(--ho-soft); color: var(--ho); }
     .week-time-cell { padding: 6px 4px; font-size: 11px; color: var(--text-muted); text-align: right; border-bottom: 1px solid var(--border); background: var(--surface); }
     .week-slot { min-height: 44px; padding: 3px; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); display: flex; flex-direction: column; gap: 3px; cursor: pointer; min-width: 0; overflow: hidden; }
     .week-slot.is-we { background: var(--surface-2); }
     .week-mobile-agenda { display: none; flex-direction: column; gap: 10px; min-width: 0; }
-
-    /* Kanban */
-    .kanban-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; min-width: 0; }
-    .kanban-col { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r); padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-
-    /* Modals */
-    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(15, 23, 42, 0.56); align-items: center; justify-content: center; padding: 12px; }
-    .modal-backdrop.open { display: flex; }
-    .modal-dialog { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 540px; max-height: 90dvh; display: flex; flex-direction: column; box-shadow: var(--sh-lg); overflow: hidden; }
-    .modal-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; }
-    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .modal-body { padding: 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 12px; flex: 1; min-width: 0; }
-    .modal-foot { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
-    .swatch-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .swatch-btn { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; flex-shrink: 0; }
-    .swatch-btn.active { border-color: var(--text); transform: scale(1.1); }
-
-    /* Toast & Diagnostic Error Box */
-    .toast-box {
+    .agenda-card-office { border-left: 4px solid var(--office); }
+    .agenda-card-ho { border-left: 4px solid var(--ho); }
+    .agenda-wh-box { padding: 10px 12px; border-radius: var(--rs); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .agenda-wh-office { background: var(--office-soft); border: 1px solid var(--office-border); border-left: 4px solid var(--office); }
+    .agenda-wh-ho { background: var(--ho-soft); border: 1px solid var(--ho-border); border-left: 4px solid var(--ho); }
       position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(16px);
       background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
       box-shadow: var(--sh-lg); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 2100; max-width: calc(100vw - 24px); text-align: center;
@@ -549,24 +573,24 @@
         project: 'Projekt', notes: 'Notiz', save: 'Speichern', cancel: 'Abbrechen', edit: 'Bearbeiten', del: 'Löschen',
         done: 'Erledigt', active: 'Aktiv', all: 'Alle', manualEntry: 'Manueller Eintrag', exportCsv: 'CSV Export',
         importCsv: 'CSV Import', copyCsv: 'CSV kopieren', sampleCsv: 'Beispiel-CSV', weeklyChart: 'Wochenstunden',
-        timeLogs: 'Zeiteinträge', allProjects: 'Alle Projekte', allTags: 'Alle Tags', showWorkHours: 'Arbeitszeiten',
+        allProjects: 'Alle Projekte', allTags: 'Alle Tags', showWorkHours: 'Arbeitszeiten',
         showReminders: 'Erinnerungen', day: 'Tag', week: 'Woche', month: 'Monat', today: 'Heute', newAppt: 'Neuer Termin',
         newTask: 'Neue Aufgabe', list: 'Liste', kanban: 'Kanban', todo: 'Zu erledigen', inprogress: 'In Arbeit',
         high: 'Hoch', medium: 'Mittel', low: 'Niedrig', allPriorities: 'Alle Prioritäten', allStatuses: 'Alle Status',
         searchPh: 'Suchen...', tags: 'Tags', newTagPh: 'Neuer Tag...', manageTags: 'Tags verwalten', settings: 'Einstellungen',
-        annualVacation: 'Jahresurlaubstage', minBreak: 'Mindestpause (Min.)', dailyTarget: 'Tagessoll (Min.)',
-        flexCarryover: 'Übertrag Vorjahr (Min.)', backupSection: 'Datensicherung (JSON)', exportJson: 'JSON Export',
+        annualVacation: 'Jahresurlaubstage', minBreak: 'Minimale Pausenzeit (Min.)', dailyTarget: 'Tages-Sollzeit (Netto, Min.)',
+        flexCarryover: 'Gleitzeit-Übertrag Vorjahr (Min.)', backupSection: 'Datensicherung (JSON)', exportJson: 'JSON Export',
         importJson: 'JSON Import', copyJson: 'JSON kopieren', pasteJson: 'JSON einfügen', clearSample: 'Beispieldaten löschen',
         runSelfTest: 'Selbsttest ausführen', berlinHolidays: 'Berliner Feiertage', vacation: 'Urlaub', sick: 'Krankheit',
         addTimeOff: 'Abwesenheit', addHoliday: 'Feiertag', remainingVac: 'Resturlaub', usedVac: 'Genommen',
-        sickDays: 'Krankheitstage', noWorkDay: 'Arbeitsfreier Tag', hoCapReached: 'Homeoffice-Limit (8h 20m) erreicht!',
-        hoCapWarn: 'Noch 15 Min. bis zum Homeoffice-Limit (8h 20m).', capRemaining: 'Auf Restzeit kappen',
+        sickDays: 'Krankheitstage', noWorkDay: 'Arbeitsfreier Tag', hoCapReached: 'Homeoffice-Limit (8h 00m netto) erreicht!',
+        hoCapWarn: 'Noch 15 Min. bis zum Homeoffice-Limit (8h 00m netto).', capRemaining: 'Auf Restzeit kappen',
         snooze: 'Schlummern', overdue: 'Überfällig', confirmTitle: 'Bestätigen',
         confirmDelTag: 'Tag löschen? Er wird aus allen Aufgaben, Terminen und Erinnerungen entfernt.',
         confirmClear: 'Alle Daten löschen und leer starten?', saved: 'Gespeichert', deleted: 'Gelöscht', copied: 'Kopiert',
         csvFileBtn: 'CSV-Datei wählen', csvPastePh: 'CSV-Text hier einfügen (z. B. Datum;Start;Ende;PauseMin;Dauer;Modus;Projekt;Notiz)',
-        csvParseBtn: 'Vorschau laden', csvUseNetto: 'Start–Ende minus Pause (Netto) statt Dauer-Spalte verwenden',
-        csvAutoCap: 'Homeoffice-Tage automatisch auf 8h 20m kappen', csvReplace: 'Vorhandene Einträge am selben Tag ersetzen',
+        csvParseBtn: 'Vorschau laden', csvUseNetto: 'Netto berechnen (Ende − Start − Pause) statt Dauer-Spalte',
+        csvAutoCap: 'Homeoffice-Tage automatisch auf 8h 00m netto kappen', csvReplace: 'Vorhandene Einträge am selben Tag ersetzen',
         csvExists: 'Tag vorhanden', csvNoRows: 'Keine gültigen Zeilen erkannt.', csvImported: 'Einträge importiert'
       },
       en: {
@@ -582,24 +606,24 @@
         project: 'Project', notes: 'Notes', save: 'Save', cancel: 'Cancel', edit: 'Edit', del: 'Delete',
         done: 'Done', active: 'Active', all: 'All', manualEntry: 'Manual Entry', exportCsv: 'Export CSV',
         importCsv: 'Import CSV', copyCsv: 'Copy CSV', sampleCsv: 'Sample CSV', weeklyChart: 'Weekly Hours',
-        timeLogs: 'Time Logs', allProjects: 'All Projects', allTags: 'All Tags', showWorkHours: 'Work Hours',
+        allProjects: 'All Projects', allTags: 'All Tags', showWorkHours: 'Work Hours',
         showReminders: 'Reminders', day: 'Day', week: 'Week', month: 'Month', today: 'Today', newAppt: 'New Event',
         newTask: 'New Task', list: 'List', kanban: 'Kanban', todo: 'To Do', inprogress: 'In Progress',
         high: 'High', medium: 'Medium', low: 'Low', allPriorities: 'All Priorities', allStatuses: 'All Statuses',
         searchPh: 'Search...', tags: 'Tags', newTagPh: 'New tag...', manageTags: 'Manage Tags', settings: 'Settings',
-        annualVacation: 'Annual Vacation Days', minBreak: 'Min Break (min)', dailyTarget: 'Daily Target (min)',
+        annualVacation: 'Annual Vacation Days', minBreak: 'Min Break (min)', dailyTarget: 'Daily Target (Net, min)',
         flexCarryover: 'Prev. Carryover (min)', backupSection: 'Backup & Restore (JSON)', exportJson: 'Export JSON',
         importJson: 'Import JSON', copyJson: 'Copy JSON', pasteJson: 'Paste JSON', clearSample: 'Clear Sample Data',
         runSelfTest: 'Run Self-Test', berlinHolidays: 'Berlin Holidays', vacation: 'Vacation', sick: 'Sick Day',
         addTimeOff: 'Time Off', addHoliday: 'Holiday', remainingVac: 'Remaining', usedVac: 'Used',
-        sickDays: 'Sick Days', noWorkDay: 'Non-Working Day', hoCapReached: 'Home Office cap (8h 20m) reached!',
-        hoCapWarn: '15 min left until Home Office cap (8h 20m).', capRemaining: 'Cap to remaining time',
+        sickDays: 'Sick Days', noWorkDay: 'Non-Working Day', hoCapReached: 'Home Office cap (8h 00m net) reached!',
+        hoCapWarn: '15 min left until Home Office cap (8h 00m net).', capRemaining: 'Cap to remaining time',
         snooze: 'Snooze', overdue: 'Overdue', confirmTitle: 'Confirm',
         confirmDelTag: 'Delete this tag? It will be removed from all tasks, events, and reminders.',
         confirmClear: 'Clear all data and start fresh?', saved: 'Saved', deleted: 'Deleted', copied: 'Copied',
         csvFileBtn: 'Choose CSV File', csvPastePh: 'Paste CSV text here (e.g. Date;Start;End;BreakMin;Duration;Mode;Project;Notes)',
-        csvParseBtn: 'Parse CSV', csvUseNetto: 'Use Start-End minus Break (Netto) instead of Duration column',
-        csvAutoCap: 'Auto-cap Home Office at 8h 20m', csvReplace: 'Replace existing entries on same date',
+        csvParseBtn: 'Parse CSV', csvUseNetto: 'Calculate Net (End − Start − Break) instead of Duration column',
+        csvAutoCap: 'Auto-cap Home Office at 8h 00m net', csvReplace: 'Replace existing entries on same date',
         csvExists: 'Date exists', csvNoRows: 'No valid rows detected.', csvImported: 'entries imported'
       }
     };
@@ -863,13 +887,13 @@
         version: 2,
         settings: {
           lang: 'de', theme: 'light', annualVacationDays: 30, minBreakMin: 20,
-          dailyTargetMin: 500, flexCarryoverMin: 0, berlinHolidays: true,
+          dailyTargetMin: 480, flexTargetMigrated480: true, flexCarryoverMin: 0, berlinHolidays: true,
           showWorkHoursInCal: true, showRemindersInCal: true
         },
         tags: defaultTags(),
         dayModes: (function () { var o = {}; o[wd] = 'office'; return o; })(),
         timeLogs: [
-          { id: uid(), date: wd, startTime: '08:00', endTime: '16:40', breakMin: 20, durationMin: 500, mode: 'office', project: 'General', notes: 'Beispiel-Eintrag' }
+          { id: uid(), date: wd, startTime: '08:00', endTime: '16:20', breakMin: 20, durationMin: 480, mode: 'office', project: 'General', notes: 'Beispiel-Eintrag' }
         ],
         appointments: [
           { id: uid(), title: 'Team Sync', date: d, startTime: '10:00', endTime: '10:30', link: '', notes: 'Wochenplanung', tags: ['Meeting'] }
@@ -890,7 +914,14 @@
       if (!raw || typeof raw !== 'object') return base;
       var s = raw.settings || {};
       var dt = Number(s.dailyTargetMin);
-      if (!dt || dt === 460) dt = 500;
+      var migrated480 = !!s.flexTargetMigrated480;
+      if (!dt) {
+        dt = 480;
+        migrated480 = true;
+      } else if (!migrated480 && (dt === 500 || dt === 460)) {
+        dt = 480;
+        migrated480 = true;
+      }
       var tags = Array.isArray(raw.tags) && raw.tags.length ? raw.tags.slice() : defaultTags();
       function migTags(item) {
         var list = Array.isArray(item.tags) ? item.tags.slice() : [];
@@ -907,6 +938,7 @@
           annualVacationDays: Number(s.annualVacationDays) > 0 ? Number(s.annualVacationDays) : 30,
           minBreakMin: Number(s.minBreakMin) >= 0 ? Number(s.minBreakMin) : 20,
           dailyTargetMin: dt,
+          flexTargetMigrated480: migrated480,
           flexCarryoverMin: Number(s.flexCarryoverMin) || 0,
           berlinHolidays: s.berlinHolidays !== false,
           showWorkHoursInCal: s.showWorkHoursInCal !== false,
@@ -1033,8 +1065,39 @@
       return getLogsForDate(ymd).reduce(function (s, l) { return s + (Number(l.durationMin) || 0); }, 0);
     }
 
+    function getCalendarDayWorkInfo(dateStr) {
+      if (getNonWorkingDayInfo(dateStr)) return null;
+      var logs = getLogsForDate(dateStr);
+      var target = Number(state.settings.dailyTargetMin) || 480;
+      if (logs.length > 0) {
+        var hasOffice = false, hasHO = false, totalMin = 0, totalBreak = 0;
+        var minStart = '', maxEnd = '';
+        logs.forEach(function (l) {
+          var m = normalizeCsvMode(l.mode || l.workMode || 'office');
+          if (m === 'homeoffice') hasHO = true;
+          else hasOffice = true;
+          totalMin += (Number(l.durationMin) || 0);
+          totalBreak += (Number(l.breakMin) || 0);
+          if (l.startTime && (!minStart || l.startTime < minStart)) minStart = l.startTime;
+          if (l.endTime && (!maxEnd || l.endTime > maxEnd)) maxEnd = l.endTime;
+        });
+        var mode = (hasOffice && hasHO) ? 'mixed' : (hasHO ? 'homeoffice' : 'office');
+        return {
+          mode: mode, hasLogs: true, totalMin: totalMin, breakMin: totalBreak,
+          startTime: minStart, endTime: maxEnd, flexDelta: totalMin - target, logs: logs
+        };
+      }
+      if (state.dayModes && (state.dayModes[dateStr] === 'homeoffice' || state.dayModes[dateStr] === 'office')) {
+        return {
+          mode: state.dayModes[dateStr], hasLogs: false, totalMin: 0, breakMin: 0,
+          startTime: '', endTime: '', flexDelta: 0, logs: []
+        };
+      }
+      return null;
+    }
+
     function calcFlexStats() {
-      var target = Number(state.settings.dailyTargetMin) || 500;
+      var target = Number(state.settings.dailyTargetMin) || 480;
       var carry = Number(state.settings.flexCarryoverMin) || 0;
       var byDate = {};
       state.timeLogs.forEach(function (l) {
@@ -1065,7 +1128,7 @@
     function startTimer() {
       var d = todayYMD();
       if (getNonWorkingDayInfo(d)) return;
-      var cap = Number(state.settings.dailyTargetMin) || 500;
+      var cap = Number(state.settings.dailyTargetMin) || 480;
       if (getDayMode(d) === 'homeoffice' && getLoggedMinForDate(d) >= cap) {
         showToast(t('hoCapReached'));
         return;
@@ -1088,7 +1151,7 @@
       var elapsedMin = Math.max(1, Math.round(getElapsedTimerMs() / 60000));
       var d = todayYMD();
       var mode = getDayMode(d);
-      var cap = Number(state.settings.dailyTargetMin) || 500;
+      var cap = Number(state.settings.dailyTargetMin) || 480;
       var rem = Math.max(0, cap - getLoggedMinForDate(d));
       if (mode === 'homeoffice' && elapsedMin > rem) elapsedMin = rem;
       clearInterval(timerInterval); timerInterval = null;
@@ -1111,7 +1174,7 @@
       if (el) el.textContent = fmtTimerClock(getElapsedTimerMs());
       var d = todayYMD();
       if (getDayMode(d) === 'homeoffice') {
-        var cap = Number(state.settings.dailyTargetMin) || 500;
+        var cap = Number(state.settings.dailyTargetMin) || 480;
         var total = getLoggedMinForDate(d) + Math.floor(getElapsedTimerMs() / 60000);
         if (total >= cap - 15 && total < cap && hoWarnedDate !== d) {
           hoWarnedDate = d; playChime(); showToast(t('hoCapWarn'));
@@ -1176,7 +1239,7 @@
       var activeRems = state.reminders.filter(function (x) { return !x.done; }).sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
       var flex = calcFlexStats();
       var mode = getDayMode(d);
-      var cap = Number(state.settings.dailyTargetMin) || 500;
+      var cap = Number(state.settings.dailyTargetMin) || 480;
 
       var html = '<div class="stack">';
 
@@ -1254,7 +1317,8 @@
       var d = selectedWorkDate || todayYMD();
       var nw = getNonWorkingDayInfo(d);
       var mode = getDayMode(d);
-      var cap = Number(state.settings.dailyTargetMin) || 500;
+      var cap = Number(state.settings.dailyTargetMin) || 480;
+      var minBr = Number(state.settings.minBreakMin) >= 0 ? Number(state.settings.minBreakMin) : 20;
       var dayLogs = getLogsForDate(d);
       var firstLog = dayLogs[0] || null;
       var todayMin = getLoggedMinForDate(d);
@@ -1289,14 +1353,14 @@
 
         if (mode === 'office') {
           var st = firstLog ? firstLog.startTime : '08:00';
-          var et = firstLog ? firstLog.endTime : '16:40';
-          var br = firstLog ? firstLog.breakMin : state.settings.minBreakMin;
+          var et = firstLog ? firstLog.endTime : minToTime(timeToMin('08:00') + cap + minBr);
+          var br = firstLog ? firstLog.breakMin : minBr;
           var net = Math.max(0, timeToMin(et) - timeToMin(st) - br);
           html += '<form data-action="save-office-schedule" class="stack-sm">'
             + '<div class="form-grid">'
             + '<div class="field"><label>' + esc(t('startTime')) + '</label><input type="time" name="startTime" id="off-st" value="' + esc(st) + '" required></div>'
             + '<div class="field"><label>' + esc(t('endTime')) + '</label><input type="time" name="endTime" id="off-et" value="' + esc(et) + '" required></div>'
-            + '<div class="field"><label>' + esc(t('breakMin')) + ' (Min. ' + state.settings.minBreakMin + ')</label><input type="number" name="breakMin" id="off-br" min="' + state.settings.minBreakMin + '" value="' + br + '" required></div>'
+            + '<div class="field"><label>' + esc(t('breakMin')) + ' (Min. ' + minBr + ')</label><input type="number" name="breakMin" id="off-br" min="' + minBr + '" value="' + br + '" required></div>'
             + '<div class="field"><label>' + esc(t('project')) + '</label><select name="project">' + projOpts + '</select></div>'
             + '</div>'
             + '<div class="field"><label>' + esc(t('notes')) + '</label><input type="text" name="notes" value="' + esc(firstLog ? firstLog.notes : '') + '"></div>'
@@ -1304,15 +1368,19 @@
             + '<button type="submit" class="btn btn-primary btn-sm">' + esc(t('save')) + '</button></div></form>';
         } else {
           var hst = firstLog ? firstLog.startTime : '08:00';
-          var het = minToTime(timeToMin(hst) + cap);
+          var gross = cap + minBr;
+          var het = minToTime(timeToMin(hst) + gross);
           var pct = Math.min(100, Math.round((todayMin / cap) * 100));
-          html += '<div class="stack-sm" style="margin-bottom:10px;"><div class="row-between"><span class="badge b-ho">HO Limit ' + esc(fmtDur(cap)) + '</span><span class="item-meta tnum">' + esc(fmtDur(todayMin)) + ' / ' + esc(fmtDur(cap)) + '</span></div><div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;"></div></div></div>'
+          var hoPrevText = state.settings.lang === 'en'
+            ? (hst + ' – ' + het + ' (' + fmtDur(gross) + ' presence − ' + minBr + ' min break = ' + fmtDur(cap) + ' net | Flextime ±0 min)')
+            : (hst + ' – ' + het + ' (' + fmtDur(gross) + ' Anwesenheit − ' + minBr + ' Min. Pause = ' + fmtDur(cap) + ' netto | Gleitzeit ±0 Min.)');
+          html += '<div class="stack-sm" style="margin-bottom:10px;"><div class="row-between"><span class="badge b-ho">HO Limit ' + esc(fmtDur(cap)) + ' netto</span><span class="item-meta tnum">' + esc(fmtDur(todayMin)) + ' / ' + esc(fmtDur(cap)) + '</span></div><div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;"></div></div></div>'
             + '<form data-action="save-ho-schedule" class="stack-sm"><div class="form-grid">'
-            + '<div class="field"><label>' + esc(t('startTime')) + '</label><input type="time" name="startTime" value="' + esc(hst) + '" required></div>'
-            + '<div class="field"><label>' + esc(t('endTime')) + ' (+' + esc(fmtDur(cap)) + ')</label><input type="time" value="' + esc(het) + '" disabled></div>'
+            + '<div class="field"><label>' + esc(t('startTime')) + '</label><input type="time" name="startTime" id="ho-st" value="' + esc(hst) + '" required></div>'
+            + '<div class="field"><label>' + esc(t('endTime')) + ' (+' + esc(fmtDur(gross)) + ')</label><input type="time" id="ho-et" value="' + esc(het) + '" disabled></div>'
             + '<div class="field"><label>' + esc(t('project')) + '</label><select name="project">' + projOpts + '</select></div>'
             + '<div class="field"><label>' + esc(t('notes')) + '</label><input type="text" name="notes" value="' + esc(firstLog ? firstLog.notes : '') + '"></div>'
-            + '</div><div class="row-between"><div class="item-meta tnum">Auto: <strong>' + esc(fmtDur(cap)) + '</strong> (±0m)</div>'
+            + '</div><div class="row-between"><div id="ho-preview" class="item-meta tnum">' + esc(hoPrevText) + '</div>'
             + '<button type="submit" class="btn btn-ho btn-sm">' + esc(t('save')) + '</button></div></form>';
         }
         html += '</div>';
@@ -1335,7 +1403,7 @@
           + '<div class="chart-day">' + dows[i] + (isHo && cm ? '·HO' : '') + '</div></div>';
       }
       html += '<div class="card"><div class="card-header"><h2 class="card-title">' + esc(t('weeklyChart')) + '</h2>'
-        + '<div class="row"><span class="badge b-ho">8h 20m HO</span><span class="badge ' + (flex.totalMin >= 0 ? 'b-ok' : 'b-err') + ' tnum">' + esc(fmtSigned(flex.totalMin)) + '</span></div></div>'
+        + '<div class="row"><span class="badge b-ho">' + esc(fmtDur(cap)) + ' HO</span><span class="badge ' + (flex.totalMin >= 0 ? 'b-ok' : 'b-err') + ' tnum">' + esc(fmtSigned(flex.totalMin)) + '</span></div></div>'
         + '<div class="chart-wrap"><div class="chart-cap-line"></div><div class="chart-bars">' + bars + '</div></div></div>';
 
       // Time Logs (Desktop Table + Mobile Cards)
@@ -1379,6 +1447,8 @@
       var cur = selectedCalDate || todayYMD();
       var showWH = state.settings.showWorkHoursInCal;
       var showRem = state.settings.showRemindersInCal;
+      var isEn = state.settings.lang === 'en';
+      var officeShort = isEn ? 'OF' : 'Büro';
 
       function matchTag(item) {
         return calFilterTag === 'all' || (item.tags && item.tags.indexOf(calFilterTag) !== -1);
@@ -1404,17 +1474,25 @@
         + '<div class="row-between">'
         + '<div class="row">'
         + '<button type="button" class="btn btn-xs ' + (showWH ? 'btn-ho' : 'btn-secondary') + '" data-action="toggle-cal-wh">' + esc(t('showWorkHours')) + '</button>'
-        + '<button type="button" class="btn btn-xs ' + (showRem ? 'btn-rem' : 'btn-secondary') + '" data-action="toggle-cal-rem">' + esc(t('showReminders')) + '</button>'
+        + '<button type="button" class="btn btn-xs ' + (showRem ? 'btn-warn' : 'btn-secondary') + '" data-action="toggle-cal-rem">' + esc(t('showReminders')) + '</button>'
         + '<div style="min-width:130px;"><select id="cal-filter-tag" style="height:34px;font-size:14px;">' + tagOpts + '</select></div>'
         + '</div>'
         + '<button type="button" class="btn btn-primary btn-sm" data-action="open-appt-modal" data-date="' + cur + '">' + ICO.plus + ' ' + esc(t('newAppt')) + '</button>'
+        + '</div>'
+        + '<div class="cal-legend">'
+        + '<span class="cal-leg-item"><span class="cal-leg-dot" style="background:var(--office);"></span>' + esc(t('office')) + '</span>'
+        + '<span class="cal-leg-item"><span class="cal-leg-dot" style="background:var(--ho);"></span>' + esc(t('homeoffice')) + '</span>'
+        + '<span class="cal-leg-item"><span class="cal-leg-dot" style="background:var(--appt);"></span>' + (isEn ? 'Event' : 'Termin') + '</span>'
+        + '<span class="cal-leg-item"><span class="cal-leg-dot" style="background:var(--rem);"></span>' + esc(t('remindersCard')) + '</span>'
+        + '<span class="cal-leg-item"><span class="cal-leg-dot" style="background:var(--vac);"></span>' + esc(t('vacation')) + '</span>'
+        + '<span class="cal-leg-item"><span class="cal-leg-dot" style="background:var(--hol);"></span>' + (isEn ? 'Holiday' : 'Feiertag') + '</span>'
         + '</div></div></div>';
 
       if (calViewMode === 'month') {
         var dt = parseYMD(cur), y = dt.getFullYear(), m = dt.getMonth();
         var first = formatYMD(new Date(y, m, 1, 12, 0, 0));
         var start = getMonday(first);
-        var dows = state.settings.lang === 'en' ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] : ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+        var dows = isEn ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] : ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
         html += '<div class="card"><div class="cal-month-grid">' + dows.map(function (dw) { return '<div class="cal-dow">' + dw + '</div>'; }).join('');
         for (var i = 0; i < 42; i++) {
           var cd = addDays(start, i);
@@ -1422,20 +1500,35 @@
           var isOther = cdt.getMonth() !== m;
           var isWe = isWeekend(cd);
           var nw = getNonWorkingDayInfo(cd);
+          var wi = getCalendarDayWorkInfo(cd);
           var dAppts = appts.filter(function (a) { return a.date === cd; });
           var dRems = showRem ? rems.filter(function (r) { return r.date === cd; }) : [];
-          var dWh = showWH ? getLoggedMinForDate(cd) : 0;
-          var cls = 'cal-cell' + (isOther ? ' other-month' : '') + (isWe ? ' is-we' : '') + (cd === cur ? ' is-selected' : '') + (cd === todayYMD() ? ' is-today' : '');
+          var modeCls = wi ? (wi.mode === 'homeoffice' ? ' cal-cell-ho' : (wi.mode === 'mixed' ? ' cal-cell-mixed' : ' cal-cell-office')) : '';
+          var cls = 'cal-cell' + (isOther ? ' other-month' : '') + (isWe ? ' is-we' : modeCls) + (cd === cur ? ' is-selected' : '') + (cd === todayYMD() ? ' is-today' : '');
+          var modeBadge = '';
+          if (isWe) modeBadge = '<span style="font-size:9px;color:var(--text-muted);">WE</span>';
+          else if (wi) {
+            if (wi.mode === 'homeoffice') modeBadge = '<span class="cal-mode-tag cal-mode-ho">HO</span>';
+            else if (wi.mode === 'office') modeBadge = '<span class="cal-mode-tag cal-mode-office">' + esc(officeShort) + '</span>';
+            else modeBadge = '<span class="cal-mode-tag cal-mode-office">' + esc(officeShort) + '</span><span class="cal-mode-tag cal-mode-ho">HO</span>';
+          }
           html += '<div class="' + cls + '" data-action="cal-select" data-date="' + cd + '">'
-            + '<div class="cal-cell-head"><span class="cal-day-num tnum">' + cdt.getDate() + '</span>' + (isWe ? '<span style="font-size:9px;color:var(--text-muted);">WE</span>' : '') + '</div>';
-          if (nw && nw.type !== 'weekend') html += '<div class="cal-pill cal-pill-off">' + esc(nw.label) + '</div>';
-          if (dWh > 0) html += '<div class="cal-pill cal-pill-wh tnum">' + esc(fmtDur(dWh)) + '</div>';
+            + '<div class="cal-cell-head"><span class="cal-day-num tnum">' + cdt.getDate() + '</span><span style="display:inline-flex;gap:2px;">' + modeBadge + '</span></div>';
+          if (nw && nw.type !== 'weekend') {
+            var nwCls = nw.type === 'vacation' ? 'cal-pill-vac' : (nw.type === 'sick' ? 'cal-pill-sick' : 'cal-pill-hol');
+            html += '<div class="cal-pill ' + nwCls + '">' + esc(nw.label) + '</div>';
+          }
+          if (showWH && wi && wi.totalMin > 0) {
+            var whCls = wi.mode === 'homeoffice' ? 'cal-pill-wh-ho' : 'cal-pill-wh-office';
+            html += '<div class="cal-pill ' + whCls + ' tnum">' + esc(fmtDur(wi.totalMin)) + '</div>';
+          }
           dAppts.slice(0, 2).forEach(function (a) { html += '<div class="cal-pill cal-pill-appt">' + esc(a.startTime + ' ' + a.title) + '</div>'; });
           dRems.slice(0, 2).forEach(function (r) { html += '<div class="cal-pill cal-pill-rem">🔔 ' + esc(r.title) + '</div>'; });
           html += '<div class="cal-dots">'
-            + (nw && nw.type !== 'weekend' ? '<span class="cal-dot" style="background:var(--err);"></span>' : '')
-            + (dWh > 0 ? '<span class="cal-dot" style="background:var(--ho);"></span>' : '')
-            + (dAppts.length ? '<span class="cal-dot" style="background:var(--primary);"></span>' : '')
+            + (nw && nw.type !== 'weekend' ? '<span class="cal-dot" style="background:' + (nw.type === 'vacation' ? 'var(--vac)' : (nw.type === 'sick' ? 'var(--sick)' : 'var(--hol)')) + ';"></span>' : '')
+            + (wi && (wi.mode === 'office' || wi.mode === 'mixed') ? '<span class="cal-dot" style="background:var(--office);"></span>' : '')
+            + (wi && (wi.mode === 'homeoffice' || wi.mode === 'mixed') ? '<span class="cal-dot" style="background:var(--ho);"></span>' : '')
+            + (dAppts.length ? '<span class="cal-dot" style="background:var(--appt);"></span>' : '')
             + (dRems.length ? '<span class="cal-dot" style="background:var(--rem);"></span>' : '')
             + '</div></div>';
         }
@@ -1447,8 +1540,11 @@
         // Desktop 7-col hourly grid
         html += '<div class="card"><div class="week-desktop-grid"><div class="week-head-cell">Zeit</div>';
         wDays.forEach(function (wd) {
-          var wh = showWH ? getLoggedMinForDate(wd) : 0;
-          html += '<div class="week-head-cell">' + esc(wd.slice(5)) + (wh ? '<div class="cal-pill cal-pill-wh tnum" style="margin-top:2px;">' + esc(fmtDur(wh)) + '</div>' : '') + '</div>';
+          var wi = getCalendarDayWorkInfo(wd);
+          var hCls = wi ? (wi.mode === 'homeoffice' ? ' week-head-ho' : ' week-head-office') : '';
+          var mPill = wi ? (wi.mode === 'homeoffice' ? '<span class="cal-mode-tag cal-mode-ho">HO</span>' : '<span class="cal-mode-tag cal-mode-office">' + esc(officeShort) + '</span>') : '';
+          var whStrip = (showWH && wi && wi.totalMin > 0) ? '<div class="cal-pill ' + (wi.mode === 'homeoffice' ? 'cal-pill-wh-ho' : 'cal-pill-wh-office') + ' tnum" style="margin-top:3px;">' + esc(fmtDur(wi.totalMin)) + '</div>' : '';
+          html += '<div class="week-head-cell' + hCls + '"><div>' + esc(wd.slice(5)) + ' ' + mPill + '</div>' + whStrip + '</div>';
         });
         for (var h = 7; h <= 20; h++) {
           var hs = pad2(h) + ':00';
@@ -1475,26 +1571,50 @@
 
     function renderDayAgendaCard(ymd, appts, rems, showWH, showRem) {
       var nw = getNonWorkingDayInfo(ymd);
+      var wi = getCalendarDayWorkInfo(ymd);
       var dAppts = appts.filter(function (a) { return a.date === ymd; }).sort(function (a, b) { return a.startTime.localeCompare(b.startTime); });
       var dRems = showRem ? rems.filter(function (r) { return r.date === ymd; }).sort(function (a, b) { return a.time.localeCompare(b.time); }) : [];
-      var wh = showWH ? getLoggedMinForDate(ymd) : 0;
-      var html = '<div class="card"><div class="card-header"><h3 class="card-title tnum">' + esc(fmtDateDisp(ymd)) + '</h3>'
-        + '<div class="row">' + (nw ? '<span class="badge b-err">' + esc(nw.label) + '</span>' : '')
-        + (wh ? '<span class="badge b-ho tnum">' + esc(fmtDur(wh)) + '</span>' : '')
+      var cardAccent = wi ? (wi.mode === 'homeoffice' ? ' agenda-card-ho' : ' agenda-card-office') : '';
+      var modePill = '';
+      if (wi) {
+        if (wi.mode === 'homeoffice') modePill = '<span class="badge b-ho">' + esc(t('homeoffice')) + '</span>';
+        else if (wi.mode === 'office') modePill = '<span class="badge b-pri">' + esc(t('office')) + '</span>';
+        else modePill = '<span class="badge b-pri">' + esc(t('office')) + '</span><span class="badge b-ho">' + esc(t('homeoffice')) + '</span>';
+      }
+      var nwBadge = '';
+      if (nw) {
+        var nwStyle = nw.type === 'vacation' ? 'background:var(--vac-soft);color:var(--vac);' : (nw.type === 'sick' ? 'background:var(--sick-soft);color:var(--sick);' : (nw.type === 'holiday' ? 'background:var(--hol-soft);color:var(--hol);' : ''));
+        nwBadge = '<span class="badge b-mut" style="' + nwStyle + '">' + esc(nw.label) + '</span>';
+      }
+
+      var html = '<div class="card' + cardAccent + '"><div class="card-header"><h3 class="card-title tnum">' + esc(fmtDateDisp(ymd)) + '</h3>'
+        + '<div class="row">' + nwBadge + modePill
         + '<button type="button" class="btn btn-secondary btn-xs" data-action="open-appt-modal" data-date="' + ymd + '">' + ICO.plus + '</button></div></div><div class="stack-sm">';
+
+      if (showWH && wi && wi.hasLogs) {
+        var whBoxCls = wi.mode === 'homeoffice' ? 'agenda-wh-ho' : 'agenda-wh-office';
+        var firstId = wi.logs[0] ? wi.logs[0].id : '';
+        html += '<div class="agenda-wh-box ' + whBoxCls + '"><div class="item-main">'
+          + '<div class="row"><strong class="tnum">' + esc(fmtDur(wi.totalMin)) + '</strong>'
+          + '<span class="item-meta tnum">' + esc(wi.startTime) + '–' + esc(wi.endTime) + ' · Pause ' + wi.breakMin + 'm</span>'
+          + '<span class="badge ' + (wi.flexDelta >= 0 ? 'b-ok' : 'b-err') + ' tnum">' + esc(fmtSigned(wi.flexDelta)) + '</span></div></div>'
+          + (firstId ? '<button type="button" class="btn btn-secondary btn-xs" data-action="edit-log" data-id="' + firstId + '">' + ICO.edit + ' ' + esc(t('edit')) + '</button>' : '')
+          + '</div>';
+      }
+
       dAppts.forEach(function (a) {
-        html += '<div class="item-row"><div class="item-main"><div class="item-title">' + esc(a.title) + '</div>'
+        html += '<div class="item-row" style="border-left:3px solid var(--appt);"><div class="item-main"><div class="item-title">' + esc(a.title) + '</div>'
           + '<div class="item-meta tnum">' + esc(a.startTime) + (a.endTime ? '–' + esc(a.endTime) : '') + (a.link ? ' · <a href="' + esc(a.link) + '" target="_blank" rel="noopener">Link</a>' : '') + '</div>'
           + (a.notes ? '<div class="item-notes">' + esc(a.notes) + '</div>' : '') + renderTagPills(a.tags) + '</div>'
           + '<div class="row"><button type="button" class="btn btn-secondary btn-xs" data-action="edit-appt" data-id="' + a.id + '">' + ICO.edit + '</button>'
           + '<button type="button" class="btn btn-secondary btn-xs" data-action="del-appt" data-id="' + a.id + '">' + ICO.trash + '</button></div></div>';
       });
       dRems.forEach(function (r) {
-        html += '<div class="item-row" style="border-color:var(--rem);"><div class="item-main"><div class="row"><span class="badge b-rem">' + ICO.bell + ' ' + esc(t('remindersCard')) + '</span><span class="item-title">' + esc(r.title) + '</span></div>'
+        html += '<div class="item-row" style="border-left:3px solid var(--rem);"><div class="item-main"><div class="row"><span class="badge b-warn">' + ICO.bell + ' ' + esc(t('remindersCard')) + '</span><span class="item-title">' + esc(r.title) + '</span></div>'
           + '<div class="item-meta tnum">' + esc(r.time) + '</div>' + (r.notes ? '<div class="item-notes">' + esc(r.notes) + '</div>' : '') + renderTagPills(r.tags) + '</div>'
           + '<button type="button" class="btn btn-secondary btn-xs" data-action="edit-rem" data-id="' + r.id + '">' + ICO.edit + '</button></div>';
       });
-      if (!dAppts.length && !dRems.length) html += '<div class="item-meta">' + esc(t('noItems')) + '</div>';
+      if (!dAppts.length && !dRems.length && !(showWH && wi && wi.hasLogs)) html += '<div class="item-meta">' + esc(t('noItems')) + '</div>';
       return html + '</div></div>';
     }
 
@@ -1673,7 +1793,7 @@
         + '<div class="field"><label>Datum</label><input type="date" name="date" id="ml-date" value="' + esc(d) + '" required></div>'
         + '<div class="field"><label>Modus</label><select name="mode" id="ml-mode"><option value="office"' + (mode === 'office' ? ' selected' : '') + '>' + esc(t('office')) + '</option><option value="homeoffice"' + (mode === 'homeoffice' ? ' selected' : '') + '>' + esc(t('homeoffice')) + '</option></select></div>'
         + '<div class="field"><label>' + esc(t('startTime')) + '</label><input type="time" name="startTime" id="ml-st" value="' + esc(l ? l.startTime : '08:00') + '" required></div>'
-        + '<div class="field"><label>' + esc(t('endTime')) + '</label><input type="time" name="endTime" id="ml-et" value="' + esc(l ? l.endTime : '16:40') + '" required></div>'
+        + '<div class="field"><label>' + esc(t('endTime')) + '</label><input type="time" name="endTime" id="ml-et" value="' + esc(l ? l.endTime : '16:20') + '" required></div>'
         + '<div class="field"><label>' + esc(t('breakMin')) + '</label><input type="number" name="breakMin" id="ml-br" value="' + (l ? l.breakMin : state.settings.minBreakMin) + '" min="0" required></div>'
         + '<div class="field"><label>' + esc(t('project')) + '</label><select name="project">' + projOpts + '</select></div>'
         + '</div><div class="field"><label>' + esc(t('notes')) + '</label><input type="text" name="notes" value="' + esc(l ? l.notes : '') + '"></div>'
@@ -1749,6 +1869,10 @@
 
     function openSettingsModal() {
       var s = state.settings;
+      var grossMin = (Number(s.dailyTargetMin) || 480) + (Number(s.minBreakMin) || 0);
+      var targetHint = s.lang === 'en'
+        ? ('= ' + fmtDur(s.dailyTargetMin) + ' net (+ ' + s.minBreakMin + ' min break = ' + fmtDur(grossMin) + ' presence)')
+        : ('= ' + fmtDur(s.dailyTargetMin) + ' netto (+ ' + s.minBreakMin + ' Min. Pause = ' + fmtDur(grossMin) + ' Anwesenheit)');
       var tagRows = state.tags.map(function (tg) {
         var sw = TAG_COLORS.map(function (c) {
           return '<button type="button" class="swatch-btn' + (tg.color === c ? ' active' : '') + '" style="background:' + c + ';" data-action="pick-tag-color" data-id="' + tg.id + '" data-color="' + c + '"></button>';
@@ -1764,11 +1888,11 @@
       document.getElementById('modal-body').innerHTML = '<div class="stack">'
         + '<form id="settings-form" data-action="save-settings" class="stack-sm"><div class="form-grid">'
         + '<div class="field"><label>' + esc(t('annualVacation')) + '</label><input type="number" name="annualVacationDays" value="' + s.annualVacationDays + '" min="0" max="100"></div>'
-        + '<div class="field"><label>' + esc(t('minBreak')) + '</label><input type="number" name="minBreakMin" value="' + s.minBreakMin + '" min="0" max="180"></div>'
-        + '<div class="field"><label>' + esc(t('dailyTarget')) + ' (= ' + esc(fmtDur(s.dailyTargetMin)) + ')</label><input type="number" name="dailyTargetMin" value="' + s.dailyTargetMin + '" min="60" max="720"></div>'
+        + '<div class="field"><label>' + esc(t('minBreak')) + '</label><input type="number" name="minBreakMin" id="set-br" value="' + s.minBreakMin + '" min="0" max="180"></div>'
+        + '<div class="field"><label>' + esc(t('dailyTarget')) + '</label><input type="number" name="dailyTargetMin" id="set-dt" value="' + s.dailyTargetMin + '" min="60" max="720"></div>'
         + '<div class="field"><label>' + esc(t('flexCarryover')) + '</label><input type="number" name="flexCarryoverMin" value="' + s.flexCarryoverMin + '"></div>'
-        + '</div><button type="submit" class="btn btn-primary btn-sm">' + esc(t('save')) + '</button></form>'
-
+        + '</div><div id="set-target-hint" class="item-meta tnum">' + esc(targetHint) + '</div>'
+        + '<button type="submit" class="btn btn-primary btn-sm">' + esc(t('save')) + '</button></form>'
         + '<div class="stack-sm"><strong>' + esc(t('manageTags')) + '</strong>' + tagRows
         + '<div class="row"><input type="text" id="settings-new-tag-name" placeholder="' + esc(t('newTagPh')) + '" style="flex:1;height:36px;"><button type="button" class="btn btn-secondary btn-sm" data-action="add-tag-settings">+ Tag</button></div></div>'
 
@@ -1923,7 +2047,7 @@
 
     function getEffCsvDur(r) {
       var dur = (csvUseNetto && r.hasValidTimes) ? r.netFromTimes : (r.csvDurationMin || r.netFromTimes);
-      var cap = Number(state.settings.dailyTargetMin) || 500;
+      var cap = Number(state.settings.dailyTargetMin) || 480;
       if (csvAutoCapHO && r.mode === 'homeoffice' && dur > cap) dur = cap;
       return Math.max(0, dur);
     }
@@ -1970,10 +2094,22 @@
       chk('Zero horizontal overflow', document.documentElement.scrollWidth <= window.innerWidth);
       chk('Berlin Frauentag (Mar 8)', !!getHolidayInfo('2026-03-08'));
       chk('Weekend lock (Sat 2026-12-19)', getNonWorkingDayInfo('2026-12-19').type === 'weekend');
-      chk('Min break 20m & 500m target', (timeToMin('16:40') - timeToMin('08:00') - 20) === 500);
-      chk('HO cap 500m (+8h 20m)', minToTime(timeToMin('08:00') + 500) === '16:20');
-      var wt = parseCsvText('Datum;Start;Ende;PauseMin;Dauer;Modus;Projekt;Notiz\n18.12.26;08:40;15:30;20;06:50;Office;general;\n21.12.26;08:00;16:40;20;08:40;Office;General;');
-      chk('Worktime.csv parses 2 rows & DD.MM.YY', wt.length === 2 && wt[0].date === '2026-12-18' && wt[0].csvDurationMin === 410 && wt[0].netFromTimes === 390 && wt[0].project === 'General');
+      var netStd = (timeToMin('15:50') - timeToMin('07:30')) - 20;
+      chk('Std Büro 07:30–15:50 / 20m = 480m (±0m)', netStd === 480 && (netStd - 480) === 0);
+      var netLongBr = (timeToMin('16:00') - timeToMin('07:30')) - 30;
+      chk('Längere Pause 07:30–16:00 / 30m = 480m (±0m)', netLongBr === 480 && (netLongBr - 480) === 0);
+      var netOver = (timeToMin('16:00') - timeToMin('07:30')) - 20;
+      chk('Überzeit 07:30–16:00 / 20m = 490m (+10m)', netOver === 490 && (netOver - 480) === 10);
+      chk('HO 08:00 -> 16:20 & 480m netto', minToTime(timeToMin('08:00') + 480 + 20) === '16:20');
+      var wt = parseCsvText('Datum;Start;Ende;PauseMin;Dauer;Modus;Projekt;Notiz\n18.12.26;08:40;15:30;20;06:50;Office;general;\n10.12.26;07:40;16:00;20;08:20;Office;General;');
+      chk('Worktime.csv: 18.12.26 = 390m (-90m) & 10.12.26 = 480m (±0m)', wt.length === 2 && wt[0].date === '2026-12-18' && wt[0].netFromTimes === 390 && (wt[0].netFromTimes - 480) === -90 && wt[1].netFromTimes === 480 && (wt[1].netFromTimes - 480) === 0);
+      var prevDM1 = state.dayModes['2026-12-21'], prevDM2 = state.dayModes['2026-12-22'];
+      state.dayModes['2026-12-21'] = 'office';
+      state.dayModes['2026-12-22'] = 'homeoffice';
+      var calOff = getCalendarDayWorkInfo('2026-12-21'), calHo = getCalendarDayWorkInfo('2026-12-22');
+      if (prevDM1 === undefined) delete state.dayModes['2026-12-21']; else state.dayModes['2026-12-21'] = prevDM1;
+      if (prevDM2 === undefined) delete state.dayModes['2026-12-22']; else state.dayModes['2026-12-22'] = prevDM2;
+      chk('Calendar Office vs. Homeoffice detection', !!calOff && calOff.mode === 'office' && !!calHo && calHo.mode === 'homeoffice');
       chk('info.html link present', !!document.querySelector('a[href="info.html"]'));
 
       var tid = uid(), tkId = uid();
@@ -2169,7 +2305,27 @@
           var st = document.getElementById('off-st'), et = document.getElementById('off-et'), br = document.getElementById('off-br'), pv = document.getElementById('off-preview');
           if (st && et && br && pv) {
             var net = Math.max(0, timeToMin(et.value) - timeToMin(st.value) - (parseInt(br.value, 10) || 0));
-            pv.innerHTML = 'Netto: <strong>' + esc(fmtDur(net)) + '</strong> · Gleitzeit: <strong>' + esc(fmtSigned(net - (Number(state.settings.dailyTargetMin) || 500))) + '</strong>';
+            pv.innerHTML = 'Netto: <strong>' + esc(fmtDur(net)) + '</strong> · Gleitzeit: <strong>' + esc(fmtSigned(net - (Number(state.settings.dailyTargetMin) || 480))) + '</strong>';
+          }
+        }
+        else if (id === 'ho-st') {
+          var hst = e.target.value, capH = Number(state.settings.dailyTargetMin) || 480, minBrH = Number(state.settings.minBreakMin) >= 0 ? Number(state.settings.minBreakMin) : 20;
+          var grossH = capH + minBrH, het = minToTime(timeToMin(hst) + grossH);
+          var hetEl = document.getElementById('ho-et'), hpv = document.getElementById('ho-preview');
+          if (hetEl) hetEl.value = het;
+          if (hpv) {
+            hpv.textContent = state.settings.lang === 'en'
+              ? (hst + ' – ' + het + ' (' + fmtDur(grossH) + ' presence − ' + minBrH + ' min break = ' + fmtDur(capH) + ' net | Flextime ±0 min)')
+              : (hst + ' – ' + het + ' (' + fmtDur(grossH) + ' Anwesenheit − ' + minBrH + ' Min. Pause = ' + fmtDur(capH) + ' netto | Gleitzeit ±0 Min.)');
+          }
+        }
+        else if (id === 'set-dt' || id === 'set-br') {
+          var sdt = document.getElementById('set-dt'), sbr = document.getElementById('set-br'), sh = document.getElementById('set-target-hint');
+          if (sdt && sbr && sh) {
+            var dtv = parseInt(sdt.value, 10) || 480, brv = Math.max(0, parseInt(sbr.value, 10) || 0), gv = dtv + brv;
+            sh.textContent = state.settings.lang === 'en'
+              ? ('= ' + fmtDur(dtv) + ' net (+ ' + brv + ' min break = ' + fmtDur(gv) + ' presence)')
+              : ('= ' + fmtDur(dtv) + ' netto (+ ' + brv + ' Min. Pause = ' + fmtDur(gv) + ' Anwesenheit)');
           }
         }
       });
@@ -2190,9 +2346,9 @@
           state.dayModes[d] = 'office'; saveState(); showToast(t('saved')); renderAll();
         }
         else if (act === 'save-ho-schedule') {
-          var d2 = selectedWorkDate || todayYMD(), cap = Number(state.settings.dailyTargetMin) || 500, st2 = fd.get('startTime');
+          var d2 = selectedWorkDate || todayYMD(), cap = Number(state.settings.dailyTargetMin) || 480, minBr2 = Number(state.settings.minBreakMin) >= 0 ? Number(state.settings.minBreakMin) : 20, st2 = fd.get('startTime');
           state.timeLogs = state.timeLogs.filter(function (x) { return x.date !== d2; });
-          state.timeLogs.push({ id: uid(), date: d2, startTime: st2, endTime: minToTime(timeToMin(st2) + cap), breakMin: 0, durationMin: cap, mode: 'homeoffice', project: fd.get('project'), notes: fd.get('notes') || '' });
+          state.timeLogs.push({ id: uid(), date: d2, startTime: st2, endTime: minToTime(timeToMin(st2) + cap + minBr2), breakMin: minBr2, durationMin: cap, mode: 'homeoffice', project: fd.get('project'), notes: fd.get('notes') || '' });
           state.dayModes[d2] = 'homeoffice'; saveState(); showToast(t('saved')); renderAll();
         }
         else if (act === 'save-log') {
@@ -2202,7 +2358,7 @@
           if (lm === 'office' && lb < state.settings.minBreakMin) { showToast('Min. ' + state.settings.minBreakMin + ' Min.'); return; }
           var ldur = timeToMin(fd.get('endTime')) - timeToMin(fd.get('startTime')) - lb;
           if (ldur <= 0) return;
-          var capL = Number(state.settings.dailyTargetMin) || 500;
+          var capL = Number(state.settings.dailyTargetMin) || 480;
           if (lm === 'homeoffice') {
             var existingOther = state.timeLogs.filter(function (x) { return x.date === ld && x.id !== activeEditId; }).reduce(function (s, x) { return s + (x.durationMin || 0); }, 0);
             var remAllow = Math.max(0, capL - existingOther);
@@ -2246,8 +2402,9 @@
         }
         else if (act === 'save-settings') {
           state.settings.annualVacationDays = parseInt(fd.get('annualVacationDays'), 10) || 30;
-          state.settings.minBreakMin = parseInt(fd.get('minBreakMin'), 10) || 20;
-          state.settings.dailyTargetMin = parseInt(fd.get('dailyTargetMin'), 10) || 500;
+          state.settings.minBreakMin = Math.max(0, parseInt(fd.get('minBreakMin'), 10) || 0);
+          state.settings.dailyTargetMin = parseInt(fd.get('dailyTargetMin'), 10) || 480;
+          state.settings.flexTargetMigrated480 = true;
           state.settings.flexCarryoverMin = parseInt(fd.get('flexCarryoverMin'), 10) || 0;
           saveState(); showToast(t('saved')); openSettingsModal(); renderAll();
         }
