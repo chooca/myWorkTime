@@ -1,1345 +1,411 @@
 <!DOCTYPE html>
-<html lang="de" data-theme="light">
+<html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>myWorkTime — Info &amp; Impressum</title>
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="myWorkTime Info" />
-  <meta name="theme-color" content="#2563eb" />
-  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23ffffff' stroke-width='4.5'/%3E%3Cpath d='M32 19v13l8.5 5.5' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='2.8' fill='%23ffffff'/%3E%3C/svg%3E" />
-  <link id="app-apple-icon" rel="apple-touch-icon" href="" />
-  <style>
-    /* ==========================================================================
-       1. DESIGN TOKENS & THEME (MATCHING MYWORKTIME, ZERO EXTERNAL DEPENDENCIES)
-       ========================================================================== */
-    :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-2: #f1f5f9;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-soft: rgba(37, 99, 235, 0.10);
-      --primary-border: rgba(37, 99, 235, 0.28);
-      --emerald: #059669;
-      --emerald-soft: rgba(5, 150, 105, 0.12);
-      --emerald-border: rgba(5, 150, 105, 0.30);
-      --radius-sm: 8px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
-      --shadow-hdr: 0 1px 6px rgba(15, 23, 42, 0.06);
-      --side: 248px;
-      --header-h: 60px;
-    }
-
-    html[data-theme="dark"],
-    html.dark {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-2: #1e293b;
-      --border: #263348;
-      --border-strong: #334155;
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #60a5fa;
-      --primary-soft: rgba(59, 130, 246, 0.16);
-      --primary-border: rgba(59, 130, 246, 0.38);
-      --emerald: #34d399;
-      --emerald-soft: rgba(52, 211, 153, 0.16);
-      --emerald-border: rgba(52, 211, 153, 0.35);
-      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
-      --shadow-hdr: 0 2px 10px rgba(0, 0, 0, 0.35);
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    html, body {
-      width: 100%;
-      max-width: 100%;
-      overflow-x: hidden;
-      overscroll-behavior-x: none;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 15px;
-      line-height: 1.55;
-      min-height: 100%;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    button, a {
-      font-family: inherit;
-      color: inherit;
-      touch-action: manipulation;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      background: transparent;
-    }
-
-    a {
-      text-decoration: none;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    svg.ico {
-      width: 18px;
-      height: 18px;
-      flex-shrink: 0;
-      display: inline-block;
-      vertical-align: middle;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    svg.ico-sm {
-      width: 16px;
-      height: 16px;
-    }
-
-    /* ==========================================================================
-       2. APP SHELL, DESKTOP SIDEBAR & FIXED TOP HEADER
-       ========================================================================== */
-    .app-shell {
-      display: flex;
-      min-height: 100vh;
-      width: 100%;
-      max-width: 100%;
-      overflow-x: hidden;
-    }
-
-    /* Desktop Left Sidebar (>= 900px) */
-    .sidebar {
-      width: var(--side);
-      flex-shrink: 0;
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      z-index: 30;
-    }
-
-    .sidebar-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 16px 16px 14px;
-      border-bottom: 1px solid var(--border);
-      min-width: 0;
-    }
-
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      flex-shrink: 0;
-      display: inline-flex;
-      border-radius: 9px;
-      overflow: hidden;
-    }
-
-    .brand-icon svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .brand-text {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .brand-name {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      line-height: 1.2;
-    }
-
-    .brand-sub {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .sidebar-nav {
-      padding: 12px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      flex: 1;
-      overflow-y: auto;
-      min-width: 0;
-    }
-
-    .sidebar-back-btn {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      min-height: 42px;
-      padding: 0 12px;
-      margin-bottom: 8px;
-      border-radius: var(--radius-md);
-      background: var(--primary);
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 14px;
-      transition: background-color 0.15s ease;
-    }
-
-    .sidebar-back-btn:hover {
-      background: var(--primary-hover);
-    }
-
-    .sidebar-divider {
-      height: 1px;
-      background: var(--border);
-      margin: 4px 6px 8px;
-    }
-
-    .nav-link {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      min-height: 40px;
-      padding: 0 12px;
-      border-radius: var(--radius-md);
-      color: var(--text-muted);
-      font-weight: 600;
-      font-size: 14px;
-      transition: background-color 0.15s ease, color 0.15s ease;
-      min-width: 0;
-    }
-
-    .nav-link span {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .nav-link:hover {
-      background: var(--surface-2);
-      color: var(--text);
-    }
-
-    .nav-link.active {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-
-    .sidebar-footer {
-      padding: 12px 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    .sidebar-info-badge {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-height: 38px;
-      padding: 0 12px;
-      border-radius: var(--radius-md);
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    /* Main Column */
-    .main-wrap {
-      flex: 1;
-      min-width: 0;
-      max-width: 100%;
-      margin-left: var(--side);
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-    }
-
-    /* Fixed Top Header */
-    .top-header {
-      position: fixed;
-      top: 0;
-      left: var(--side);
-      right: 0;
-      z-index: 1000;
-      min-height: calc(var(--header-h) + env(safe-area-inset-top));
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      box-shadow: var(--shadow-hdr);
-      padding: 10px 20px;
-      padding-top: calc(10px + env(safe-area-inset-top));
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      flex: 1;
-      overflow: hidden;
-    }
-
-    .mobile-brand {
-      display: none;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .mobile-brand .brand-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-    }
-
-    .mobile-brand-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-weight: 800;
-      font-size: 12px;
-      white-space: nowrap;
-    }
-
-    .header-title {
-      font-size: 17px;
-      font-weight: 700;
-      margin: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 0;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: var(--radius-md);
-      background: var(--surface-2);
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12.5px;
-      font-weight: 700;
-      flex-shrink: 0;
-      transition: background-color 0.15s ease;
-    }
-
-    .icon-btn:hover {
-      background: var(--border);
-    }
-
-    .mobile-back-btn {
-      display: none;
-    }
-
-    .desktop-back-btn {
-      display: inline-flex;
-    }
-
-    /* ==========================================================================
-       3. MAIN CONTENT & CARDS
-       ========================================================================== */
-    .main-content {
-      flex: 1;
-      width: 100%;
-      max-width: 840px;
-      margin: 0 auto;
-      padding: calc(var(--header-h) + env(safe-area-inset-top) + 22px) 22px 44px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      min-width: 0;
-    }
-
-    section[id] {
-      scroll-margin-top: calc(76px + env(safe-area-inset-top));
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      box-shadow: var(--shadow-sm);
-      min-width: 0;
-      max-width: 100%;
-    }
-
-    .card-highlight {
-      background: linear-gradient(135deg, var(--primary-soft) 0%, var(--surface) 65%);
-      border: 1px solid var(--primary-border);
-    }
-
-    .card-title {
-      font-size: 17px;
-      font-weight: 700;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow-wrap: anywhere;
-    }
-
-    .card-title svg.ico {
-      color: var(--primary);
-    }
-
-    .card-subtitle {
-      font-size: 14.5px;
-      font-weight: 700;
-      margin-top: 16px;
-      margin-bottom: 6px;
-      color: var(--text);
-    }
-
-    .hero-heading {
-      font-size: clamp(19px, 4vw, 22px);
-      font-weight: 800;
-      margin-top: 10px;
-      margin-bottom: 8px;
-      letter-spacing: -0.02em;
-      line-height: 1.25;
-    }
-
-    .text-muted {
-      color: var(--text-muted);
-      font-size: 14px;
-      overflow-wrap: anywhere;
-    }
-
-    .text-sm {
-      font-size: 13px;
-    }
-
-    /* ==========================================================================
-       4. UI ELEMENTS (BUTTONS, BADGES, LISTS, CONTACT)
-       ========================================================================== */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      min-height: 40px;
-      padding: 0 14px;
-      border-radius: var(--radius-md);
-      font-size: 13.5px;
-      font-weight: 600;
-      white-space: nowrap;
-      max-width: 100%;
-      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-soft {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border: 1px solid var(--primary-border);
-      min-height: 36px;
-      padding: 0 12px;
-    }
-
-    .btn-soft:hover {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-outline {
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      color: var(--text);
-    }
-
-    .btn-outline:hover {
-      background: var(--surface-2);
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      border: 1px solid transparent;
-    }
-
-    .badge-emerald {
-      background: var(--emerald-soft);
-      color: var(--emerald);
-      border-color: var(--emerald-border);
-    }
-
-    .info-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 12px;
-    }
-
-    .info-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 14px;
-      color: var(--text-muted);
-      min-width: 0;
-    }
-
-    .info-list li > div {
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-
-    .info-list li strong {
-      color: var(--text);
-    }
-
-    .bullet-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--primary);
-      margin-top: 8px;
-      flex-shrink: 0;
-    }
-
-    .contact-revealed-box {
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: var(--radius-md);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .email-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px 16px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--primary-border);
-      color: var(--primary);
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: 0.01em;
-      word-break: break-all;
-      align-self: flex-start;
-      max-width: 100%;
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    /* Footer */
-    .footer {
-      margin-top: 4px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    /* ==========================================================================
-       5. MOBILE FIXED BOTTOM NAVIGATION BAR (< 900px)
-       ========================================================================== */
-    .bottom-nav {
-      display: none;
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 1000;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 4px;
-      width: 100%;
-      max-width: 100%;
-    }
-
-    .bottom-tab {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      min-height: 48px;
-      padding: 4px 2px;
-      border-radius: 10px;
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 600;
-      min-width: 0;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-
-    .bottom-tab .b-lbl {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-
-    .bottom-tab.active {
-      color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    /* ==========================================================================
-       6. RESPONSIVE BREAKPOINTS
-       ========================================================================== */
-    @media (max-width: 899px) {
-      :root {
-        --header-h: 56px;
-      }
-
-      .sidebar {
-        display: none;
-      }
-
-      .main-wrap {
-        margin-left: 0;
-      }
-
-      .top-header {
-        left: 0;
-        right: 0;
-        padding: 8px 12px;
-        padding-top: calc(8px + env(safe-area-inset-top));
-      }
-
-      .mobile-brand {
-        display: inline-flex;
-      }
-
-      .header-title {
-        font-size: 15px;
-      }
-
-      .mobile-back-btn {
-        display: inline-flex;
-      }
-
-      .desktop-back-btn {
-        display: none;
-      }
-
-      .bottom-nav {
-        display: grid;
-      }
-
-      .main-content {
-        padding: calc(var(--header-h) + env(safe-area-inset-top) + 16px) 14px calc(76px + env(safe-area-inset-bottom) + 24px);
-        gap: 14px;
-      }
-
-      .card {
-        padding: 16px;
-      }
-    }
-
-    @media (max-width: 520px) {
-      .footer {
-        flex-direction: column;
-        align-items: stretch;
-        text-align: center;
-      }
-    }
-
-    @media (max-width: 370px) {
-      .mobile-brand-pill {
-        display: none;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#3b82f6" id="themeColor">
+<title>myWorkTime – Info</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;overflow-x:hidden}
+:root{
+--bg:#f4f6f9;--bg-card:#fff;--text:#161a22;--text-muted:#64748b;--border:#e2e8f0;
+--primary:#2563eb;--primary-soft:#dbeafe;--shadow:0 1px 3px rgba(0,0,0,.08);
+--header-h:56px;--nav-h:62px;
+--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+--radius:12px;
+}
+[data-theme="dark"]{
+--bg:#0b0e14;--bg-card:#151a22;--text:#e6e9ef;--text-muted:#94a3b8;
+--border:#28303d;--primary:#3b82f6;--primary-soft:#1e3a5f;
+--shadow:0 1px 3px rgba(0,0,0,.4);
+}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+font-size:15px;line-height:1.55;background:var(--bg);color:var(--text);
+-webkit-font-smoothing:antialiased;min-height:100dvh}
+button{font-family:inherit;font-size:16px;color:inherit;cursor:pointer;
+touch-action:manipulation;border:none;background:none;padding:0}
+a{color:var(--primary);text-decoration:none}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+.app-header{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--bg-card);
+border-bottom:1px solid var(--border);padding-top:var(--safe-top);box-shadow:var(--shadow)}
+.header-inner{height:var(--header-h);display:flex;align-items:center;
+justify-content:space-between;padding:0 12px;max-width:1200px;margin:0 auto;gap:8px}
+.brand{font-weight:800;font-size:17px;letter-spacing:-.02em;display:flex;align-items:center;gap:6px}
+.brand-dot{width:9px;height:9px;border-radius:50%;background:var(--primary)}
+.header-actions{display:flex;align-items:center;gap:4px}
+.icon-btn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+border-radius:10px;font-size:19px;color:var(--text);transition:background .15s}
+.icon-btn:hover{background:var(--bg)}
+.icon-btn:active{background:var(--primary-soft)}
+.lang-btn{width:44px;height:44px;font-weight:700;font-size:13px;border-radius:10px;
+display:flex;align-items:center;justify-content:center}
+.lang-btn:hover{background:var(--bg)}
+
+.app-shell{display:flex;padding-top:calc(var(--header-h) + var(--safe-top))}
+.sidebar{display:none}
+.app-main{flex:1;min-width:0;padding:14px 12px 24px;max-width:900px;margin:0 auto;width:100%}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:var(--bg-card);
+border-top:1px solid var(--border);display:flex;padding-bottom:var(--safe-bottom);
+box-shadow:0 -1px 3px rgba(0,0,0,.06)}
+.bottom-nav a{flex:1;height:var(--nav-h);display:flex;flex-direction:column;
+align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:600;
+color:var(--text-muted);padding:6px 2px;min-width:0;text-decoration:none}
+.bottom-nav a .bi{font-size:19px;line-height:1}
+.bottom-nav a.active{color:var(--primary)}
+.bottom-nav a span.lbl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+@media(min-width:900px){
+.sidebar{display:block;position:fixed;top:calc(var(--header-h) + var(--safe-top));
+left:0;bottom:0;width:230px;background:var(--bg-card);border-right:1px solid var(--border);
+padding:14px 10px;overflow-y:auto}
+.sidebar nav{display:flex;flex-direction:column;gap:3px}
+.sidebar a{display:flex;align-items:center;gap:11px;padding:11px 12px;
+border-radius:10px;font-size:14px;font-weight:500;color:var(--text);
+text-decoration:none;width:100%}
+.sidebar a:hover{background:var(--bg)}
+.sidebar a.active{background:var(--primary-soft);color:var(--primary);font-weight:700}
+.sidebar a .bi{font-size:18px;width:22px;text-align:center}
+.app-main{margin-left:230px;padding:20px 24px 40px}
+.bottom-nav{display:none}
+}
+@media(max-width:899px){
+.app-main{padding-bottom:calc(var(--nav-h) + var(--safe-bottom) + 22px)}
+}
+
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);
+padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.page-title{font-size:22px;font-weight:800;margin:0 0 4px;letter-spacing:-.02em}
+.page-sub{font-size:13px;color:var(--text-muted);margin:0 0 16px}
+.card h2{font-size:16px;font-weight:700;margin:0 0 10px}
+.card h3{font-size:14px;font-weight:700;margin:14px 0 6px;color:var(--text-muted);
+text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+.card p{margin:0 0 10px;font-size:14px}
+.card ul{padding-left:20px;margin:8px 0;font-size:14px}
+.card li{margin-bottom:4px}
+.muted{color:var(--text-muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+min-height:44px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:600;
+background:var(--bg);color:var(--text);border:1px solid var(--border);
+transition:all .15s;white-space:nowrap;cursor:pointer}
+.btn:hover{background:var(--border)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-block{width:100%}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+background:var(--bg);padding:1px 6px;border-radius:4px;font-size:13px;
+border:1px solid var(--border)}
+
+.contact-box{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);
+padding:14px;text-align:center}
+.contact-reveal{display:none;margin-top:10px;font-size:15px;
+font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;
+padding:10px;background:var(--bg-card);border-radius:8px;border:1px solid var(--border);
+word-break:break-all;user-select:all}
+.contact-reveal.show{display:block}
+.legal p{font-size:14px;margin-bottom:10px}
+
+@media(max-width:400px){
+.header-inner{padding:0 8px;gap:4px}
+.brand{font-size:15px}
+}
+</style>
 </head>
-<body>
-  <div class="app-shell">
+<body data-theme="light">
 
-    <!-- ==================== DESKTOP LEFT SIDEBAR ==================== -->
-    <aside class="sidebar" aria-label="Navigation">
-      <div class="sidebar-brand">
-        <span class="brand-icon" aria-hidden="true">
-          <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="mwtGradSide" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#2563eb"/>
-                <stop offset="100%" stop-color="#0ea5e9"/>
-              </linearGradient>
-            </defs>
-            <rect width="64" height="64" rx="16" fill="url(#mwtGradSide)"/>
-            <circle cx="32" cy="32" r="20" fill="none" stroke="#ffffff" stroke-width="4.5"/>
-            <path d="M32 19v13l8.5 5.5" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="32" cy="32" r="2.8" fill="#ffffff"/>
-          </svg>
-        </span>
-        <div class="brand-text">
-          <div class="brand-name">myWorkTime</div>
-          <div class="brand-sub" data-i18n="brandSub">Lokal &amp; Privat</div>
-        </div>
-      </div>
-
-      <nav class="sidebar-nav" aria-label="Info Navigation">
-        <a href="index.html" class="sidebar-back-btn">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-          <span data-i18n="backToApp">Zurück zur App</span>
-        </a>
-
-        <div class="sidebar-divider"></div>
-
-        <a href="#overview" class="nav-link active" data-section="overview">
-          <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-          <span data-i18n="navOverview">Übersicht</span>
-        </a>
-        <a href="#privacy" class="nav-link" data-section="privacy">
-          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <span data-i18n="navPrivacy">Datenschutz</span>
-        </a>
-        <a href="#legal" class="nav-link" data-section="legal">
-          <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          <span data-i18n="navLegal">Impressum</span>
-        </a>
-        <a href="#contact" class="nav-link" data-section="contact">
-          <svg class="ico" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-          <span data-i18n="navContact">Kontakt</span>
-        </a>
-      </nav>
-
-      <div class="sidebar-footer">
-        <div class="sidebar-info-badge">
-          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-          <span data-i18n="pageTitle">Info &amp; Impressum</span>
-        </div>
-      </div>
-    </aside>
-
-    <!-- ==================== MAIN COLUMN ==================== -->
-    <div class="main-wrap">
-
-      <!-- FIXED TOP HEADER -->
-      <header class="top-header">
-        <div class="header-left">
-          <div class="mobile-brand" aria-label="myWorkTime">
-            <span class="brand-icon" aria-hidden="true">
-              <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="mwtGradMob" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#2563eb"/>
-                    <stop offset="100%" stop-color="#0ea5e9"/>
-                  </linearGradient>
-                </defs>
-                <rect width="64" height="64" rx="16" fill="url(#mwtGradMob)"/>
-                <circle cx="32" cy="32" r="20" fill="none" stroke="#ffffff" stroke-width="4.5"/>
-                <path d="M32 19v13l8.5 5.5" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-                <circle cx="32" cy="32" r="2.8" fill="#ffffff"/>
-              </svg>
-            </span>
-            <span class="mobile-brand-pill">myWorkTime</span>
-          </div>
-          <h1 class="header-title" data-i18n="pageTitle">Info &amp; Impressum</h1>
-        </div>
-
-        <div class="header-actions">
-          <a href="index.html" class="icon-btn mobile-back-btn" aria-label="Zurück zur App" title="Zurück zur App">
-            <svg class="ico" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-          </a>
-          <button type="button" class="icon-btn" id="btn-lang" data-action="toggle-lang" aria-label="Sprache / Language" title="Sprache / Language">DE</button>
-          <button type="button" class="icon-btn" id="btn-theme" data-action="toggle-theme" aria-label="Design / Theme" title="Design / Theme">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          </button>
-          <a href="index.html" class="btn btn-soft desktop-back-btn">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-            <span data-i18n="backToApp">Zurück zur App</span>
-          </a>
-        </div>
-      </header>
-
-      <!-- MAIN CONTENT -->
-      <main class="main-content">
-
-        <!-- 1. OVERVIEW / HIGHLIGHT BANNER -->
-        <section id="overview" class="card card-highlight">
-          <span class="badge badge-emerald" data-i18n="localBadge">100 % Lokal</span>
-          <h2 class="hero-heading" data-i18n="heroTitle">Deine Daten gehören ausschließlich dir.</h2>
-          <p class="text-muted" data-i18n="heroDesc">
-            Alle Eingaben in myWorkTime werden ausschließlich lokal auf deinem Gerät gespeichert. Es gibt keine Cloud, kein Benutzerkonto, kein Tracking und keine Übermittlung an fremde Server.
-          </p>
-        </section>
-
-        <!-- 2. PRIVACY & LOCAL DATA STORAGE -->
-        <section id="privacy" class="card">
-          <h2 class="card-title">
-            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <span data-i18n="privacyTitle">Datenschutz &amp; Lokale Datenspeicherung</span>
-          </h2>
-          <p class="text-muted" data-i18n="privacyIntro">
-            myWorkTime wurde nach dem Prinzip der Datensparsamkeit entwickelt und funktioniert vollständig offline im Browser.
-          </p>
-          <ul class="info-list">
-            <li>
-              <span class="bullet-dot" aria-hidden="true"></span>
-              <div>
-                <strong data-i18n="priv1Head">Lokaler Browserspeicher (localStorage):</strong>
-                <span data-i18n="priv1Body">Arbeitszeiten, Gleitzeit, Termine, Aufgaben, Erinnerungen, Tags, Urlaubs- und Krankheitstage sowie Einstellungen verbleiben strikt im lokalen Speicher deines Browsers bzw. Endgeräts.</span>
-              </div>
-            </li>
-            <li>
-              <span class="bullet-dot" aria-hidden="true"></span>
-              <div>
-                <strong data-i18n="priv2Head">Keine Server-Übertragung &amp; kein Tracking:</strong>
-                <span data-i18n="priv2Body">Die App verwendet keine Analyse-Tools, keine Werbe-Cookies, keine externen Schriftarten und keine nachgeladenen Drittanbieter-Skripte.</span>
-              </div>
-            </li>
-            <li>
-              <span class="bullet-dot" aria-hidden="true"></span>
-              <div>
-                <strong data-i18n="priv3Head">Volle Datenkontrolle:</strong>
-                <span data-i18n="priv3Body">Du kannst deine Daten jederzeit direkt in der App als JSON-Backup oder CSV exportieren bzw. importieren oder durch das Löschen der Browser- bzw. App-Daten vollständig entfernen.</span>
-              </div>
-            </li>
-            <li>
-              <span class="bullet-dot" aria-hidden="true"></span>
-              <div>
-                <strong data-i18n="priv4Head">Hinweis bei Web-Hosting (z. B. GitHub Pages / Netlify):</strong>
-                <span data-i18n="priv4Body">Wird die App nicht als lokale Datei, sondern über einen statischen Webhost aufgerufen, verarbeitet der jeweilige Anbieter ggf. technisch notwendige Verbindungsdaten (z. B. IP-Adresse in Server-Logs). Deine eigentlichen App-Daten verlassen dein Gerät dennoch niemals.</span>
-              </div>
-            </li>
-          </ul>
-        </section>
-
-        <!-- 3. ABOUT, LEGAL NOTICE & DISCLAIMER -->
-        <section id="legal" class="card">
-          <h2 class="card-title">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            <span data-i18n="legalTitle">Über die App &amp; Rechtliche Hinweise (Impressum)</span>
-          </h2>
-
-          <h3 class="card-subtitle" style="margin-top:6px;" data-i18n="aboutHead">Über myWorkTime</h3>
-          <p class="text-muted" data-i18n="aboutBody">
-            myWorkTime ist ein privates, nicht-kommerzielles lokales Web-Werkzeug zur persönlichen Arbeitszeiterfassung (inkl. Gleitzeit-Konto und Homeoffice-Regeln), Terminverwaltung, Aufgabenplanung, Erinnerungen, gemeinsamen Tags sowie Urlaubs- und Abwesenheitsplanung (inklusive gesetzlicher Feiertage für Berlin).
-          </p>
-
-          <h3 class="card-subtitle" data-i18n="impressumHead">Angaben gemäß § 5 DDG</h3>
-          <p class="text-muted" data-i18n="impressumBody">
-            Dies ist ein privates, nicht-geschäftsmäßiges Projekt ohne Gewinnerzielungsabsicht. Sollte die Anwendung öffentlich zu geschäftlichen oder gewerblichen Zwecken bereitgestellt werden, sind an dieser Stelle vollständige Anbieterangaben (Name und ladungsfähige Anschrift) gemäß § 5 DDG zu ergänzen.
-          </p>
-
-          <h3 class="card-subtitle" data-i18n="disclaimerHead">Haftungsausschluss</h3>
-          <p class="text-muted" data-i18n="disclaimerBody">
-            Die Nutzung der App erfolgt auf eigene Verantwortung („wie besehen“, ohne Gewährleistung). Es wird keine Garantie für die dauerhafte Verfügbarkeit lokal gespeicherter Daten übernommen – regelmäßige JSON-Backups werden ausdrücklich empfohlen. Ebenso ersetzt die App keine arbeitsrechtliche Prüfung (z. B. Arbeitszeitgesetz, Pausenregelungen oder verbindliche Feiertagsberechnungen); für offizielle Nachweise bleiben die Nutzer selbst verantwortlich.
-          </p>
-        </section>
-
-        <!-- 4. SPAM-PROTECTED CONTACT -->
-        <section id="contact" class="card">
-          <h2 class="card-title">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            <span data-i18n="contactTitle">Kontakt</span>
-          </h2>
-          <p class="text-muted" data-i18n="contactNotice">
-            Bei Fragen, Feedback oder Hinweisen zur App erreichst du mich per E-Mail. Zum Schutz vor automatisiertem Spam wird die E-Mail-Adresse erst nach einem Klick angezeigt.
-          </p>
-
-          <!-- Initial Hidden State -->
-          <div id="contact-hidden-wrap" style="margin-top:14px;">
-            <button type="button" class="btn btn-primary" data-action="reveal-email" data-i18n="revealBtn">
-              E-Mail-Adresse anzeigen
-            </button>
-          </div>
-
-          <!-- Revealed State -->
-          <div id="contact-revealed-wrap" class="contact-revealed-box hidden">
-            <div id="contact-email-display" class="email-pill" aria-live="polite"></div>
-            <div class="btn-row">
-              <button type="button" class="btn btn-primary" data-action="send-email" data-i18n="sendEmailBtn">
-                E-Mail schreiben
-              </button>
-              <button type="button" class="btn btn-outline" id="btn-copy-email" data-action="copy-email" data-i18n="copyBtn">
-                Kopieren
-              </button>
-              <button type="button" class="btn btn-outline" data-action="hide-email" data-i18n="hideBtn">
-                Ausblenden
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <!-- 5. FOOTER -->
-        <footer class="footer">
-          <a href="index.html" class="btn btn-primary">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-            <span data-i18n="backToApp">Zurück zur App</span>
-          </a>
-          <div class="text-sm text-muted" data-i18n="footerNote">
-            myWorkTime &middot; Lokal &amp; ohne Tracking &middot; 2026
-          </div>
-        </footer>
-
-      </main>
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand"><span class="brand-dot"></span><span data-i18n="appName">myWorkTime</span></div>
+    <div class="header-actions">
+      <button class="icon-btn" data-action="toggle-theme" aria-label="Theme"><span id="themeIcon">🌙</span></button>
+      <button class="lang-btn" data-action="toggle-lang" aria-label="Language"><span id="langLabel">DE</span></button>
+      <a href="index.html" class="icon-btn" title="App" aria-label="App" style="text-decoration:none">←</a>
     </div>
+  </div>
+</header>
 
-    <!-- ==================== MOBILE FIXED BOTTOM NAV ==================== -->
-    <nav class="bottom-nav" aria-label="Mobile Navigation">
-      <a href="index.html" class="bottom-tab">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        <span class="b-lbl">App</span>
-      </a>
-      <a href="#privacy" class="bottom-tab" data-section="privacy">
-        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span class="b-lbl" data-i18n="navPrivacy">Datenschutz</span>
-      </a>
-      <a href="#legal" class="bottom-tab" data-section="legal">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-        <span class="b-lbl" data-i18n="navLegal">Impressum</span>
-      </a>
-      <a href="#contact" class="bottom-tab" data-section="contact">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-        <span class="b-lbl" data-i18n="navContact">Kontakt</span>
-      </a>
+<div class="app-shell">
+  <aside class="sidebar">
+    <nav>
+      <a href="index.html" class="active"><span class="bi">🏠</span><span id="sb-home">Startseite</span></a>
+      <a href="index.html"><span class="bi">📊</span><span id="sb-dash">Übersicht</span></a>
     </nav>
+  </aside>
+  <main class="app-main">
+    <div id="content"></div>
+  </main>
+</div>
 
+<nav class="bottom-nav">
+  <a href="index.html" class="active"><span class="bi">🏠</span><span class="lbl" id="bn-home">Start</span></a>
+  <a href="index.html"><span class="bi">📊</span><span class="lbl" id="bn-dash">Übersicht</span></a>
+</nav>
+
+<script>
+(function(){
+'use strict';
+
+const $ = id => document.getElementById(id);
+const qs = (s,r) => (r||document).querySelector(s);
+
+const I18N = {
+  de:{
+    appName:'myWorkTime',
+    home:'Startseite', dash:'Übersicht',
+    title:'Über myWorkTime',
+    sub:'Lokale Zeiterfassung – ohne Server, ohne Tracking.',
+    privacyTitle:'100 % lokal – deine Daten bleiben bei dir',
+    privacyText:'myWorkTime speichert sämtliche Daten ausschließlich im <code>localStorage</code> deines Browsers. Es werden keine Daten an Server übertragen, es gibt kein Tracking, keine Cookies von Drittanbietern, keine Analyse-Tools und keine externen Skripte. Die App funktioniert komplett offline – auch direkt per <code>file://</code> vom Smartphone-Speicher.',
+    featuresTitle:'Funktionen',
+    features:[
+      'Arbeitszeit mit Büro / Homeoffice, Pausen & Gleitzeitkonto',
+      'Live-Timer mit 8-h-Netto-Obergrenze im Homeoffice',
+      'Ortsabhängige gesetzliche Feiertage für alle 16 Bundesländer',
+      'Urlaub, Krankheit & eigene Feiertage',
+      'Terminkalender, Aufgaben (Liste/Kanban) & Erinnerungen',
+      'Gemeinsame Hashtags (#) für Aufgaben, Termine & Erinnerungen',
+      'CSV-Import/-Export & JSON-Backup',
+      'Zweisprachig (DE/EN), Hell-/Dunkelmodus, mobil optimiert'
+    ],
+    storageTitle:'Datenspeicherung & Backup',
+    storageText:'Da alle Daten nur lokal gespeichert werden, empfehlen wir regelmäßige Backups über <strong>Einstellungen ⚙ → JSON-Backup exportieren</strong>. Beim Löschen des Browser-Verlaufs oder der Websitedaten können die Einträge verloren gehen. In manchen mobilen Browsern im <code>file://</code>-Modus ist <code>localStorage</code> eingeschränkt; die App fällt dann automatisch auf einen In-Memory-Speicher zurück (Daten bleiben nur für die aktuelle Sitzung erhalten).',
+    legalTitle:'Impressum gemäß § 5 DDG',
+    legalText:'Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG):',
+    legalName:'Verantwortlich für diese App:',
+    legalNote:'Diese Anwendung wird als private, nicht-kommerzielle Web-App ohne Server-Backend und ohne Gewinnerzielungsabsicht bereitgestellt.',
+    contactTitle:'Kontakt',
+    contactHint:'Die E-Mail-Adresse ist spam-geschützt und wird erst nach Klick dekodiert.',
+    reveal:'E-Mail-Adresse anzeigen',
+    hide:'Ausblenden',
+    copy:'Kopieren',
+    mailto:'E-Mail schreiben',
+    copied:'Adresse kopiert',
+    copyFail:'Kopieren fehlgeschlagen',
+    back:'← Zurück zur App',
+    version:'Version 1.0 – Zero-Dependency Single-File Web-App',
+    madeWith:'Hergestellt mit reinem HTML, CSS und Vanilla-JavaScript.'
+  },
+  en:{
+    appName:'myWorkTime',
+    home:'Home', dash:'Dashboard',
+    title:'About myWorkTime',
+    sub:'Local time tracking – no server, no tracking.',
+    privacyTitle:'100 % local – your data stays with you',
+    privacyText:'myWorkTime stores all data exclusively in your browser\'s <code>localStorage</code>. No data is transmitted to servers, there is no tracking, no third-party cookies, no analytics and no external scripts. The app works completely offline – even directly via <code>file://</code> from your phone storage.',
+    featuresTitle:'Features',
+    features:[
+      'Work time with office / home office, breaks & flex time account',
+      'Live timer with 8h net cap in home office',
+      'Location-based public holidays for all 16 German states',
+      'Vacation, sick leave & custom holidays',
+      'Event calendar, tasks (list/kanban) & reminders',
+      'Shared hashtags (#) for tasks, events & reminders',
+      'CSV import/export & JSON backup',
+      'Bilingual (DE/EN), light/dark mode, mobile optimised'
+    ],
+    storageTitle:'Storage & backup',
+    storageText:'Since all data is stored locally only, we recommend regular backups via <strong>Settings ⚙ → Export JSON backup</strong>. Clearing the browser history or website data may lose your entries. In some mobile browsers in <code>file://</code> mode, <code>localStorage</code> is limited; the app then automatically falls back to in-memory storage (data persists for the current session only).',
+    legalTitle:'Legal notice (Impressum) according to § 5 DDG',
+    legalText:'Information according to § 5 German Digital Services Act (DDG):',
+    legalName:'Responsible for this app:',
+    legalNote:'This application is provided as a private, non-commercial web app without a server backend and without any commercial intent.',
+    contactTitle:'Contact',
+    contactHint:'The email address is spam-protected and decoded only on click.',
+    reveal:'Show email address',
+    hide:'Hide',
+    copy:'Copy',
+    mailto:'Write email',
+    copied:'Address copied',
+    copyFail:'Copy failed',
+    back:'← Back to app',
+    version:'Version 1.0 – Zero-dependency single-file web app',
+    madeWith:'Built with pure HTML, CSS and vanilla JavaScript.'
+  }
+};
+
+const STORAGE_KEY = 'myworktime_v1';
+let memStorage = {}, storageOK = false;
+try{ localStorage.setItem('__t','1'); localStorage.removeItem('__t'); storageOK = true; }catch(e){ storageOK = false; }
+function rawGet(k){ try{ return storageOK ? localStorage.getItem(k) : (memStorage[k]||null); }catch(e){ return memStorage[k]||null; } }
+
+let theme = 'light';
+let lang = 'de';
+try{
+  const raw = rawGet(STORAGE_KEY);
+  if(raw){
+    const s = JSON.parse(raw).settings || {};
+    if(s.theme) theme = s.theme;
+    if(s.lang) lang = s.lang;
+  }
+}catch(e){}
+
+function t(key){
+  return (I18N[lang] && I18N[lang][key]) || I18N.de[key] || key;
+}
+
+function applyTheme(){
+  document.body.setAttribute('data-theme', theme);
+  $('themeIcon').textContent = theme==='dark' ? '☀️' : '🌙';
+  const tc = $('themeColor');
+  if(tc) tc.setAttribute('content', theme==='dark' ? '#151a22' : '#3b82f6');
+}
+
+function saveSettings(patch){
+  try{
+    let st = {};
+    const raw = rawGet(STORAGE_KEY);
+    if(raw) st = JSON.parse(raw) || {};
+    if(!st.settings) st.settings = {};
+    Object.assign(st.settings, patch);
+    if(storageOK) localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+    else memStorage[STORAGE_KEY] = JSON.stringify(st);
+  }catch(e){}
+}
+
+/* Obfuscated email: base64 of "chooca@gmail.com" reversed */
+const EMAIL_B64 = 'bW9jLmxpYW1nQGFjb29oYw==';
+
+function decodeEmail(){
+  try{
+    const rev = atob(EMAIL_B64);
+    return rev.split('').reverse().join('');
+  }catch(e){ return ''; }
+}
+
+function render(){
+  document.documentElement.lang = lang;
+  $('langLabel').textContent = lang.toUpperCase();
+  $('sb-home').textContent = t('home');
+  $('sb-dash').textContent = t('dash');
+  $('bn-home').textContent = t('home');
+  $('bn-dash').textContent = t('dash');
+
+  const features = t('features');
+  const fHtml = Array.isArray(features) ? features.map(f=>`<li>${f}</li>`).join('') : '';
+  const email = decodeEmail();
+  const masked = email ? email.replace(/(.{2}).+(@.+)/, '$1•••••••$2') : '';
+
+  $('content').innerHTML = `
+  <h1 class="page-title">${t('title')}</h1>
+  <p class="page-sub">${t('sub')}</p>
+
+  <div class="card">
+    <h2>🔒 ${t('privacyTitle')}</h2>
+    <p>${t('privacyText')}</p>
   </div>
 
-  <script>
-    (function () {
-      'use strict';
+  <div class="card">
+    <h2>✨ ${t('featuresTitle')}</h2>
+    <ul>${fHtml}</ul>
+  </div>
 
-      /* ========================================================================
-         1. SAFE STORAGE & MYWORKTIME THEME/LANGUAGE SYNC
-         ======================================================================== */
-      var PREF_KEY_NEW = 'myworktime_info_prefs';
-      var PREF_KEY_OLD = 'workdesk_info_prefs';
+  <div class="card">
+    <h2>💾 ${t('storageTitle')}</h2>
+    <p>${t('storageText')}</p>
+  </div>
 
-      var ICO_SUN = '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
-      var ICO_MOON = '<svg class="ico" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  <div class="card legal">
+    <h2>${t('legalTitle')}</h2>
+    <p class="muted">${t('legalText')}</p>
+    <p><strong>${t('legalName')}</strong><br>
+    <span class="muted">${t('legalNote')}</span></p>
+  </div>
 
-      function safeGet(key) {
-        try { return window.localStorage.getItem(key); } catch (e) { return null; }
-      }
+  <div class="card">
+    <h2>✉️ ${t('contactTitle')}</h2>
+    <p class="muted" style="font-size:13px">${t('contactHint')}</p>
+    <div class="contact-box">
+      <div id="contact-masked" style="font-size:14px;font-weight:600;margin-bottom:10px">${masked}</div>
+      <div class="contact-reveal" id="contact-reveal"></div>
+      <div class="btn-row" style="justify-content:center;margin-top:10px">
+        <button class="btn btn-primary" data-action="reveal">${t('reveal')}</button>
+      </div>
+    </div>
+  </div>
 
-      function safeSet(key, val) {
-        try { window.localStorage.setItem(key, val); } catch (e) {}
-      }
+  <div class="card" style="text-align:center">
+    <a href="index.html" class="btn btn-primary">${t('back')}</a>
+    <p class="muted" style="font-size:12px;margin-top:12px">${t('version')}<br>${t('madeWith')}</p>
+  </div>
+  `;
+}
 
-      function loadInitialPrefs() {
-        var lang = 'de';
-        var theme = 'light';
+document.addEventListener('click', function(e){
+  const tgt = e.target.closest('[data-action]');
+  if(!tgt) return;
+  const action = tgt.dataset.action;
+  if(action === 'toggle-theme'){
+    theme = theme==='dark' ? 'light' : 'dark';
+    saveSettings({theme});
+    applyTheme();
+  } else if(action === 'toggle-lang'){
+    lang = lang==='de' ? 'en' : 'de';
+    saveSettings({lang});
+    render();
+  } else if(action === 'reveal'){
+    const email = decodeEmail();
+    if(!email) return;
+    const box = $('contact-reveal');
+    const btn = tgt;
+    if(box.classList.contains('show')){
+      box.classList.remove('show');
+      btn.textContent = t('reveal');
+      btn.className = 'btn btn-primary';
+    } else {
+      box.innerHTML = `<div>${email}</div>
+        <div class="btn-row" style="justify-content:center;margin-top:10px">
+          <a class="btn btn-primary" href="mailto:${email}">${t('mailto')}</a>
+          <button class="btn" data-action="copy-email" data-email="${email}">${t('copy')}</button>
+        </div>`;
+      box.classList.add('show');
+      btn.textContent = t('hide');
+      btn.className = 'btn';
+    }
+  } else if(action === 'copy-email'){
+    const email = tgt.dataset.email;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(email).then(()=>{
+        toast(t('copied'));
+      }).catch(()=>fallbackCopy(email, t('copied'), t('copyFail')));
+    } else {
+      fallbackCopy(email, t('copied'), t('copyFail'));
+    }
+  }
+});
 
-        // 1. Check main app state keys
-        var stateKeys = ['myworktime_state', 'myworktime_v1', 'myworktime_data', 'workdesk_v6_data', 'workdesk_state'];
-        for (var i = 0; i < stateKeys.length; i++) {
-          try {
-            var raw = safeGet(stateKeys[i]);
-            if (raw) {
-              var obj = JSON.parse(raw);
-              var s = (obj && obj.settings) ? obj.settings : obj;
-              if (s && (s.lang === 'de' || s.lang === 'en')) lang = s.lang;
-              if (s && (s.theme === 'light' || s.theme === 'dark')) theme = s.theme;
-              break;
-            }
-          } catch (e) {}
-        }
+function fallbackCopy(text, okMsg, failMsg){
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    toast(okMsg);
+  }catch(e){ toast(failMsg); }
+}
 
-        // 2. Check standalone theme/lang keys
-        var directLang = safeGet('myworktime_lang') || safeGet('workdesk_lang');
-        if (directLang === 'de' || directLang === 'en') lang = directLang;
-        var directTheme = safeGet('myworktime_theme') || safeGet('workdesk_theme');
-        if (directTheme === 'light' || directTheme === 'dark') theme = directTheme;
+let toastTimer = null;
+function toast(msg){
+  if(toastTimer) clearTimeout(toastTimer);
+  const old = qs('.toast');
+  if(old) old.remove();
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.style.cssText = 'position:fixed;bottom:calc(var(--nav-h) + var(--safe-bottom) + 14px);left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg-card);padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;z-index:300;box-shadow:0 4px 12px rgba(0,0,0,.3);';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  toastTimer = setTimeout(()=>el.remove(), 2000);
+}
 
-        // 3. Override with info-page specific prefs if explicitly set
-        var prefKeys = [PREF_KEY_NEW, PREF_KEY_OLD];
-        for (var j = 0; j < prefKeys.length; j++) {
-          try {
-            var pRaw = safeGet(prefKeys[j]);
-            if (pRaw) {
-              var p = JSON.parse(pRaw);
-              if (p && (p.lang === 'de' || p.lang === 'en')) lang = p.lang;
-              if (p && (p.theme === 'light' || p.theme === 'dark')) theme = p.theme;
-              break;
-            }
-          } catch (e) {}
-        }
+applyTheme();
+render();
 
-        return { lang: lang, theme: theme };
-      }
-
-      var state = loadInitialPrefs();
-      var isEmailRevealed = false;
-      var copyResetTimer = null;
-
-      function savePrefs() {
-        var payload = JSON.stringify({ lang: state.lang, theme: state.theme });
-        safeSet(PREF_KEY_NEW, payload);
-        safeSet(PREF_KEY_OLD, payload);
-        safeSet('myworktime_lang', state.lang);
-        safeSet('myworktime_theme', state.theme);
-      }
-
-      /* ========================================================================
-         2. APPLE TOUCH ICON GENERATOR (180x180 PNG VIA CANVAS)
-         ======================================================================== */
-      function generateAppleTouchIcon() {
-        try {
-          var c = document.createElement('canvas');
-          c.width = 180;
-          c.height = 180;
-          var ctx = c.getContext('2d');
-          if (!ctx) return;
-          var g = ctx.createLinearGradient(0, 0, 180, 180);
-          g.addColorStop(0, '#2563eb');
-          g.addColorStop(1, '#0ea5e9');
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, 180, 180);
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 12;
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.beginPath();
-          ctx.arc(90, 90, 56, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(90, 52);
-          ctx.lineTo(90, 90);
-          ctx.lineTo(116, 106);
-          ctx.stroke();
-          var link = document.getElementById('app-apple-icon');
-          if (link) link.href = c.toDataURL('image/png');
-        } catch (e) {}
-      }
-
-      /* ========================================================================
-         3. SPAM-PROTECTED EMAIL DECODER (OFFSET +7, ZERO PLAINTEXT IN SOURCE)
-         ======================================================================== */
-      var ENCODED_CONTACT = [106, 111, 118, 118, 106, 104, 71, 110, 116, 104, 112, 115, 53, 106, 118, 116];
-      var SHIFT_OFFSET = 7;
-
-      function decodeContactAddress() {
-        var out = '';
-        for (var i = 0; i < ENCODED_CONTACT.length; i++) {
-          out += String.fromCharCode(ENCODED_CONTACT[i] - SHIFT_OFFSET);
-        }
-        return out;
-      }
-
-      function copyToClipboard(text) {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        ta.style.top = '0';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        try { document.execCommand('copy'); } catch (e) {}
-        document.body.removeChild(ta);
-      }
-
-      /* ========================================================================
-         4. BILINGUAL TRANSLATIONS (DE / EN)
-         ======================================================================== */
-      var I18N = {
-        de: {
-          pageTitle: 'Info & Impressum',
-          brandSub: 'Lokal & Privat',
-          backToApp: 'Zurück zur App',
-          navOverview: 'Übersicht',
-          navPrivacy: 'Datenschutz',
-          navLegal: 'Impressum',
-          navContact: 'Kontakt',
-          localBadge: '100 % Lokal',
-          heroTitle: 'Deine Daten gehören ausschließlich dir.',
-          heroDesc: 'Alle Eingaben in myWorkTime werden ausschließlich lokal auf deinem Gerät gespeichert. Es gibt keine Cloud, kein Benutzerkonto, kein Tracking und keine Übermittlung an fremde Server.',
-          privacyTitle: 'Datenschutz & Lokale Datenspeicherung',
-          privacyIntro: 'myWorkTime wurde nach dem Prinzip der Datensparsamkeit entwickelt und funktioniert vollständig offline im Browser.',
-          priv1Head: 'Lokaler Browserspeicher (localStorage):',
-          priv1Body: 'Arbeitszeiten, Gleitzeit, Termine, Aufgaben, Erinnerungen, Tags, Urlaubs- und Krankheitstage sowie Einstellungen verbleiben strikt im lokalen Speicher deines Browsers bzw. Endgeräts.',
-          priv2Head: 'Keine Server-Übertragung & kein Tracking:',
-          priv2Body: 'Die App verwendet keine Analyse-Tools, keine Werbe-Cookies, keine externen Schriftarten und keine nachgeladenen Drittanbieter-Skripte.',
-          priv3Head: 'Volle Datenkontrolle:',
-          priv3Body: 'Du kannst deine Daten jederzeit direkt in der App als JSON-Backup oder CSV exportieren bzw. importieren oder durch das Löschen der Browser- bzw. App-Daten vollständig entfernen.',
-          priv4Head: 'Hinweis bei Web-Hosting (z. B. GitHub Pages / Netlify):',
-          priv4Body: 'Wird die App nicht als lokale Datei, sondern über einen statischen Webhost aufgerufen, verarbeitet der jeweilige Anbieter ggf. technisch notwendige Verbindungsdaten (z. B. IP-Adresse in Server-Logs). Deine eigentlichen App-Daten verlassen dein Gerät dennoch niemals.',
-          legalTitle: 'Über die App & Rechtliche Hinweise (Impressum)',
-          aboutHead: 'Über myWorkTime',
-          aboutBody: 'myWorkTime ist ein privates, nicht-kommerzielles lokales Web-Werkzeug zur persönlichen Arbeitszeiterfassung (inkl. Gleitzeit-Konto und Homeoffice-Regeln), Terminverwaltung, Aufgabenplanung, Erinnerungen, gemeinsamen Tags sowie Urlaubs- und Abwesenheitsplanung (inklusive gesetzlicher Feiertage für Berlin).',
-          impressumHead: 'Angaben gemäß § 5 DDG',
-          impressumBody: 'Dies ist ein privates, nicht-geschäftsmäßiges Projekt ohne Gewinnerzielungsabsicht. Sollte die Anwendung öffentlich zu geschäftlichen oder gewerblichen Zwecken bereitgestellt werden, sind an dieser Stelle vollständige Anbieterangaben (Name und ladungsfähige Anschrift) gemäß § 5 DDG zu ergänzen.',
-          disclaimerHead: 'Haftungsausschluss',
-          disclaimerBody: 'Die Nutzung der App erfolgt auf eigene Verantwortung („wie besehen“, ohne Gewährleistung). Es wird keine Garantie für die dauerhafte Verfügbarkeit lokal gespeicherter Daten übernommen – regelmäßige JSON-Backups werden ausdrücklich empfohlen. Ebenso ersetzt die App keine arbeitsrechtliche Prüfung (z. B. Arbeitszeitgesetz, Pausenregelungen oder verbindliche Feiertagsberechnungen); für offizielle Nachweise bleiben die Nutzer selbst verantwortlich.',
-          contactTitle: 'Kontakt',
-          contactNotice: 'Bei Fragen, Feedback oder Hinweisen zur App erreichst du mich per E-Mail. Zum Schutz vor automatisiertem Spam wird die E-Mail-Adresse erst nach einem Klick angezeigt.',
-          revealBtn: 'E-Mail-Adresse anzeigen',
-          sendEmailBtn: 'E-Mail schreiben',
-          copyBtn: 'Kopieren',
-          copiedBtn: 'Kopiert!',
-          hideBtn: 'Ausblenden',
-          footerNote: 'myWorkTime · Lokal & ohne Tracking · 2026'
-        },
-        en: {
-          pageTitle: 'Info & Legal',
-          brandSub: 'Local & Private',
-          backToApp: 'Back to App',
-          navOverview: 'Overview',
-          navPrivacy: 'Privacy',
-          navLegal: 'Legal',
-          navContact: 'Contact',
-          localBadge: '100% Local',
-          heroTitle: 'Your data stays strictly on your device.',
-          heroDesc: 'All myWorkTime data is stored exclusively locally on your device. No cloud, no user account, no tracking, and no third-party servers.',
-          privacyTitle: 'Privacy & Local Data Storage',
-          privacyIntro: 'myWorkTime is built with privacy-by-design principles and runs completely offline in your browser.',
-          priv1Head: 'Local Browser Storage (localStorage):',
-          priv1Body: 'Work hours, flextime, appointments, tasks, reminders, tags, vacation/sick days, and settings remain strictly in your device’s local browser storage.',
-          priv2Head: 'No Server Transfer & No Tracking:',
-          priv2Body: 'The app uses no analytics, no advertising cookies, no external fonts, and no third-party scripts.',
-          priv3Head: 'Full Data Control:',
-          priv3Body: 'You can export or import your data anytime via JSON backup or CSV inside the app, or delete everything completely by clearing your browser/app data.',
-          priv4Head: 'Note on Static Hosting (e.g., GitHub Pages / Netlify):',
-          priv4Body: 'If accessed via a web host rather than a local file, the hosting provider may process technically necessary connection logs (e.g., IP address). Your actual app data still never leaves your device.',
-          legalTitle: 'About & Legal Notice (Impressum)',
-          aboutHead: 'About myWorkTime',
-          aboutBody: 'myWorkTime is a private, non-commercial local web tool for personal work-time tracking (including flextime account and Home Office rules), scheduling, task management, reminders, shared tags, and absence planning (including Berlin statutory public holidays).',
-          impressumHead: 'Legal Status (§ 5 DDG)',
-          impressumBody: 'This is a private, non-commercial project. If deployed publicly for commercial or business purposes, full provider details (name and postal address) must be added here in accordance with § 5 DDG.',
-          disclaimerHead: 'Disclaimer',
-          disclaimerBody: 'This software is provided "as is" without warranty of any kind. There is no guarantee for permanent local data persistence—regular JSON backups are strongly recommended. The app does not replace legal or labor-law compliance checks (e.g., German ArbZG, break rules, or official holiday calculations); users remain responsible for verifying official records.',
-          contactTitle: 'Contact',
-          contactNotice: 'For questions, feedback, or suggestions regarding the app, feel free to reach out via email. To protect against automated spam, the email address is only revealed after clicking.',
-          revealBtn: 'Reveal Email Address',
-          sendEmailBtn: 'Send Email',
-          copyBtn: 'Copy',
-          copiedBtn: 'Copied!',
-          hideBtn: 'Hide',
-          footerNote: 'myWorkTime · Local & No Tracking · 2026'
-        }
-      };
-
-      function t(key) {
-        return (I18N[state.lang] && I18N[state.lang][key]) || I18N.de[key] || key;
-      }
-
-      /* ========================================================================
-         5. UI RENDERING & ACTIVE SECTION TRACKING
-         ======================================================================== */
-      function applyTheme() {
-        var isDark = state.theme === 'dark';
-        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-        document.documentElement.classList.toggle('dark', isDark);
-        var btn = document.getElementById('btn-theme');
-        if (btn) btn.innerHTML = isDark ? ICO_SUN : ICO_MOON;
-      }
-
-      function applyLanguage() {
-        document.documentElement.lang = state.lang;
-        document.title = 'myWorkTime — ' + t('pageTitle');
-        var nodes = document.querySelectorAll('[data-i18n]');
-        for (var i = 0; i < nodes.length; i++) {
-          nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
-        }
-        var langBtn = document.getElementById('btn-lang');
-        if (langBtn) langBtn.textContent = state.lang.toUpperCase();
-      }
-
-      function renderContactState() {
-        var hiddenWrap = document.getElementById('contact-hidden-wrap');
-        var revealedWrap = document.getElementById('contact-revealed-wrap');
-        var display = document.getElementById('contact-email-display');
-
-        if (isEmailRevealed) {
-          display.textContent = decodeContactAddress();
-          hiddenWrap.classList.add('hidden');
-          revealedWrap.classList.remove('hidden');
-        } else {
-          display.textContent = '';
-          revealedWrap.classList.add('hidden');
-          hiddenWrap.classList.remove('hidden');
-        }
-      }
-
-      function setActiveSection(secId) {
-        var links = document.querySelectorAll('[data-section]');
-        for (var i = 0; i < links.length; i++) {
-          var match = links[i].getAttribute('data-section') === secId;
-          links[i].classList.toggle('active', match);
-        }
-      }
-
-      function initScrollSpy() {
-        var sections = ['overview', 'privacy', 'legal', 'contact'];
-        if ('IntersectionObserver' in window) {
-          var observer = new IntersectionObserver(function (entries) {
-            for (var i = 0; i < entries.length; i++) {
-              if (entries[i].isIntersecting) {
-                setActiveSection(entries[i].target.id);
-              }
-            }
-          }, { rootMargin: '-20% 0px -65% 0px', threshold: 0.05 });
-
-          for (var j = 0; j < sections.length; j++) {
-            var el = document.getElementById(sections[j]);
-            if (el) observer.observe(el);
-          }
-        } else {
-          window.addEventListener('scroll', function () {
-            var y = window.scrollY + 120;
-            var current = 'overview';
-            for (var k = 0; k < sections.length; k++) {
-              var sec = document.getElementById(sections[k]);
-              if (sec && sec.offsetTop <= y) current = sections[k];
-            }
-            setActiveSection(current);
-          }, { passive: true });
-        }
-      }
-
-      /* ========================================================================
-         6. CENTRAL EVENT DELEGATION (ZERO INLINE ONCLICK)
-         ======================================================================== */
-      document.addEventListener('click', function (e) {
-        var secLink = e.target.closest('a[data-section]');
-        if (secLink) {
-          setActiveSection(secLink.getAttribute('data-section'));
-          return;
-        }
-
-        var el = e.target.closest('[data-action]');
-        if (!el) return;
-        var action = el.getAttribute('data-action');
-
-        if (action === 'toggle-lang') {
-          state.lang = state.lang === 'de' ? 'en' : 'de';
-          savePrefs();
-          applyLanguage();
-          return;
-        }
-
-        if (action === 'toggle-theme') {
-          state.theme = state.theme === 'dark' ? 'light' : 'dark';
-          savePrefs();
-          applyTheme();
-          return;
-        }
-
-        if (action === 'reveal-email') {
-          isEmailRevealed = true;
-          renderContactState();
-          return;
-        }
-
-        if (action === 'hide-email') {
-          isEmailRevealed = false;
-          renderContactState();
-          return;
-        }
-
-        if (action === 'send-email') {
-          var scheme = String.fromCharCode(109, 97, 105, 108, 116, 111, 58);
-          window.location.href = scheme + decodeContactAddress();
-          return;
-        }
-
-        if (action === 'copy-email') {
-          copyToClipboard(decodeContactAddress());
-          var btn = document.getElementById('btn-copy-email');
-          if (btn) {
-            btn.textContent = t('copiedBtn');
-            if (copyResetTimer) clearTimeout(copyResetTimer);
-            copyResetTimer = setTimeout(function () {
-              btn.textContent = t('copyBtn');
-            }, 2000);
-          }
-          return;
-        }
-      });
-
-      /* ========================================================================
-         7. INITIALIZATION
-         ======================================================================== */
-      applyTheme();
-      applyLanguage();
-      renderContactState();
-      generateAppleTouchIcon();
-      initScrollSpy();
-    })();
-  </script>
+})();
+</script>
 </body>
 </html>
