@@ -134,7 +134,6 @@ font-size:16px;min-height:44px;transition:border .15s}
 .field input[type=time],.field input[type=date]{min-width:0;max-width:100%}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);outline:none}
 .field textarea{resize:vertical;min-height:70px;line-height:1.4}
-/* minmax(0,1fr) verhindert Overlap von time-Inputs auf iOS/Android */
 .field-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .field-row > .field{min-width:0}
 .field-row-3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -326,7 +325,7 @@ border-radius:10px;background:var(--bg);font-size:13px}
 text-align:center;color:var(--text-muted);font-size:13px;transition:all .15s}
 .dropzone.drag{border-color:var(--primary);background:var(--primary-soft)}
 
-/* Dashboard task/reminder mini-lists */
+/* Dashboard mini-lists */
 .mini-row{display:flex;gap:10px;align-items:center;padding:8px 0;
 border-bottom:1px solid var(--border)}
 .mini-row:last-child{border-bottom:none}
@@ -460,6 +459,12 @@ const I18N = {
     'time.absenceBlock':'Arbeitsfrei (%s) – keine Buchung möglich.',
     'time.carry':'Vorjahresübertrag','time.total':'Gesamtsaldo',
     'time.hoOverflow':'Homeoffice-Obergrenze überschritten',
+    'time.todayIs':'Heutiges Datum','time.workDate':'Arbeitsdatum',
+    'time.pastDate':'Nachträgliche Buchung für vergangenes Datum',
+    'time.timerOnlyToday':'Der Live-Timer ist nur für heute verfügbar – nutze die Schnellbuchung für vergangene Tage.',
+    'time.loadedFromDay':'Bestehende Buchung geladen – Speichern aktualisiert sie.',
+    'time.multipleOnDay':'%s Buchungen vorhanden – Speichern fügt eine neue hinzu.',
+    'time.addNewEntry':'Neue Buchung hinzufügen',
     'abs.title':'Abwesenheiten','abs.sub':'Urlaub, Krankheit und zusätzliche Feiertage',
     'abs.vacation':'Urlaub','abs.sick':'Krankheit','abs.holiday':'Feiertag',
     'abs.addVacation':'Urlaub erfassen','abs.addSick':'Krankheit erfassen',
@@ -489,7 +494,7 @@ const I18N = {
     'rem.notify':'Browser-Benachrichtigung erlauben','rem.notifyDenied':'Benachrichtigungen abgelehnt',
     'set.title':'Einstellungen','set.sub':'Arbeitsort, Zeiten, Projekte und Hashtags',
     'set.location':'Arbeitsort / Region','set.city':'Ort / Stadt (optional)',
-    'set.cityHint':'z. B. „Augsburg“ für Friedensfest oder „Sorben“ für Fronleichnam in Sachsen/Thüringen',
+    'set.cityHint':'z. B. „Augsburg" für Friedensfest oder „Sorben" für Fronleichnam in Sachsen/Thüringen',
     'set.holidays':'Individuelle Feiertage (Checkboxen)',
     'set.holidaysHint':'Regionaltypische Feiertage können hier ab-/anwählt werden.',
     'set.vacation':'Jahresurlaub (Tage)','set.netDaily':'Netto-Tagessoll Büro (Min.)',
@@ -578,6 +583,12 @@ const I18N = {
     'time.absenceBlock':'Non-working day (%s) – no entry possible.',
     'time.carry':'Carry-over','time.total':'Total balance',
     'time.hoOverflow':'Home office limit exceeded',
+    'time.todayIs':"Today's date",'time.workDate':'Work date',
+    'time.pastDate':'Retroactive booking for a past date',
+    'time.timerOnlyToday':'The live timer is only available for today – use quick booking for past days.',
+    'time.loadedFromDay':'Existing entry loaded – saving updates it.',
+    'time.multipleOnDay':'%s entries present – saving adds a new one.',
+    'time.addNewEntry':'Add new entry',
     'abs.title':'Absences','abs.sub':'Vacation, sick leave and additional holidays',
     'abs.vacation':'Vacation','abs.sick':'Sick','abs.holiday':'Holiday',
     'abs.addVacation':'Add vacation','abs.addSick':'Add sick day',
@@ -680,7 +691,6 @@ function escapeHtml(s){
   return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-/* HO-Max helper: hard cap for home office per day (falls back to netDaily) */
 function hoMaxMinutes(){
   const v = state.settings.hoMaxNetMinutes;
   return (v != null && !isNaN(v)) ? v : (state.settings.netDailyMinutes || 480);
@@ -744,7 +754,14 @@ function rawSet(k,v){ try{ if(storageOK) localStorage.setItem(k,v); else memStor
 function rawRemove(k){ try{ if(storageOK) localStorage.removeItem(k); else delete memStorage[k]; }catch(e){ delete memStorage[k]; } }
 
 let state = null;
-let ui = { view:'dashboard', timeTab:'office', calendarMode:'month', calendarCursor: todayStr(), calendarSelected: todayStr(), showWork:true, filterProject:'all', tasksMode:'list', tasksSearch:'', tasksFilterTag:'all', calFilterTag:'all', remFilterTag:'all' };
+let ui = {
+  view:'dashboard', timeTab:'office', timeDate: todayStr(),
+  calendarMode:'month', calendarCursor: todayStr(), calendarSelected: todayStr(),
+  showWork:true, filterProject:'all',
+  tasksMode:'list', tasksSearch:'', tasksFilterTag:'all',
+  calFilterTag:'all', remFilterTag:'all',
+  officeAddNewForDate: null
+};
 
 function defaultState(){
   return {
@@ -975,6 +992,11 @@ function renderHashtagChips(ids){
   }).join(' ');
 }
 
+/* ==================== TIME ENTRY HELPERS ==================== */
+function getEntriesOnDate(date, mode){
+  return state.timeEntries.filter(e => e.date === date && (!mode || e.mode === mode));
+}
+
 /* ==================== CALCULATIONS ==================== */
 function dailyNetByDate(){
   const map = {};
@@ -1013,10 +1035,10 @@ function startOfWeek(dateYmd){
   const offset = d===0 ? -6 : 1-d;
   return addDays(dateYmd, offset);
 }
-function hoNetToday(){
-  const today = todayStr();
-  return state.timeEntries.filter(e=>e.date===today && e.mode==='ho').reduce((s,e)=>s+e.netMin,0);
+function hoNetOnDate(date){
+  return getEntriesOnDate(date, 'ho').reduce((s,e)=>s+e.netMin,0);
 }
+function hoNetToday(){ return hoNetOnDate(todayStr()); }
 function vacationUsed(){
   const y = new Date().getFullYear();
   let used = 0;
@@ -1123,6 +1145,8 @@ function renderView(){
   if(ui.view === 'time' && ui.timeTab === 'office') updateOfficePreview();
   if(ui.view === 'time' && ui.timeTab === 'ho') updateHoPreview();
   renderNav();
+  // One-time flag reset after render
+  ui.officeAddNewForDate = null;
 }
 
 function renderDashboard(){
@@ -1174,7 +1198,13 @@ function renderDashboard(){
 
   html += renderWeekChart(ws);
 
-  /* --- Aufgaben-Karte --- */
+  /* 1) HEUTE */
+  html += `<div class="card">
+    <h2>${t('cal.today')}</h2>
+    ${renderDayEventsList(today)}
+  </div>`;
+
+  /* 2) AUFGABEN */
   const openTasks = state.tasks.filter(tk => (tk.status||'todo') !== 'done')
     .sort((a,b) => {
       const pa = a.priority || 'p3', pb = b.priority || 'p3';
@@ -1210,7 +1240,7 @@ function renderDashboard(){
   }
   html += `</div>`;
 
-  /* --- Erinnerungen-Karte --- */
+  /* 3) ERINNERUNGEN */
   const upcomingRems = state.reminders.filter(r => !r.done)
     .sort((a,b) => (a.date||'').localeCompare(b.date||'') || (a.time||'').localeCompare(b.time||''));
   html += `<div class="card">
@@ -1242,11 +1272,6 @@ function renderDashboard(){
     html += `<div class="empty"><div class="em">🔔</div>${t('dash.noReminders')}</div>`;
   }
   html += `</div>`;
-
-  html += `<div class="card">
-    <h2>${t('cal.today')}</h2>
-    ${renderDayEventsList(today)}
-  </div>`;
 
   return html;
 }
@@ -1324,11 +1349,24 @@ function renderDayEventsList(dateYmd){
 /* ==================== TIME VIEW ==================== */
 function renderTime(){
   const today = todayStr();
-  const block = getBlockReason(today);
-  const isWE = isWeekend(today);
+  const selDate = ui.timeDate || today;
+  const isToday = selDate === today;
+  const block = getBlockReason(selDate);
 
   let html = `<h1 class="page-title">${t('time.title')}</h1>
-  <p class="page-sub">${formatDateHuman(today)}</p>`;
+  <p class="page-sub">${t('time.todayIs')}: <strong>${formatDateHuman(today)}</strong></p>`;
+
+  html += `<div class="card" style="padding:12px">
+    <div class="field" style="margin:0">
+      <label>${t('time.workDate')}</label>
+      <div class="gap-8">
+        <input type="date" id="time-date" data-input="time-date" value="${selDate}"
+          max="${today}" style="flex:1;min-width:150px">
+        <button class="btn btn-sm ${isToday?'btn-primary':''}" data-action="time-date-today">${t('common.today')}</button>
+      </div>
+      ${!isToday ? `<div class="field-hint" style="color:var(--warning);font-weight:600">↩ ${t('time.pastDate')}</div>` : ''}
+    </div>
+  </div>`;
 
   if(block){
     html += `<div class="card" style="text-align:center;padding:18px">
@@ -1344,9 +1382,9 @@ function renderTime(){
 
   if(!block){
     if(ui.timeTab === 'office'){
-      html += renderOfficeTab();
+      html += renderOfficeTab(selDate);
     } else {
-      html += renderHoTab();
+      html += renderHoTab(selDate, isToday);
     }
   }
 
@@ -1354,69 +1392,116 @@ function renderTime(){
   return html;
 }
 
-function renderOfficeTab(){
+function renderOfficeTab(selDate){
+  const allEntries = getEntriesOnDate(selDate, 'office');
+  const skipPreFill = ui.officeAddNewForDate === selDate;
+  const single = allEntries.length === 1 ? allEntries[0] : null;
+  const existing = (!skipPreFill && single) ? single : null;
+  const editId = existing ? existing.id : '';
+
+  const startVal = existing ? existing.start : '08:00';
+  const endVal = existing ? existing.end : '16:20';
+  const breakVal = existing ? existing.breakMin : state.settings.minBreakMinutes;
+  const projectVal = existing ? existing.projectId : null;
+  const noteVal = existing ? (existing.note || '') : '';
+
+  let hint = '';
+  if(allEntries.length === 1 && !skipPreFill){
+    hint = `<div class="field-hint" style="margin-bottom:8px;color:var(--primary);font-weight:600">📋 ${escapeHtml(t('time.loadedFromDay'))}</div>`;
+  } else if(allEntries.length > 1){
+    hint = `<div class="field-hint" style="margin-bottom:8px;color:var(--primary);font-weight:600">📋 ${escapeHtml(tRaw('time.multipleOnDay', allEntries.length))}</div>`;
+  }
+
   return `<div class="card">
-    <h2>${t('time.office')} – ${t('time.addEntry')}</h2>
+    <h2>${t('time.office')} – ${formatDateHuman(selDate)}</h2>
+    ${hint}
+    <input type="hidden" id="office-edit-id" value="${editId}">
     <div class="field-row">
       <div class="field"><label>${t('time.start')}</label>
-        <input type="time" id="office-start" data-input="office-preview" value="08:00"></div>
+        <input type="time" id="office-start" data-input="office-preview" value="${startVal}"></div>
       <div class="field"><label>${t('time.end')}</label>
-        <input type="time" id="office-end" data-input="office-preview" value="16:20"></div>
+        <input type="time" id="office-end" data-input="office-preview" value="${endVal}"></div>
     </div>
     <div class="field-row">
       <div class="field"><label>${t('time.pauseMin')}</label>
-        <input type="number" id="office-break" data-input="office-preview" value="${state.settings.minBreakMinutes}" min="0" step="5"></div>
+        <input type="number" id="office-break" data-input="office-preview" value="${breakVal}" min="0" step="5"></div>
       <div class="field"><label>${t('common.project')}</label>
-        <select id="office-project">${renderProjectOptions()}</select></div>
+        <select id="office-project">${renderProjectOptions(projectVal)}</select></div>
     </div>
     <div class="field"><label>${t('common.note')} (${t('common.optional')})</label>
-      <input type="text" id="office-note" placeholder="…"></div>
+      <input type="text" id="office-note" placeholder="…" value="${escapeHtml(noteVal)}"></div>
     <div id="office-preview" class="muted" style="font-size:13px;padding:8px 0"></div>
     <button class="btn btn-primary btn-block" data-action="save-office">${t('common.save')}</button>
+    ${editId ? `<button class="btn btn-block mt-8" data-action="office-add-new">+ ${t('time.addNewEntry')}</button>` : ''}
   </div>`;
 }
 
-function renderHoTab(){
-  const today = todayStr();
+function renderHoTab(selDate, isToday){
   const maxMin = hoMaxMinutes();
-  const remaining = Math.max(0, maxMin - hoNetToday());
-  const hasTimer = state.activeTimer && state.activeTimer.date === today && state.activeTimer.mode === 'ho';
+  const hoEntries = getEntriesOnDate(selDate, 'ho');
+  const dayNet = hoEntries.reduce((s,e)=>s+e.netMin,0);
+  const remaining = Math.max(0, maxMin - dayNet);
+  const hasTimer = isToday && state.activeTimer && state.activeTimer.date === selDate && state.activeTimer.mode === 'ho';
   const locked = remaining <= 0;
 
-  let html = `<div class="card">
-    <h2>${t('time.timer')}</h2>`;
-  if(locked){
-    html += `<div class="empty"><div class="em">✅</div>${t('time.locked')}</div>`;
-  } else if(hasTimer){
-    html += `<div class="timer-box">
-      <div class="timer-label">${t('time.ho')} – ${state.activeTimer.paused ? '⏸' : '▶'}</div>
-      <div class="timer-display" id="ho-timer-display">00:00:00</div>
-      <div class="timer-meta" id="ho-timer-meta"></div>
-      <div class="btn-row" style="justify-content:center;margin-top:10px">
-        ${state.activeTimer.paused
-          ? `<button class="btn btn-primary" data-action="ho-timer-resume">▶ ${t('time.timerResume')}</button>`
-          : `<button class="btn" data-action="ho-timer-pause">⏸ ${t('time.timerPause')}</button>`}
-        <button class="btn btn-danger" data-action="ho-timer-stop">⏹ ${t('time.timerStop')}</button>
+  let html = '';
+
+  /* Existing HO entries info */
+  if(hoEntries.length){
+    html += `<div class="card" style="padding:10px;background:var(--bg)">
+      <div class="field-hint" style="margin:0 0 8px;color:var(--primary);font-weight:600">
+        📋 ${escapeHtml(tRaw('time.multipleOnDay', hoEntries.length))} ${t('time.remaining')}: ${fmtHM(remaining)}
       </div>
-    </div>`;
-  } else {
-    html += `<div class="timer-box">
-      <div class="timer-label">${t('time.ho')}</div>
-      <div class="timer-display" id="ho-timer-display">${fmtHM(0)}</div>
-      <div class="timer-meta">${t('time.remaining')}: ${fmtHM(remaining)}</div>
-      <button class="btn btn-primary btn-block mt-12" data-action="ho-timer-start">▶ ${t('time.timerStart')}</button>
+      ${hoEntries.map(e => `<div class="mini-row" style="padding:6px 0">
+        <div class="mini-main">
+          <div class="mini-title" style="font-size:13px">${e.start}–${e.end}</div>
+          <div class="mini-meta">${fmtHM(e.netMin)} · ${escapeHtml(getProjectDisplayById(e.projectId))}${e.note?' · '+escapeHtml(e.note):''}</div>
+        </div>
+        <button class="btn btn-sm" data-action="edit-entry" data-id="${e.id}" aria-label="${t('common.edit')}">✏️</button>
+        <button class="btn btn-sm" data-action="delete-entry" data-id="${e.id}" aria-label="${t('common.delete')}">🗑️</button>
+      </div>`).join('')}
     </div>`;
   }
-  html += `</div>`;
 
-  /* Dynamic quick booking hint using current hoMax + minBreak */
+  if(!isToday){
+    html += `<div class="card" style="padding:10px;background:var(--bg)">
+      <div class="muted" style="font-size:12px">ℹ ${escapeHtml(t('time.timerOnlyToday'))}</div>
+    </div>`;
+  } else {
+    html += `<div class="card">
+      <h2>${t('time.timer')}</h2>`;
+    if(locked){
+      html += `<div class="empty"><div class="em">✅</div>${t('time.locked')}</div>`;
+    } else if(hasTimer){
+      html += `<div class="timer-box">
+        <div class="timer-label">${t('time.ho')} – ${state.activeTimer.paused ? '⏸' : '▶'}</div>
+        <div class="timer-display" id="ho-timer-display">00:00:00</div>
+        <div class="timer-meta" id="ho-timer-meta"></div>
+        <div class="btn-row" style="justify-content:center;margin-top:10px">
+          ${state.activeTimer.paused
+            ? `<button class="btn btn-primary" data-action="ho-timer-resume">▶ ${t('time.timerResume')}</button>`
+            : `<button class="btn" data-action="ho-timer-pause">⏸ ${t('time.timerPause')}</button>`}
+          <button class="btn btn-danger" data-action="ho-timer-stop">⏹ ${t('time.timerStop')}</button>
+        </div>
+      </div>`;
+    } else {
+      html += `<div class="timer-box">
+        <div class="timer-label">${t('time.ho')}</div>
+        <div class="timer-display" id="ho-timer-display">${fmtHM(0)}</div>
+        <div class="timer-meta">${t('time.remaining')}: ${fmtHM(remaining)}</div>
+        <button class="btn btn-primary btn-block mt-12" data-action="ho-timer-start">▶ ${t('time.timerStart')}</button>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+
   const presenceMin = maxMin + state.settings.minBreakMinutes;
   const qbHint = state.settings.lang === 'en'
     ? `Enter start time – end and break are calculated automatically (${fmtHM(presenceMin)} presence, ${state.settings.minBreakMinutes} min break, ${fmtHM(maxMin)} net).`
     : `Startzeit eingeben – Ende und Pause werden automatisch berechnet (${fmtHM(presenceMin)} Anwesenheit, ${state.settings.minBreakMinutes} Min. Pause, ${fmtHM(maxMin)} netto).`;
 
   html += `<div class="card">
-    <h2>${t('time.quickBook')}</h2>
+    <h2>${t('time.quickBook')} – ${formatDateHuman(selDate)}</h2>
     <p class="muted" style="font-size:12px;margin:0 0 10px">${escapeHtml(qbHint)}</p>
     <div class="field-row">
       <div class="field"><label>${t('time.start')}</label>
@@ -1520,6 +1605,7 @@ function updateOfficePreview(){
 }
 
 function updateHoPreview(){
+  const selDate = ui.timeDate || todayStr();
   const s = toMin(getVal('ho-quick-start'));
   const br = parseInt(getVal('ho-quick-break', '0'), 10) || 0;
   const endEl = $('ho-quick-end');
@@ -1531,7 +1617,8 @@ function updateHoPreview(){
     return;
   }
   const maxMin = hoMaxMinutes();
-  const remaining = Math.max(0, maxMin - hoNetToday());
+  const existing = hoNetOnDate(selDate);
+  const remaining = Math.max(0, maxMin - existing);
   let net = maxMin;
   let capped = false;
   if(net > remaining){ net = remaining; capped = true; }
@@ -2077,7 +2164,6 @@ function renderSettings(){
   let html = `<h1 class="page-title">${t('set.title')}</h1>
   <p class="page-sub">${t('set.sub')}</p>`;
 
-  /* Location */
   html += `<div class="card">
     <div class="settings-section">
       <h3>${t('set.location')}</h3>
@@ -2116,7 +2202,6 @@ function renderSettings(){
   }
   html += `</div>`;
 
-  /* Numbers */
   html += `<div class="card">
     <div class="settings-section">
       <div class="field-row">
@@ -2139,7 +2224,6 @@ function renderSettings(){
     </div>
   </div>`;
 
-  /* Projects */
   html += `<div class="card">
     <div class="settings-section">
       <div class="section-hd">
@@ -2155,7 +2239,6 @@ function renderSettings(){
     </div>
   </div>`;
 
-  /* Hashtags */
   html += `<div class="card">
     <div class="settings-section">
       <div class="section-hd">
@@ -2171,7 +2254,6 @@ function renderSettings(){
     </div>
   </div>`;
 
-  /* Sample Data */
   html += `<div class="card">
     <div class="settings-section">
       <div class="sample-zone">
@@ -2186,7 +2268,6 @@ function renderSettings(){
     </div>
   </div>`;
 
-  /* Data management */
   html += `<div class="card">
     <div class="settings-section">
       <h3>${t('set.dataManagement')}</h3>
@@ -2206,7 +2287,6 @@ function renderSettings(){
     </div>
   </div>`;
 
-  /* Self-test */
   html += `<div class="card">
     <div class="settings-section">
       <h3>${t('set.selftest')}</h3>
@@ -2215,7 +2295,6 @@ function renderSettings(){
     </div>
   </div>`;
 
-  /* Danger zone */
   html += `<div class="card">
     <div class="danger-zone">
       <h3>${t('set.danger')}</h3>
@@ -2452,7 +2531,6 @@ function buildSampleData(){
   const en = state.settings.lang === 'en';
   const data = { timeEntries:[], tasks:[], events:[], reminders:[] };
 
-  /* Time entries for the current week (only past/today, no blocked days) */
   const plan = [
     {date:addDays(ws,0), mode:'office', start:'08:00', end:'16:20', breakMin:20},
     {date:addDays(ws,1), mode:'office', start:'08:15', end:'16:35', breakMin:20},
@@ -2476,13 +2554,11 @@ function buildSampleData(){
     });
   });
 
-  /* Hashtag IDs (safe if list is empty) */
   const hids = (state.settings.hashtags||[]).map(h=>h.id);
   const tagAll = hids.length ? [hids[0]] : [];
   const tag2 = hids.length > 1 ? [hids[1]] : tagAll;
   const tag2plus = hids.length > 1 ? [hids[0], hids[1]] : tagAll;
 
-  /* Tasks */
   data.tasks.push({
     id: uid('tk_sample'), sample:true,
     title: en ? 'Review project plan' : 'Projektplan überprüfen',
@@ -2512,7 +2588,6 @@ function buildSampleData(){
     due: today, note:'', hashtags: tagAll
   });
 
-  /* Events */
   data.events.push({
     id: uid('ev_sample'), sample:true,
     title: en ? 'Team meeting' : 'Team-Meeting',
@@ -2526,7 +2601,6 @@ function buildSampleData(){
     note:'', link:'', hashtags: tag2
   });
 
-  /* Reminders */
   data.reminders.push({
     id: uid('rm_sample'), sample:true,
     title: en ? 'Submit report' : 'Bericht einreichen',
@@ -2926,6 +3000,14 @@ function handleAction(action, el, e){
       ui.timeTab = el.dataset.tab;
       renderView();
       break;
+    case 'time-date-today':
+      ui.timeDate = todayStr();
+      renderView();
+      break;
+    case 'office-add-new':
+      ui.officeAddNewForDate = ui.timeDate || todayStr();
+      renderView();
+      break;
     case 'save-office':
       saveOfficeEntry();
       break;
@@ -3105,6 +3187,10 @@ function handleInput(input, el, e){
       break;
     case 'ho-preview':
       updateHoPreview();
+      break;
+    case 'time-date':
+      ui.timeDate = el.value || todayStr();
+      renderView();
       break;
     case 'filter-project':
       ui.filterProject = el.value;
@@ -3356,9 +3442,10 @@ function saveEntryForm(form){
 
 /* ==================== OFFICE / HO SAVE ==================== */
 function saveOfficeEntry(){
-  const today = todayStr();
-  const block = getBlockReason(today);
+  const selDate = ui.timeDate || todayStr();
+  const block = getBlockReason(selDate);
   if(block){ showError(t(block.key)); return; }
+  const editId = getVal('office-edit-id');
   const start = getVal('office-start'), end = getVal('office-end');
   const breakMin = parseInt(getVal('office-break','0'),10)||0;
   const projectId = getVal('office-project');
@@ -3370,15 +3457,19 @@ function saveOfficeEntry(){
   }
   const netMin = e - s - breakMin;
   if(netMin <= 0){ showError('Netto <= 0'); return; }
-  state.timeEntries.push({id:uid('te'), date:today, mode:'office', start, end, breakMin, netMin, projectId, note});
+  if(editId){
+    state.timeEntries = state.timeEntries.map(x => x.id===editId ? Object.assign({}, x, {date:selDate, mode:'office', start, end, breakMin, netMin, projectId, note}) : x);
+  } else {
+    state.timeEntries.push({id:uid('te'), date:selDate, mode:'office', start, end, breakMin, netMin, projectId, note});
+  }
   saveState();
   toast(t('msg.saved'));
   renderView();
 }
 
 function saveHoQuick(){
-  const today = todayStr();
-  const block = getBlockReason(today);
+  const selDate = ui.timeDate || todayStr();
+  const block = getBlockReason(selDate);
   if(block){ showError(t(block.key)); return; }
   const start = getVal('ho-quick-start');
   const breakMin = parseInt(getVal('ho-quick-break','0'),10)||0;
@@ -3390,13 +3481,13 @@ function saveHoQuick(){
     showError(tRaw('time.minBreak', state.settings.minBreakMinutes)); return;
   }
   const maxMin = hoMaxMinutes();
-  const existing = state.timeEntries.filter(x=>x.date===today && x.mode==='ho').reduce((a,b)=>a+b.netMin,0);
+  const existing = hoNetOnDate(selDate);
   const remain = Math.max(0, maxMin - existing);
   if(remain <= 0){ showError(t('time.locked')); return; }
   let netMin = maxMin;
   if(netMin > remain) netMin = remain;
   const end = fromMin(s + netMin + breakMin);
-  state.timeEntries.push({id:uid('te'), date:today, mode:'ho', start, end, breakMin, netMin, projectId, note});
+  state.timeEntries.push({id:uid('te'), date:selDate, mode:'ho', start, end, breakMin, netMin, projectId, note});
   saveState();
   toast(t('msg.saved'));
   renderView();
@@ -3468,7 +3559,14 @@ function deleteAllData(){
   if(!confirm(t('set.deleteAllConfirm2'))) return;
   rawRemove(STORAGE_KEY);
   state = defaultState();
-  ui = { view:'dashboard', timeTab:'office', calendarMode:'month', calendarCursor: todayStr(), calendarSelected: todayStr(), showWork:true, filterProject:'all', tasksMode:'list', tasksSearch:'', tasksFilterTag:'all', calFilterTag:'all', remFilterTag:'all' };
+  ui = {
+    view:'dashboard', timeTab:'office', timeDate: todayStr(),
+    calendarMode:'month', calendarCursor: todayStr(), calendarSelected: todayStr(),
+    showWork:true, filterProject:'all',
+    tasksMode:'list', tasksSearch:'', tasksFilterTag:'all',
+    calFilterTag:'all', remFilterTag:'all',
+    officeAddNewForDate: null
+  };
   saveState();
   applyTheme();
   $('langLabel').textContent = state.settings.lang.toUpperCase();
@@ -3569,7 +3667,6 @@ document.addEventListener('change', function(e){
   }
 });
 
-/* drag & drop CSV */
 document.addEventListener('dragover', function(e){
   const dz = e.target.closest('#settings-csv-drop');
   if(!dz) return;
