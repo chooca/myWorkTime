@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#3b82f6" id="themeColor">
 <title>myWorkTime</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%232563eb'/><circle cx='32' cy='32' r='22' fill='%23fff'/><line x1='32' y1='32' x2='32' y2='16' stroke='%232563eb' stroke-width='4.4' stroke-linecap='round'/><line x1='32' y1='32' x2='44' y2='32' stroke='%232563eb' stroke-width='4.4' stroke-linecap='round'/><circle cx='32' cy='32' r='3.6' fill='%232563eb'/></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%232563eb'/><circle cx='32' cy='32' r='22' fill='%23fff'/><line x1='32' y1='32' x2='32' y2='16' stroke='%232563eb' stroke-width='4.4' stroke-linecap='round'/><line x1='32' y1='32' x2='44' y2='32' stroke='%232563eb' stroke-width='4.4' stroke-linecap='round'/><circle cx='32' cy='32' r='3.6' fill='%232563eb'/></svg>">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;overflow-x:hidden}
@@ -42,8 +44,8 @@ border-bottom:1px solid var(--border);padding-top:var(--safe-top);
 box-shadow:var(--shadow)}
 .header-inner{height:var(--header-h);display:flex;align-items:center;
 justify-content:space-between;padding:0 12px;max-width:1400px;margin:0 auto;gap:8px}
-.brand{font-weight:800;font-size:17px;letter-spacing:-.02em;display:flex;align-items:center;gap:6px}
-.brand-dot{width:9px;height:9px;border-radius:50%;background:var(--primary)}
+.brand{font-weight:800;font-size:17px;letter-spacing:-.02em;display:flex;align-items:center;gap:7px}
+.brand-clock{flex-shrink:0;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
 .header-actions{display:flex;align-items:center;gap:4px}
 .icon-btn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;
 border-radius:10px;font-size:19px;color:var(--text);transition:background .15s}
@@ -131,7 +133,7 @@ margin-bottom:5px;letter-spacing:.02em}
 padding:11px 12px;border-radius:10px;
 border:1px solid var(--border);background:var(--bg-card);color:var(--text);
 font-size:16px;min-height:44px;transition:border .15s}
-.field input[type=time],.field input[type=date]{min-width:0;max-width:100%}
+.field input[type=time],.field input[type=date],.field input[type=month]{min-width:0;max-width:100%}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);outline:none}
 .field textarea{resize:vertical;min-height:70px;line-height:1.4}
 .field-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -148,7 +150,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--prim
 padding:12px;box-shadow:var(--shadow);position:relative}
 .kpi-label{font-size:11px;font-weight:700;color:var(--text-muted);
 text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;display:flex;align-items:center;gap:5px}
-.kpi-value{font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi-value{font-size:20px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .kpi-value.pos{color:var(--success)}
 .kpi-value.neg{color:var(--danger)}
 .kpi-sub{font-size:11px;color:var(--text-muted);margin-top:2px}
@@ -338,7 +340,16 @@ border-bottom:1px solid var(--border)}
 
 <header class="app-header">
   <div class="header-inner">
-    <div class="brand"><span class="brand-dot"></span><span data-i18n="appName">myWorkTime</span></div>
+    <div class="brand">
+      <svg class="brand-clock" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+        <circle cx="16" cy="16" r="15" fill="var(--primary)"/>
+        <circle cx="16" cy="16" r="11" fill="#fff"/>
+        <line x1="16" y1="16" x2="16" y2="8" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="16" y1="16" x2="22" y2="16" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="16" cy="16" r="1.8" fill="var(--primary)"/>
+      </svg>
+      <span data-i18n="appName">myWorkTime</span>
+    </div>
     <div class="header-actions">
       <button class="icon-btn" data-action="toggle-theme" title="Theme" aria-label="Theme"><span id="themeIcon">🌙</span></button>
       <button class="lang-btn" data-action="toggle-lang" aria-label="Language"><span id="langLabel">DE</span></button>
@@ -517,6 +528,11 @@ const I18N = {
     'set.importOverwrite':'Bestehende überschreiben','set.imported':'%s Einträge importiert',
     'set.importSkipped':'%s Zeilen übersprungen (Wochenende/Feiertag/ungültig)',
     'set.copyDone':'In Zwischenablage kopiert','set.copyFail':'Kopieren fehlgeschlagen',
+    'set.monthExport':'Monatsexport',
+    'set.monthExportMonth':'Monat auswählen',
+    'set.monthExportBtn':'CSV exportieren (Datum;Start;Ende)',
+    'set.monthExportDone':'%s Einträge exportiert',
+    'set.monthExportEmpty':'Keine Einträge in diesem Monat',
     'set.sampleData':'Beispieldaten','set.sampleHint':'Zum Ausprobieren: erzeugt Zeiteinträge für die laufende Woche sowie Beispiel-Aufgaben, Termine und Erinnerungen. Alle Beispieldaten sind markiert und lassen sich gezielt wieder entfernen.',
     'set.loadSample':'Beispieldaten laden','set.deleteSample':'Beispieldaten löschen',
     'set.sampleLoaded':'Beispieldaten geladen','set.sampleDeleted':'Beispieldaten gelöscht',
@@ -530,6 +546,7 @@ const I18N = {
     'warn.sick':'Krankheitstag – nicht buchbar',
     'msg.saved':'Gespeichert','msg.deleted':'Gelöscht','msg.added':'Hinzugefügt',
     'msg.error':'Fehler','msg.noFile':'Keine Datei ausgewählt',
+    'msg.minOneProject':'Mindestens ein Projektthema erforderlich',
     'msg.selftestDone':'Selbsttest abgeschlossen',
     'selftest.storage':'localStorage / Fallback-Speicher',
     'selftest.holiday':'Feiertagsberechnung (Ostern 2024)',
@@ -641,6 +658,11 @@ const I18N = {
     'set.importOverwrite':'Overwrite existing','set.imported':'%s entries imported',
     'set.importSkipped':'%s rows skipped (weekend/holiday/invalid)',
     'set.copyDone':'Copied to clipboard','set.copyFail':'Copy failed',
+    'set.monthExport':'Month export',
+    'set.monthExportMonth':'Select month',
+    'set.monthExportBtn':'Export CSV (date;start;end)',
+    'set.monthExportDone':'%s entries exported',
+    'set.monthExportEmpty':'No entries in this month',
     'set.sampleData':'Sample data','set.sampleHint':'Try it out: creates time entries for the current week plus sample tasks, events and reminders. All sample data is flagged and can be removed selectively.',
     'set.loadSample':'Load sample data','set.deleteSample':'Delete sample data',
     'set.sampleLoaded':'Sample data loaded','set.sampleDeleted':'Sample data deleted',
@@ -654,6 +676,7 @@ const I18N = {
     'warn.sick':'Sick day – not bookable',
     'msg.saved':'Saved','msg.deleted':'Deleted','msg.added':'Added',
     'msg.error':'Error','msg.noFile':'No file selected',
+    'msg.minOneProject':'At least one project topic required',
     'msg.selftestDone':'Self-test complete',
     'selftest.storage':'localStorage / fallback storage',
     'selftest.holiday':'Holiday calculation (Easter 2024)',
@@ -760,7 +783,8 @@ let ui = {
   showWork:true, filterProject:'all',
   tasksMode:'list', tasksSearch:'', tasksFilterTag:'all',
   calFilterTag:'all', remFilterTag:'all',
-  officeAddNewForDate: null
+  officeAddNewForDate: null,
+  exportMonth: null
 };
 
 function defaultState(){
@@ -1145,7 +1169,6 @@ function renderView(){
   if(ui.view === 'time' && ui.timeTab === 'office') updateOfficePreview();
   if(ui.view === 'time' && ui.timeTab === 'ho') updateHoPreview();
   renderNav();
-  // One-time flag reset after render
   ui.officeAddNewForDate = null;
 }
 
@@ -1181,13 +1204,13 @@ function renderDashboard(){
     </div>
     <div class="kpi">
       <div class="kpi-label">${t('dash.today')}</div>
-      <div class="kpi-value">${fmtHoursDec(todayNet)}h</div>
+      <div class="kpi-value">${fmtHM(todayNet)}</div>
       <div class="kpi-sub">${todayEntries.length} ${t('time.entries').toLowerCase()}</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">${t('dash.week')}</div>
-      <div class="kpi-value">${fmtHoursDec(ws.weekNet)}h</div>
-      <div class="kpi-sub">${(ws.weekNet/60).toFixed(1)} / 40 h</div>
+      <div class="kpi-value">${fmtHM(ws.weekNet)}</div>
+      <div class="kpi-sub">${fmtHM(ws.weekNet)} / ${fmtHM(40*60)}</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">${t('dash.vacation')}</div>
@@ -1446,7 +1469,6 @@ function renderHoTab(selDate, isToday){
 
   let html = '';
 
-  /* Existing HO entries info */
   if(hoEntries.length){
     html += `<div class="card" style="padding:10px;background:var(--bg)">
       <div class="field-hint" style="margin:0 0 8px;color:var(--primary);font-weight:600">
@@ -2161,6 +2183,13 @@ function renderReminders(){
 /* ==================== SETTINGS ==================== */
 function renderSettings(){
   const s = state.settings;
+
+  /* default exportMonth */
+  if(!ui.exportMonth){
+    const now = new Date();
+    ui.exportMonth = `${now.getFullYear()}-${pad2(now.getMonth()+1)}`;
+  }
+
   let html = `<h1 class="page-title">${t('set.title')}</h1>
   <p class="page-sub">${t('set.sub')}</p>`;
 
@@ -2234,7 +2263,7 @@ function renderSettings(){
         <span class="legend-dot" style="background:${p.color};width:14px;height:14px;border-radius:4px;flex-shrink:0"></span>
         <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${escapeHtml(projectName(p))}</span>
         <button class="btn btn-sm" data-action="edit-project" data-id="${p.id}">✏️</button>
-        ${p.custom ? `<button class="btn btn-sm" data-action="delete-project" data-id="${p.id}">🗑️</button>` : ''}
+        ${s.projects.length > 1 ? `<button class="btn btn-sm" data-action="delete-project" data-id="${p.id}">🗑️</button>` : ''}
       </div>`).join('')}
     </div>
   </div>`;
@@ -2279,6 +2308,16 @@ function renderSettings(){
       </div>
       <input type="file" id="settings-json-file" accept=".json,application/json" data-input="json-file" hidden>
     </div>
+
+    <div class="settings-section">
+      <h3>${t('set.monthExport')}</h3>
+      <div class="field">
+        <label>${t('set.monthExportMonth')}</label>
+        <input type="month" id="settings-export-month" data-input="settings-export-month" value="${escapeHtml(ui.exportMonth||'')}">
+      </div>
+      <button class="btn btn-block" data-action="export-month-csv">📅 ${t('set.monthExportBtn')}</button>
+    </div>
+
     <div class="settings-section">
       <h3>${t('set.csvImport')}</h3>
       <div class="dropzone" id="settings-csv-drop">${t('set.csvImportHint')}</div>
@@ -2810,6 +2849,30 @@ function exportCSV(){
   downloadBlob(csv, 'myWorkTime_export_'+todayStr()+'.csv', 'text/csv;charset=utf-8');
 }
 
+/* Month export: only date, start, end */
+function exportMonthCSV(){
+  const month = getVal('settings-export-month') || ui.exportMonth;
+  if(!month || !/^\d{4}-\d{2}$/.test(month)){
+    showError(t('msg.error'));
+    return;
+  }
+  const entries = state.timeEntries
+    .filter(e => e.date && e.date.startsWith(month))
+    .sort((a,b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
+  if(!entries.length){
+    toast(t('set.monthExportEmpty'));
+    return;
+  }
+  const header = state.settings.lang === 'en' ? ['Date','Start','End'] : ['Datum','Start','Ende'];
+  const rows = [header.join(';')];
+  entries.forEach(e => {
+    rows.push([e.date, e.start, e.end].join(';'));
+  });
+  const csv = rows.join('\r\n');
+  downloadBlob(csv, 'myWorkTime_'+month+'.csv', 'text/csv;charset=utf-8');
+  toast(tRaw('set.monthExportDone', entries.length));
+}
+
 function downloadBlob(content, filename, mime){
   const blob = new Blob([content], {type: mime});
   const url = URL.createObjectURL(blob);
@@ -3112,11 +3175,16 @@ function handleAction(action, el, e){
       openProjectModal(el.dataset.id);
       break;
     case 'delete-project':
+      if(state.settings.projects.length <= 1){
+        toast(t('msg.minOneProject'));
+        break;
+      }
       if(confirm(t('common.delete')+'?')){
-        state.settings.projects = state.settings.projects.filter(x=>x.id!==el.dataset.id);
+        const delId = el.dataset.id;
+        state.settings.projects = state.settings.projects.filter(x=>x.id!==delId);
         const fallback = state.settings.projects[0] ? state.settings.projects[0].id : null;
         if(fallback){
-          state.timeEntries.forEach(e => { if(e.projectId === el.dataset.id) e.projectId = fallback; });
+          state.timeEntries.forEach(e => { if(e.projectId === delId) e.projectId = fallback; });
         }
         saveState(); renderView();
       }
@@ -3149,6 +3217,9 @@ function handleAction(action, el, e){
       break;
     case 'export-csv':
       exportCSV();
+      break;
+    case 'export-month-csv':
+      exportMonthCSV();
       break;
     case 'export-json':
       exportJSON();
@@ -3237,6 +3308,9 @@ function handleInput(input, el, e){
     case 'settings-carry':
       state.settings.carryOverMinutes = parseInt(el.value,10)||0;
       saveState();
+      break;
+    case 'settings-export-month':
+      ui.exportMonth = el.value;
       break;
     case 'json-file': {
       const f = el.files && el.files[0];
@@ -3565,7 +3639,8 @@ function deleteAllData(){
     showWork:true, filterProject:'all',
     tasksMode:'list', tasksSearch:'', tasksFilterTag:'all',
     calFilterTag:'all', remFilterTag:'all',
-    officeAddNewForDate: null
+    officeAddNewForDate: null,
+    exportMonth: null
   };
   saveState();
   applyTheme();
