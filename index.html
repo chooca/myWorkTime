@@ -11,7 +11,7 @@
 <title>myWorkTime</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="apple-touch-icon" sizes="180x180" id="appleIcon" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" id="appleIcon" href="icon.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;overflow-x:hidden}
@@ -47,7 +47,7 @@ box-shadow:var(--shadow)}
 .header-inner{height:var(--header-h);display:flex;align-items:center;
 justify-content:space-between;padding:0 12px;max-width:1400px;margin:0 auto;gap:8px}
 .brand{font-weight:800;font-size:17px;letter-spacing:-.02em;display:flex;align-items:center;gap:7px}
-.brand-clock{flex-shrink:0;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
+.brand-clock{flex-shrink:0;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.14))}
 .header-actions{display:flex;align-items:center;gap:4px}
 .icon-btn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;
 border-radius:10px;font-size:19px;color:var(--text);transition:background .15s}
@@ -109,6 +109,15 @@ text-transform:uppercase;letter-spacing:.04em}
 .section-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap}
 .section-hd h2{margin:0}
 .section-sub{font-size:12px;color:var(--text-muted);font-weight:500;margin-top:2px}
+
+/* Compact backup nudge (Dashboard) */
+.backup-nudge{display:flex;align-items:center;justify-content:space-between;gap:8px;
+border:1px solid rgba(217,119,6,.45);background:rgba(217,119,6,.07);
+border-radius:9px;padding:5px 7px 5px 10px;margin-bottom:10px;font-size:11px;
+line-height:1.25;color:var(--text)}
+.backup-nudge-msg{min-width:0;display:flex;align-items:center;gap:5px}
+.backup-nudge .btn{min-height:28px;padding:0 8px;font-size:11px;border-radius:7px;
+flex-shrink:0;gap:3px}
 
 /* Buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
@@ -348,12 +357,29 @@ border-bottom:1px solid var(--border)}
 <header class="app-header">
   <div class="header-inner">
     <div class="brand">
-      <svg class="brand-clock" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
-        <circle cx="16" cy="16" r="15" fill="var(--primary)"/>
-        <circle cx="16" cy="16" r="11" fill="#fff"/>
-        <line x1="16" y1="16" x2="16" y2="8" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round"/>
-        <line x1="16" y1="16" x2="22" y2="16" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round"/>
-        <circle cx="16" cy="16" r="1.8" fill="var(--primary)"/>
+      <svg class="brand-clock" viewBox="0 0 64 64" width="24" height="24" aria-hidden="true">
+        <defs>
+          <linearGradient id="bcbg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#3b82f6"/>
+            <stop offset="1" stop-color="#1d4ed8"/>
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="14" fill="url(#bcbg)"/>
+        <circle cx="32" cy="32" r="22" fill="#fff"/>
+        <g fill="#2563eb">
+          <rect x="30.5" y="14" width="3" height="5" rx="1.5"/>
+          <rect x="45" y="30.5" width="5" height="3" rx="1.5"/>
+          <rect x="30.5" y="45" width="3" height="5" rx="1.5"/>
+          <rect x="14" y="30.5" width="5" height="3" rx="1.5"/>
+        </g>
+        <g stroke="#2563eb" stroke-width="3.6" stroke-linecap="round">
+          <line x1="32" y1="32" x2="22.5" y2="26.5"/>
+          <line x1="32" y1="32" x2="42.5" y2="24.5"/>
+        </g>
+        <circle cx="32" cy="32" r="3.6" fill="#2563eb"/>
+        <path d="M 32 10 A 22 22 0 0 1 51 21" fill="none" stroke="#10b981" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="51" cy="21" r="4.5" fill="#10b981"/>
+        <path d="M 49 21 L 50.5 22.5 L 53 20" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
       <span data-i18n="appName">myWorkTime</span>
     </div>
@@ -541,9 +567,9 @@ const I18N = {
     'set.backupHint':'Speichert alle Daten inklusive Einstellungen als JSON-Datei und lädt sie wieder.',
     'set.createBackup':'Backup erstellen','set.loadBackup':'Backup laden','set.copyBackup':'In Zwischenablage',
     'set.lastBackup':'Letztes Backup','set.never':'noch nie','set.backupDone':'Backup erstellt',
-    'set.backupNudgeNever':'⚠ Noch kein Backup erstellt – iOS Safari kann localStorage nach 7 Tagen Inaktivität löschen.',
-    'set.backupNudge':'⚠ Letztes Backup älter als 7 Tage – iOS Safari kann localStorage nach 7 Tagen Inaktivität löschen.',
-    'set.backupNudgeShort':'Backup empfohlen – iOS Safari kann localStorage nach 7 Tagen Inaktivität löschen.',
+    'set.backupNudgeNever':'Noch kein Backup erstellt – iOS Safari löscht localStorage nach 7 Tagen Inaktivität.',
+    'set.backupNudge':'Letztes Backup älter als 7 Tage – iOS Safari löscht localStorage nach 7 Tagen Inaktivität.',
+    'set.backupNudgeShort':'Backup empfohlen (iOS: 7 Tage)',
     'set.csvImportHint':'CSV-Datei hier ablegen oder auswählen. Erkannte Spalten: Datum, Start, Ende, Pause, Projekt, Notiz.',
     'set.importPreview':'Vorschau','set.importSave':'Importieren','set.importNetto':'Netto = Ende − Start − Pause',
     'set.importDuration':'Direkte Dauerübernahme','set.importCap':'Auf HO-Obergrenze kappen',
@@ -691,9 +717,9 @@ const I18N = {
     'set.backupHint':'Saves all data including settings as JSON file and can be loaded back.',
     'set.createBackup':'Create backup','set.loadBackup':'Load backup','set.copyBackup':'To clipboard',
     'set.lastBackup':'Last backup','set.never':'never','set.backupDone':'Backup created',
-    'set.backupNudgeNever':'⚠ No backup created yet – iOS Safari may purge localStorage after 7 days of inactivity.',
-    'set.backupNudge':'⚠ Last backup older than 7 days – iOS Safari may purge localStorage after 7 days of inactivity.',
-    'set.backupNudgeShort':'Backup recommended – iOS Safari may purge localStorage after 7 days of inactivity.',
+    'set.backupNudgeNever':'No backup yet – iOS Safari clears localStorage after 7 days of inactivity.',
+    'set.backupNudge':'Last backup older than 7 days – iOS Safari clears localStorage after 7 days of inactivity.',
+    'set.backupNudgeShort':'Backup recommended (iOS: 7 days)',
     'set.csvImportHint':'Drop CSV file here or select. Recognised columns: Date, Start, End, Break, Project, Note.',
     'set.importPreview':'Preview','set.importSave':'Import','set.importNetto':'Net = End − Start − Break',
     'set.importDuration':'Direct duration','set.importCap':'Cap HO at limit',
@@ -793,8 +819,8 @@ function markBackupNow(){
 }
 function backupNudgeHtml(){
   const n = backupNeedsNudge();
-  if(n === 'never') return `<div class="field-hint" style="margin-top:6px;color:var(--warning);font-weight:600">${t('set.backupNudgeNever')}</div>`;
-  if(n === 'old') return `<div class="field-hint" style="margin-top:6px;color:var(--warning);font-weight:600">${t('set.backupNudge')}</div>`;
+  if(n === 'never') return `<div class="field-hint" style="margin-top:4px;color:var(--warning);font-weight:600;font-size:11px">${t('set.backupNudgeNever')}</div>`;
+  if(n === 'old') return `<div class="field-hint" style="margin-top:4px;color:var(--warning);font-weight:600;font-size:11px">${t('set.backupNudge')}</div>`;
   return '';
 }
 
@@ -1247,49 +1273,74 @@ function applyTheme(){
   if(ic) ic.textContent = state.settings.theme==='dark' ? '☀️' : '🌙';
 }
 
-/* ==================== APPLE TOUCH ICON (PNG via Canvas) ==================== */
+/* ==================== APPLE TOUCH ICON (prefer icon.png, Canvas fallback) ==================== */
 function buildAppleTouchIcon(){
-  try{
-    const size = 180;
-    const c = document.createElement('canvas');
-    c.width = size; c.height = size;
-    const ctx = c.getContext('2d');
-    if(!ctx) return;
-    /* Rounded square background */
-    ctx.fillStyle = '#2563eb';
-    const r = 38;
-    ctx.beginPath();
-    ctx.moveTo(r,0);
-    ctx.lineTo(size-r,0);
-    ctx.quadraticCurveTo(size,0,size,r);
-    ctx.lineTo(size,size-r);
-    ctx.quadraticCurveTo(size,size,size-r,size);
-    ctx.lineTo(r,size);
-    ctx.quadraticCurveTo(0,size,0,size-r);
-    ctx.lineTo(0,r);
-    ctx.quadraticCurveTo(0,0,r,0);
-    ctx.closePath();
-    ctx.fill();
-    /* White clock face */
-    const cx = size/2, cy = size/2, rad = size*0.32;
-    ctx.beginPath();
-    ctx.arc(cx, cy, rad, 0, Math.PI*2);
-    ctx.fillStyle = '#ffffff';
-    ctx.fill();
-    /* Clock hands */
-    ctx.strokeStyle = '#2563eb';
-    ctx.lineWidth = size*0.055;
-    ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - rad*0.62); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + rad*0.62, cy); ctx.stroke();
-    /* Center dot */
-    ctx.beginPath(); ctx.arc(cx, cy, size*0.04, 0, Math.PI*2);
-    ctx.fillStyle = '#2563eb'; ctx.fill();
-    /* Assign as data URL */
-    const url = c.toDataURL('image/png');
-    const link = document.getElementById('appleIcon');
-    if(link) link.setAttribute('href', url);
-  }catch(e){ /* ignore */ }
+  const link = document.getElementById('appleIcon');
+  if(!link) return;
+  const renderFallback = () => {
+    try{
+      const size = 180;
+      const c = document.createElement('canvas');
+      c.width = size; c.height = size;
+      const ctx = c.getContext('2d');
+      if(!ctx) return;
+      /* Blue gradient background */
+      const bg = ctx.createLinearGradient(0, 0, size, size);
+      bg.addColorStop(0, '#3b82f6');
+      bg.addColorStop(1, '#1d4ed8');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, size, size);
+      /* White clock face */
+      const cx = size/2, cy = size/2, rad = size*0.34;
+      ctx.save();
+      ctx.shadowColor = 'rgba(15,23,42,0.25)';
+      ctx.shadowBlur = size*0.05;
+      ctx.shadowOffsetY = size*0.025;
+      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI*2);
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.restore();
+      /* Ticks */
+      ctx.fillStyle = '#2563eb';
+      const tw = size*0.038, th = size*0.065;
+      ctx.beginPath(); ctx.roundRect(cx - tw/2, cy - rad + size*0.06, tw, th, tw/2); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(cx + rad - size*0.125, cy - tw/2, th, tw, tw/2); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(cx - tw/2, cy + rad - size*0.06 - th, tw, th, tw/2); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(cx - rad + size*0.06, cy - tw/2, th, tw, tw/2); ctx.fill();
+      /* Hands (10:10) */
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = size*0.052;
+      ctx.lineCap = 'round';
+      const a1 = -Math.PI * 0.75; /* up-left (10) */
+      const a2 = -Math.PI * 0.25; /* up-right (2) */
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a1)*rad*0.48, cy + Math.sin(a1)*rad*0.48); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a2)*rad*0.58, cy + Math.sin(a2)*rad*0.58); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, size*0.052, 0, Math.PI*2);
+      ctx.fillStyle = '#2563eb'; ctx.fill();
+      /* Green progress arc (12 o'clock to 2 o'clock) */
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = size*0.032;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, -Math.PI/2, -Math.PI/2 + Math.PI/3);
+      ctx.stroke();
+      /* Checkmark badge at arc end */
+      const bx = cx + Math.cos(-Math.PI/2 + Math.PI/3)*rad;
+      const by = cy + Math.sin(-Math.PI/2 + Math.PI/3)*rad;
+      ctx.beginPath(); ctx.arc(bx, by, size*0.06, 0, Math.PI*2);
+      ctx.fillStyle = '#10b981'; ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = size*0.022; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(bx - size*0.025, by);
+      ctx.lineTo(bx - size*0.006, by + size*0.018);
+      ctx.lineTo(bx + size*0.028, by - size*0.018);
+      ctx.stroke();
+      link.setAttribute('href', c.toDataURL('image/png'));
+    }catch(e){ /* ignore */ }
+  };
+  /* If user supplied icon.png, use it; otherwise generate PNG matching icon.svg */
+  const probe = new Image();
+  probe.onerror = renderFallback;
+  probe.src = 'icon.png';
 }
 
 /* ==================== RENDER: NAV ==================== */
@@ -1354,9 +1405,9 @@ function renderDashboard(){
   <p class="page-sub">${t('dash.sub')} · ${formatDateHuman(today)}</p>`;
 
   if(backupNeedsNudge()){
-    html += `<div class="card" style="border-color:var(--warning);background:rgba(217,119,6,.06);padding:10px;font-size:12px;margin-bottom:12px">
-      ⚠ ${escapeHtml(t('set.backupNudgeShort'))}
-      <div style="margin-top:6px"><button class="btn btn-sm" data-action="nav" data-view="settings">⚙ ${t('set.backup')}</button></div>
+    html += `<div class="backup-nudge">
+      <span class="backup-nudge-msg">⚠ ${escapeHtml(t('set.backupNudgeShort'))}</span>
+      <button class="btn" data-action="nav" data-view="settings">⚙ ${t('set.backup')}</button>
     </div>`;
   }
 
@@ -2574,7 +2625,7 @@ function renderSettings(){
         <button class="btn" data-action="copy-json">📋 ${t('set.copyBackup')}</button>
       </div>
       <input type="file" id="settings-json-file" accept=".json,application/json" data-input="json-file" hidden>
-      <div style="margin-top:8px;font-size:12px">
+      <div style="margin-top:6px;font-size:11px">
         <span class="muted">${t('set.lastBackup')}: </span>
         <strong>${state.settings.lastBackupAt ? formatDateTime(state.settings.lastBackupAt) : t('set.never')}</strong>
       </div>
