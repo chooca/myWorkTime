@@ -11,7 +11,7 @@
 <title>myWorkTime</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" id="appleIcon" href="icon.svg">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;overflow-x:hidden}
@@ -255,17 +255,6 @@ position:relative;overflow:hidden;min-height:46px;cursor:pointer}
 .cal-cell.today{border-color:var(--primary);border-width:2px}
 .cal-cell.selected{background:var(--primary-soft)}
 .cal-cell.we{background:var(--bg);opacity:.6}
-/* School holiday: subtle amber tint (only as overlay, doesn't conflict with selected/weekend) */
-.cal-cell.school-holiday::before{
-  content:'';
-  position:absolute; inset:0;
-  background: rgba(245,158,11,.14);
-  border-radius: inherit;
-  pointer-events: none;
-}
-.cal-cell.school-holiday .num,
-.cal-cell.school-holiday .cal-dots{ position: relative; z-index: 1; }
-[data-theme="dark"] .cal-cell.school-holiday::before{ background: rgba(245,158,11,.18); }
 .cal-cell .num{font-weight:700;font-size:12px;line-height:1}
 .cal-dots{display:flex;gap:2px;flex-wrap:wrap}
 .cal-dot{width:5px;height:5px;border-radius:50%}
@@ -431,7 +420,6 @@ const DEFAULT_SETTINGS = {
   lang:'de',theme:'light',
   workLocation:'BE',city:'',
   disabledHolidays:[],
-  showSchoolHolidays:true,
   vacationDays:30,
   netDailyMinutes:480,
   hoMaxNetMinutes:480,
@@ -444,96 +432,6 @@ const DEFAULT_SETTINGS = {
     {id:'h2',tag:'#Projekt',color:'#2563eb'},
     {id:'h3',tag:'#Privat',color:'#059669'}
   ]
-};
-
-/* ==================== SCHOOL HOLIDAYS DATA ====================
- * Format: state -> year -> [[type, from, to], ...]
- * Types: winter | easter | pentecost | summer | autumn | christmas
- * Dates: YYYY-MM-DD. Christmas entries extend into the following year.
- * NOTE: Approximate data based on KMK-published dates for 2024–2026.
- *       Users should verify with their state's official calendar.
- * ============================================================ */
-const SCHOOL_HOLIDAYS_RAW = {
-  BE: {
-    2024: [['winter','2024-02-05','2024-02-10'],['easter','2024-03-25','2024-04-05'],['summer','2024-07-18','2024-08-30'],['autumn','2024-10-21','2024-11-01'],['christmas','2024-12-23','2025-01-01']],
-    2025: [['winter','2025-02-03','2025-02-08'],['easter','2025-04-14','2025-04-25'],['summer','2025-07-24','2025-09-05'],['autumn','2025-10-20','2025-10-31'],['christmas','2025-12-22','2026-01-02']],
-    2026: [['winter','2026-02-02','2026-02-07'],['easter','2026-03-30','2026-04-10'],['summer','2026-07-09','2026-08-21'],['autumn','2026-10-19','2026-10-30'],['christmas','2026-12-23','2027-01-01']]
-  },
-  BW: {
-    2024: [['easter','2024-03-25','2024-04-05'],['pentecost','2024-05-21','2024-05-31'],['summer','2024-07-25','2024-09-07'],['autumn','2024-10-28','2024-11-01'],['christmas','2024-12-23','2025-01-05']],
-    2025: [['easter','2025-04-14','2025-04-25'],['pentecost','2025-06-10','2025-06-20'],['summer','2025-07-31','2025-09-13'],['autumn','2025-10-27','2025-10-31'],['christmas','2025-12-22','2026-01-05']],
-    2026: [['easter','2026-03-30','2026-04-10'],['pentecost','2026-05-26','2026-06-05'],['summer','2026-07-23','2026-09-05'],['autumn','2026-10-26','2026-10-30'],['christmas','2026-12-23','2027-01-04']]
-  },
-  BY: {
-    2024: [['winter','2024-02-12','2024-02-16'],['easter','2024-03-25','2024-04-06'],['pentecost','2024-05-21','2024-06-01'],['summer','2024-07-29','2024-09-09'],['autumn','2024-10-28','2024-11-04'],['christmas','2024-12-23','2025-01-06']],
-    2025: [['winter','2025-03-03','2025-03-07'],['easter','2025-04-14','2025-04-25'],['pentecost','2025-06-10','2025-06-20'],['summer','2025-08-04','2025-09-15'],['autumn','2025-10-27','2025-11-05'],['christmas','2025-12-22','2026-01-05']],
-    2026: [['winter','2026-02-16','2026-02-20'],['easter','2026-03-30','2026-04-10'],['pentecost','2026-05-26','2026-06-05'],['summer','2026-07-27','2026-09-07'],['autumn','2026-11-02','2026-11-06'],['christmas','2026-12-23','2027-01-06']]
-  },
-  BB: {
-    2024: [['winter','2024-02-05','2024-02-10'],['easter','2024-03-25','2024-04-05'],['summer','2024-07-18','2024-08-30'],['autumn','2024-10-21','2024-11-02'],['christmas','2024-12-23','2025-01-01']],
-    2025: [['winter','2025-02-03','2025-02-08'],['easter','2025-04-14','2025-04-25'],['summer','2025-07-24','2025-09-05'],['autumn','2025-10-20','2025-10-31'],['christmas','2025-12-22','2026-01-02']],
-    2026: [['winter','2026-02-02','2026-02-07'],['easter','2026-03-30','2026-04-10'],['summer','2026-07-09','2026-08-21'],['autumn','2026-10-19','2026-10-30'],['christmas','2026-12-23','2027-01-01']]
-  },
-  HB: {
-    2024: [['easter','2024-03-25','2024-04-05'],['summer','2024-06-24','2024-08-02'],['autumn','2024-10-14','2024-10-25'],['christmas','2024-12-23','2025-01-03']],
-    2025: [['easter','2025-04-14','2025-04-25'],['summer','2025-07-07','2025-08-15'],['autumn','2025-10-13','2025-10-24'],['christmas','2025-12-22','2026-01-02']],
-    2026: [['easter','2026-03-30','2026-04-10'],['summer','2026-06-22','2026-07-31'],['autumn','2026-10-12','2026-10-23'],['christmas','2026-12-23','2027-01-01']]
-  },
-  HH: {
-    2024: [['easter','2024-03-25','2024-04-05'],['summer','2024-07-18','2024-08-30'],['autumn','2024-10-21','2024-11-01'],['christmas','2024-12-23','2025-01-03']],
-    2025: [['easter','2025-04-14','2025-04-25'],['summer','2025-07-24','2025-09-05'],['autumn','2025-10-20','2025-10-31'],['christmas','2025-12-22','2026-01-02']],
-    2026: [['easter','2026-03-30','2026-04-10'],['summer','2026-07-09','2026-08-21'],['autumn','2026-10-19','2026-10-30'],['christmas','2026-12-23','2027-01-01']]
-  },
-  HE: {
-    2024: [['easter','2024-03-25','2024-04-05'],['summer','2024-07-15','2024-08-23'],['autumn','2024-10-14','2024-10-25'],['christmas','2024-12-23','2025-01-10']],
-    2025: [['easter','2025-04-14','2025-04-25'],['summer','2025-07-28','2025-09-05'],['autumn','2025-10-13','2025-10-24'],['christmas','2025-12-22','2026-01-09']],
-    2026: [['easter','2026-03-30','2026-04-10'],['summer','2026-07-13','2026-08-21'],['autumn','2026-10-12','2026-10-23'],['christmas','2026-12-23','2027-01-08']]
-  },
-  MV: {
-    2024: [['winter','2024-02-05','2024-02-16'],['easter','2024-03-25','2024-04-03'],['summer','2024-07-22','2024-08-31'],['autumn','2024-10-21','2024-11-01'],['christmas','2024-12-23','2025-01-03']],
-    2025: [['winter','2025-02-03','2025-02-14'],['easter','2025-04-14','2025-04-23'],['summer','2025-07-28','2025-09-06'],['autumn','2025-10-20','2025-10-31'],['christmas','2025-12-22','2026-01-02']],
-    2026: [['winter','2026-02-02','2026-02-13'],['easter','2026-03-30','2026-04-08'],['summer','2026-07-13','2026-08-22'],['autumn','2026-10-19','2026-10-30'],['christmas','2026-12-23','2027-01-01']]
-  },
-  NI: {
-    2024: [['easter','2024-03-18','2024-04-02'],['summer','2024-06-24','2024-08-02'],['autumn','2024-10-14','2024-10-25'],['christmas','2024-12-23','2025-01-03']],
-    2025: [['easter','2025-04-14','2025-04-25'],['summer','2025-07-07','2025-08-15'],['autumn','2025-10-13','2025-10-24'],['christmas','2025-12-22','2026-01-02']],
-    2026: [['easter','2026-03-30','2026-04-10'],['summer','2026-06-22','2026-07-31'],['autumn','2026-10-12','2026-10-23'],['christmas','2026-12-23','2027-01-01']]
-  },
-  NW: {
-    2024: [['easter','2024-03-25','2024-04-06'],['pentecost','2024-05-21','2024-05-21'],['summer','2024-07-08','2024-08-20'],['autumn','2024-10-14','2024-10-26'],['christmas','2024-12-23','2025-01-06']],
-    2025: [['easter','2025-04-14','2025-04-26'],['pentecost','2025-06-10','2025-06-10'],['summer','2025-07-14','2025-08-26'],['autumn','2025-10-13','2025-10-25'],['christmas','2025-12-22','2026-01-05']],
-    2026: [['easter','2026-03-30','2026-04-11'],['pentecost','2026-05-26','2026-05-26'],['summer','2026-07-06','2026-08-18'],['autumn','2026-10-12','2026-10-24'],['christmas','2026-12-23','2027-01-06']]
-  },
-  RP: {
-    2024: [['easter','2024-03-25','2024-04-05'],['summer','2024-07-15','2024-08-23'],['autumn','2024-10-14','2024-10-25'],['christmas','2024-12-23','2025-01-10']],
-    2025: [['easter','2025-04-14','2025-04-25'],['summer','2025-07-28','2025-09-05'],['autumn','2025-10-13','2025-10-24'],['christmas','2025-12-22','2026-01-09']],
-    2026: [['easter','2026-03-30','2026-04-10'],['summer','2026-07-13','2026-08-21'],['autumn','2026-10-12','2026-10-23'],['christmas','2026-12-23','2027-01-08']]
-  },
-  SL: {
-    2024: [['easter','2024-03-25','2024-04-05'],['summer','2024-07-15','2024-08-23'],['autumn','2024-10-14','2024-10-25'],['christmas','2024-12-23','2025-01-03']],
-    2025: [['easter','2025-04-14','2025-04-25'],['summer','2025-07-28','2025-09-05'],['autumn','2025-10-13','2025-10-24'],['christmas','2025-12-22','2026-01-02']],
-    2026: [['easter','2026-03-30','2026-04-10'],['summer','2026-07-13','2026-08-21'],['autumn','2026-10-12','2026-10-23'],['christmas','2026-12-23','2027-01-01']]
-  },
-  SN: {
-    2024: [['winter','2024-02-12','2024-02-23'],['easter','2024-03-28','2024-04-05'],['summer','2024-06-20','2024-08-02'],['autumn','2024-10-07','2024-10-19'],['christmas','2024-12-23','2025-01-03']],
-    2025: [['winter','2025-02-17','2025-02-28'],['easter','2025-04-18','2025-04-25'],['summer','2025-06-26','2025-08-08'],['autumn','2025-10-06','2025-10-18'],['christmas','2025-12-22','2026-01-02']],
-    2026: [['winter','2026-02-09','2026-02-20'],['easter','2026-04-03','2026-04-10'],['summer','2026-06-18','2026-07-31'],['autumn','2026-10-05','2026-10-17'],['christmas','2026-12-23','2027-01-01']]
-  },
-  ST: {
-    2024: [['winter','2024-02-05','2024-02-09'],['easter','2024-03-25','2024-04-05'],['summer','2024-06-24','2024-08-02'],['autumn','2024-10-14','2024-10-25'],['christmas','2024-12-23','2025-01-03']],
-    2025: [['winter','2025-02-03','2025-02-07'],['easter','2025-04-14','2025-04-25'],['summer','2025-07-07','2025-08-15'],['autumn','2025-10-13','2025-10-24'],['christmas','2025-12-22','2026-01-02']],
-    2026: [['winter','2026-02-02','2026-02-06'],['easter','2026-03-30','2026-04-10'],['summer','2026-06-22','2026-07-31'],['autumn','2026-10-12','2026-10-23'],['christmas','2026-12-23','2027-01-01']]
-  },
-  SH: {
-    2024: [['easter','2024-03-25','2024-04-05'],['summer','2024-07-22','2024-08-31'],['autumn','2024-10-21','2024-11-01'],['christmas','2024-12-23','2025-01-06']],
-    2025: [['easter','2025-04-14','2025-04-25'],['summer','2025-07-28','2025-09-06'],['autumn','2025-10-20','2025-10-31'],['christmas','2025-12-22','2026-01-05']],
-    2026: [['easter','2026-03-30','2026-04-10'],['summer','2026-07-13','2026-08-22'],['autumn','2026-10-19','2026-10-30'],['christmas','2026-12-23','2027-01-04']]
-  },
-  TH: {
-    2024: [['winter','2024-02-12','2024-02-16'],['easter','2024-03-25','2024-04-05'],['summer','2024-06-20','2024-08-02'],['autumn','2024-10-07','2024-10-19'],['christmas','2024-12-23','2025-01-03']],
-    2025: [['winter','2025-02-03','2025-02-07'],['easter','2025-04-14','2025-04-25'],['summer','2025-07-07','2025-08-15'],['autumn','2025-10-06','2025-10-18'],['christmas','2025-12-22','2026-01-02']],
-    2026: [['winter','2026-02-02','2026-02-06'],['easter','2026-03-30','2026-04-10'],['summer','2026-06-22','2026-07-31'],['autumn','2026-10-05','2026-10-17'],['christmas','2026-12-23','2027-01-01']]
-  }
 };
 
 /* ==================== I18N ==================== */
@@ -566,6 +464,7 @@ const I18N = {
     'time.title':'Arbeitszeit','time.office':'Büro','time.ho':'Homeoffice',
     'time.weeklyChart':'Wochenstunden','time.entries':'Zeiterfassung',
     'time.last4Weeks':'Letzte 4 Wochen','time.olderHidden':'%s ältere ausgeblendet',
+    'time.showAll':'Alle anzeigen','time.show4Weeks':'Nur 4 Wochen',
     'time.start':'Start','time.end':'Ende','time.pauseMin':'Pause (Min.)',
     'time.addEntry':'Buchung hinzufügen','time.editEntry':'Buchung bearbeiten',
     'time.quickBook':'Schnellbuchung','time.quickBookHint':'Startzeit eingeben – Ende und Pause werden automatisch berechnet.',
@@ -606,9 +505,6 @@ const I18N = {
     'cal.today':'Heute','cal.prev':'Zurück','cal.next':'Weiter',
     'cal.eventsSection':'Termine & Erinnerungen',
     'cal.eventsSub':'Alle anstehenden Termine ab heute',
-    'cal.schoolHoliday':'Schulferien',
-    'school.winter':'Winterferien','school.easter':'Osterferien','school.pentecost':'Pfingstferien',
-    'school.summer':'Sommerferien','school.autumn':'Herbstferien','school.christmas':'Weihnachtsferien',
     'tasks.title':'Aufgaben','tasks.list':'Liste','tasks.kanban':'Kanban',
     'tasks.todo':'Zu erledigen','tasks.doing':'In Arbeit','tasks.done':'Erledigt',
     'tasks.add':'Aufgabe hinzufügen','tasks.edit':'Aufgabe bearbeiten',
@@ -625,8 +521,6 @@ const I18N = {
     'set.cityHint':'z. B. „Augsburg" für Friedensfest oder „Sorben" für Fronleichnam in Sachsen/Thüringen',
     'set.holidays':'Individuelle Feiertage (Checkboxen)',
     'set.holidaysHint':'Regionaltypische Feiertage können hier ab-/anwählt werden.',
-    'set.showSchoolHolidays':'Schulferien im Kalender anzeigen',
-    'set.schoolHolidaysNote':'Ferientermine sind Näherungswerte (2024–2026) – bitte mit dem offiziellen Ferienkalender deines Bundeslandes abgleichen.',
     'set.vacation':'Jahresurlaub (Tage)','set.netDaily':'Netto-Tagessoll (Min.)',
     'set.hoMax':'Homeoffice-Obergrenze (Min.)',
     'set.hoMaxHint':'Harte Obergrenze für manuelle HO-Buchungen pro Tag.',
@@ -663,7 +557,7 @@ const I18N = {
     'set.copyDone':'In Zwischenablage kopiert','set.copyFail':'Kopieren fehlgeschlagen',
     'set.monthExport':'Monatsexport',
     'set.monthExportMonth':'Monat auswählen',
-    'set.monthExportBtn':'CSV exportieren (Datum;Start;Ende)',
+    'set.monthExportBtn':'CSV exportieren (Datum;Start;Ende;Mode)',
     'set.monthExportDone':'%s Einträge exportiert',
     'set.monthExportEmpty':'Keine Einträge in diesem Monat',
     'set.sampleData':'Beispieldaten','set.sampleHint':'Zum Ausprobieren: erzeugt Zeiteinträge für die laufende Woche sowie Beispiel-Aufgaben, Termine und Erinnerungen. Alle Beispieldaten sind markiert und lassen sich gezielt wieder entfernen.',
@@ -720,6 +614,7 @@ const I18N = {
     'time.title':'Work Time','time.office':'Office','time.ho':'Home office',
     'time.weeklyChart':'Weekly hours','time.entries':'Time entries',
     'time.last4Weeks':'Last 4 weeks','time.olderHidden':'%s older hidden',
+    'time.showAll':'Show all','time.show4Weeks':'Last 4 weeks only',
     'time.start':'Start','time.end':'End','time.pauseMin':'Break (min)',
     'time.addEntry':'Add entry','time.editEntry':'Edit entry',
     'time.quickBook':'Quick booking','time.quickBookHint':'Enter start time – end and break are calculated automatically.',
@@ -760,9 +655,6 @@ const I18N = {
     'cal.today':'Today','cal.prev':'Prev','cal.next':'Next',
     'cal.eventsSection':'Events & reminders',
     'cal.eventsSub':'All upcoming events from today',
-    'cal.schoolHoliday':'School holidays',
-    'school.winter':'Winter break','school.easter':'Easter break','school.pentecost':'Pentecost break',
-    'school.summer':'Summer break','school.autumn':'Autumn break','school.christmas':'Christmas break',
     'tasks.title':'Tasks','tasks.list':'List','tasks.kanban':'Kanban',
     'tasks.todo':'To do','tasks.doing':'Doing','tasks.done':'Done',
     'tasks.add':'Add task','tasks.edit':'Edit task',
@@ -779,8 +671,6 @@ const I18N = {
     'set.cityHint':'e.g. "Augsburg" for Peace Festival or "Sorbs" for Corpus Christi in Saxony/Thuringia',
     'set.holidays':'Custom holidays (checkboxes)',
     'set.holidaysHint':'Region-specific holidays can be toggled here.',
-    'set.showSchoolHolidays':'Show school holidays in calendar',
-    'set.schoolHolidaysNote':'School holiday dates are approximate (2024–2026) – please verify with your state\'s official calendar.',
     'set.vacation':'Annual vacation (days)','set.netDaily':'Net daily target (min)',
     'set.hoMax':'Home office max (min)',
     'set.hoMaxHint':'Hard cap for manual HO bookings per day.',
@@ -817,7 +707,7 @@ const I18N = {
     'set.copyDone':'Copied to clipboard','set.copyFail':'Copy failed',
     'set.monthExport':'Month export',
     'set.monthExportMonth':'Select month',
-    'set.monthExportBtn':'Export CSV (date;start;end)',
+    'set.monthExportBtn':'Export CSV (date;start;end;mode)',
     'set.monthExportDone':'%s entries exported',
     'set.monthExportEmpty':'No entries in this month',
     'set.sampleData':'Sample data','set.sampleHint':'Try it out: creates time entries for the current week plus sample tasks, events and reminders. All sample data is flagged and can be removed selectively.',
@@ -882,7 +772,16 @@ function formatDateTime(ts){
   const d = new Date(ts);
   return `${pad2(d.getDate())}.${pad2(d.getMonth()+1)}.${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 }
+function hasAnyUserData(){
+  if(!state) return false;
+  return (state.timeEntries && state.timeEntries.length > 0) ||
+         (state.tasks && state.tasks.length > 0) ||
+         (state.events && state.events.length > 0) ||
+         (state.reminders && state.reminders.length > 0) ||
+         (state.absences && state.absences.length > 0);
+}
 function backupNeedsNudge(){
+  if(!hasAnyUserData()) return null;
   const ts = state.settings.lastBackupAt;
   if(!ts) return 'never';
   if(Date.now() - ts > 7*24*3600*1000) return 'old';
@@ -970,7 +869,8 @@ let ui = {
   tasksMode:'list', tasksSearch:'', tasksFilterTag:'all',
   calFilterTag:'all', remFilterTag:'all',
   officeAddNewForDate: null,
-  exportMonth: null
+  exportMonth: null,
+  showAllEntries: false
 };
 
 function defaultState(){
@@ -1186,25 +1086,6 @@ function isNonWorkingDay(dateYmd){
   return false;
 }
 
-/* ==================== SCHOOL HOLIDAY HELPERS ==================== */
-function getSchoolHolidayOn(dateYmd){
-  if(!state.settings.showSchoolHolidays) return null;
-  const loc = state.settings.workLocation;
-  const data = SCHOOL_HOLIDAYS_RAW[loc];
-  if(!data) return null;
-  const dateYear = parseYMD(dateYmd).y;
-  for(const y of [dateYear - 1, dateYear]){
-    const list = data[y];
-    if(!list) continue;
-    for(const [type, from, to] of list){
-      if(dateYmd >= from && dateYmd <= to){
-        return {type, from, to};
-      }
-    }
-  }
-  return null;
-}
-
 /* ==================== PROJECT HELPERS ==================== */
 function projectName(p){
   if(!p) return '';
@@ -1364,6 +1245,51 @@ function applyTheme(){
   if(tc) tc.setAttribute('content', state.settings.theme==='dark' ? '#151a22' : '#3b82f6');
   const ic = $('themeIcon');
   if(ic) ic.textContent = state.settings.theme==='dark' ? '☀️' : '🌙';
+}
+
+/* ==================== APPLE TOUCH ICON (PNG via Canvas) ==================== */
+function buildAppleTouchIcon(){
+  try{
+    const size = 180;
+    const c = document.createElement('canvas');
+    c.width = size; c.height = size;
+    const ctx = c.getContext('2d');
+    if(!ctx) return;
+    /* Rounded square background */
+    ctx.fillStyle = '#2563eb';
+    const r = 38;
+    ctx.beginPath();
+    ctx.moveTo(r,0);
+    ctx.lineTo(size-r,0);
+    ctx.quadraticCurveTo(size,0,size,r);
+    ctx.lineTo(size,size-r);
+    ctx.quadraticCurveTo(size,size,size-r,size);
+    ctx.lineTo(r,size);
+    ctx.quadraticCurveTo(0,size,0,size-r);
+    ctx.lineTo(0,r);
+    ctx.quadraticCurveTo(0,0,r,0);
+    ctx.closePath();
+    ctx.fill();
+    /* White clock face */
+    const cx = size/2, cy = size/2, rad = size*0.32;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad, 0, Math.PI*2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    /* Clock hands */
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = size*0.055;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - rad*0.62); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + rad*0.62, cy); ctx.stroke();
+    /* Center dot */
+    ctx.beginPath(); ctx.arc(cx, cy, size*0.04, 0, Math.PI*2);
+    ctx.fillStyle = '#2563eb'; ctx.fill();
+    /* Assign as data URL */
+    const url = c.toDataURL('image/png');
+    const link = document.getElementById('appleIcon');
+    if(link) link.setAttribute('href', url);
+  }catch(e){ /* ignore */ }
 }
 
 /* ==================== RENDER: NAV ==================== */
@@ -1575,14 +1501,7 @@ function renderDayEventsList(dateYmd){
   const rems = state.reminders.filter(r=>r.date===dateYmd && !r.done);
   const abs = state.absences.filter(a => (a.date===dateYmd || (a.dateTo && dateYmd>=a.date && dateYmd<=a.dateTo)));
   const entries = state.timeEntries.filter(e=>e.date===dateYmd);
-  const sh = getSchoolHolidayOn(dateYmd);
   let html = '';
-  if(sh){
-    html += `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13px">
-      <span class="cal-dot" style="width:8px;height:8px;background:rgba(245,158,11,.85)"></span>
-      <span>🏫 ${escapeHtml(t('school.'+sh.type))}</span>
-    </div>`;
-  }
   if(abs.length){
     html += abs.map(a => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13px">
       <span class="cal-dot" style="width:8px;height:8px;background:var(--${a.type==='sick'?'sick':'vacation'})"></span>
@@ -1807,10 +1726,23 @@ function quickAddRemaining(mode){
   }
   if(net <= 0){ showError(t('quick.alreadyFull')); return; }
 
-  const breakMin = state.settings.minBreakMinutes;
-  const startStr = nowRoundedTo5();
-  const startMin = toMin(startStr);
-  const endStr = fromMin(startMin + net + breakMin);
+  /* Pause nur noch so viel, wie die Mindestpause insgesamt fehlt */
+  const minBreak = state.settings.minBreakMinutes;
+  const totalBreakToday = entries.reduce((s,e) => s + e.breakMin, 0);
+  const breakMin = Math.max(0, minBreak - totalBreakToday);
+
+  /* Start = max( jetzt , spätestes Ende aller bestehenden Einträge heute ) */
+  let startMin = toMin(nowRoundedTo5());
+  if(startMin == null) startMin = 0;
+  entries.forEach(e => {
+    const em = toMin(e.end);
+    if(em != null && em > startMin) startMin = em;
+  });
+  if(startMin >= 24*60){ showError(t('msg.error')); return; }
+
+  const endMin = startMin + net + breakMin;
+  const startStr = fromMin(startMin);
+  const endStr = fromMin(endMin);
   const std = getStandardProject();
 
   state.timeEntries.push({
@@ -1942,23 +1874,38 @@ function renderProjectOptions(selectedId){
 function renderEntriesTable(){
   const cutoff = addDays(todayStr(), -28);
   const totalAll = state.timeEntries.length;
-  let entries = state.timeEntries.filter(e => e.date >= cutoff);
-  const hiddenOld = totalAll - entries.length;
+  let entries = ui.showAllEntries
+    ? state.timeEntries.slice()
+    : state.timeEntries.filter(e => e.date >= cutoff);
+  const hiddenOld = ui.showAllEntries ? 0 : totalAll - entries.length;
   if(ui.filterProject !== 'all'){
     entries = entries.filter(e=>e.projectId===ui.filterProject);
   }
   entries.sort((a,b)=> b.date.localeCompare(a.date) || b.start.localeCompare(a.start));
 
+  let subtitle;
+  if(ui.showAllEntries){
+    subtitle = totalAll + ' ' + t('time.entries').toLowerCase();
+  } else {
+    subtitle = t('time.last4Weeks');
+    if(hiddenOld) subtitle += ' · ' + tRaw('time.olderHidden', hiddenOld);
+  }
+
   let html = `<div class="card">
     <div class="section-hd">
       <div>
         <h2>${t('time.entries')}</h2>
-        <div class="section-sub">${t('time.last4Weeks')}${hiddenOld ? ' · ' + escapeHtml(tRaw('time.olderHidden', hiddenOld)) : ''}</div>
+        <div class="section-sub">${escapeHtml(subtitle)}</div>
       </div>
-      <select id="time-filter-project" data-input="filter-project" style="width:auto;min-height:36px;padding:6px 10px;font-size:13px">
-        <option value="all">${t('common.all')}</option>
-        ${state.settings.projects.map(p=>`<option value="${p.id}" ${ui.filterProject===p.id?'selected':''}>${escapeHtml(projectName(p))}</option>`).join('')}
-      </select>
+      <div class="gap-8">
+        <button class="btn btn-sm" data-action="time-toggle-all-entries">
+          ${ui.showAllEntries ? t('time.show4Weeks') : t('time.showAll')}
+        </button>
+        <select id="time-filter-project" data-input="filter-project" style="width:auto;min-height:36px;padding:6px 10px;font-size:13px">
+          <option value="all">${t('common.all')}</option>
+          ${state.settings.projects.map(p=>`<option value="${p.id}" ${ui.filterProject===p.id?'selected':''}>${escapeHtml(projectName(p))}</option>`).join('')}
+        </select>
+      </div>
     </div>`;
 
   if(!entries.length){
@@ -2251,7 +2198,6 @@ function renderCalendarMonth(){
     const we = isWeekend(curD);
     const isToday = curD === today;
     const isSel = curD === ui.calendarSelected;
-    const sh = getSchoolHolidayOn(curD);
     const dots = [];
     if(ui.showWork){
       const entries = state.timeEntries.filter(e=>e.date===curD);
@@ -2265,7 +2211,7 @@ function renderCalendarMonth(){
     const hol = getHolidaysForYear(parseYMD(curD).y).find(h=>h.date===curD);
     if(hol) dots.push('var(--vacation)');
 
-    html += `<div class="cal-cell ${inMonth?'':'other-month'} ${we?'we':''} ${isToday?'today':''} ${isSel?'selected':''} ${sh?'school-holiday':''}"
+    html += `<div class="cal-cell ${inMonth?'':'other-month'} ${we?'we':''} ${isToday?'today':''} ${isSel?'selected':''}"
       data-action="cal-select" data-date="${curD}">
       <span class="num">${parseYMD(curD).d}</span>
       <div class="cal-dots">${dots.map(c=>`<span class="cal-dot" style="background:${c}"></span>`).join('')}</div>
@@ -2299,7 +2245,6 @@ function renderCalendarWeek(){
     const d = addDays(ws, i);
     const we = isWeekend(d);
     const isToday = d === todayStr();
-    const sh = getSchoolHolidayOn(d);
     const dots = [];
     if(ui.showWork){
       const entries = state.timeEntries.filter(e=>e.date===d);
@@ -2312,7 +2257,7 @@ function renderCalendarWeek(){
     if(getAbsenceTypeOn(d) === 'sick') dots.push('var(--sick)');
     const hol = getHolidaysForYear(parseYMD(d).y).find(h=>h.date===d);
     if(hol) dots.push('var(--vacation)');
-    html += `<div class="cal-cell ${we?'we':''} ${isToday?'today':''} ${d===ui.calendarSelected?'selected':''} ${sh?'school-holiday':''}"
+    html += `<div class="cal-cell ${we?'we':''} ${isToday?'today':''} ${d===ui.calendarSelected?'selected':''}"
       data-action="cal-select" data-date="${d}">
       <span class="num">${parseYMD(d).d}</span>
       <div class="cal-dots">${dots.map(c=>`<span class="cal-dot" style="background:${c}"></span>`).join('')}</div>
@@ -2337,7 +2282,6 @@ function renderCalendarDay(){
 }
 
 function renderCalendarLegend(){
-  const schoolVisible = state.settings.showSchoolHolidays && SCHOOL_HOLIDAYS_RAW[state.settings.workLocation];
   return `<div class="legend">
     <div class="legend-item"><div class="legend-dot" style="background:var(--office)"></div>${t('time.office')}</div>
     <div class="legend-item"><div class="legend-dot" style="background:var(--ho)"></div>${t('time.ho')}</div>
@@ -2345,7 +2289,6 @@ function renderCalendarLegend(){
     <div class="legend-item"><div class="legend-dot" style="background:var(--reminder)"></div>${t('rem.title')}</div>
     <div class="legend-item"><div class="legend-dot" style="background:var(--vacation)"></div>${t('abs.vacation')}</div>
     <div class="legend-item"><div class="legend-dot" style="background:var(--sick)"></div>${t('abs.sick')}</div>
-    ${schoolVisible ? `<div class="legend-item"><div class="legend-dot" style="background:rgba(245,158,11,.85)"></div>${t('cal.schoolHoliday')}</div>` : ''}
   </div>`;
 }
 
@@ -2526,13 +2469,6 @@ function renderSettings(){
         <label>${t('set.city')}</label>
         <input type="text" id="settings-city" data-input="settings-city" value="${escapeHtml(s.city||'')}" placeholder="z. B. Augsburg">
         <div class="field-hint">${t('set.cityHint')}</div>
-      </div>
-      <div class="field" style="margin-bottom:0">
-        <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--text);cursor:pointer">
-          <input type="checkbox" data-input="settings-school-holidays" ${s.showSchoolHolidays?'checked':''}>
-          <span>${t('set.showSchoolHolidays')}</span>
-        </label>
-        <div class="field-hint">${t('set.schoolHolidaysNote')}</div>
       </div>
     </div>`;
 
@@ -3222,10 +3158,14 @@ function exportMonthCSV(){
     toast(t('set.monthExportEmpty'));
     return;
   }
-  const header = state.settings.lang === 'en' ? ['Date','Start','End'] : ['Datum','Start','Ende'];
+  const en = state.settings.lang === 'en';
+  const header = en ? ['Date','Start','End','Mode'] : ['Datum','Start','Ende','Mode'];
   const rows = [header.join(';')];
   entries.forEach(e => {
-    rows.push([e.date, e.start, e.end].join(';'));
+    const mode = e.mode === 'ho'
+      ? (en ? 'Home office' : 'Homeoffice')
+      : (en ? 'Office' : 'Büro');
+    rows.push([e.date, e.start, e.end, mode].join(';'));
   });
   const csv = '\uFEFF' + rows.join('\r\n');
   downloadBlob(csv, 'myWorkTime_'+month+'.csv', 'text/csv;charset=utf-8');
@@ -3489,6 +3429,7 @@ function handleAction(action, el, e){
       state.settings.lang = state.settings.lang==='de'?'en':'de';
       saveState();
       $('langLabel').textContent = state.settings.lang.toUpperCase();
+      document.documentElement.lang = state.settings.lang;
       renderView();
       break;
     case 'dismiss-error':
@@ -3503,6 +3444,10 @@ function handleAction(action, el, e){
       break;
     case 'time-date-today':
       ui.timeDate = todayStr();
+      renderView();
+      break;
+    case 'time-toggle-all-entries':
+      ui.showAllEntries = !ui.showAllEntries;
       renderView();
       break;
     case 'office-add-new':
@@ -3743,11 +3688,6 @@ function handleInput(input, el, e){
     case 'settings-city':
       state.settings.city = el.value;
       saveState();
-      break;
-    case 'settings-school-holidays':
-      state.settings.showSchoolHolidays = el.checked;
-      saveState();
-      renderView();
       break;
     case 'settings-vacation':
       state.settings.vacationDays = parseInt(el.value,10)||0;
@@ -4042,7 +3982,8 @@ function deleteAllData(){
     tasksMode:'list', tasksSearch:'', tasksFilterTag:'all',
     calFilterTag:'all', remFilterTag:'all',
     officeAddNewForDate: null,
-    exportMonth: null
+    exportMonth: null,
+    showAllEntries: false
   };
   saveState();
   applyTheme();
@@ -4180,6 +4121,8 @@ function init(){
   applyTheme();
   $('langLabel').textContent = (state.settings.lang||'de').toUpperCase();
   document.documentElement.lang = state.settings.lang || 'de';
+
+  buildAppleTouchIcon();
 
   const hash = (location.hash || '').replace(/^#/, '');
   if(hash && VIEWS[hash]) ui.view = hash;
