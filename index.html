@@ -125,7 +125,7 @@ transition:all .15s;white-space:nowrap}
 .btn-row{display:flex;gap:8px;flex-wrap:wrap}
 .btn-icon-only{width:44px;padding:0}
 
-/* Forms – FIX: iOS native time/date control + bottom alignment in grids */
+/* Forms – iOS native time/date fix + bottom alignment */
 .field{margin-bottom:12px}
 .field label{display:block;font-size:12px;font-weight:700;color:var(--text-muted);
 margin-bottom:5px;letter-spacing:.02em;line-height:1.25}
@@ -217,17 +217,6 @@ font-weight:700;text-transform:uppercase;letter-spacing:.03em}
 .badge-p3{background:var(--text-muted);color:#fff}
 .badge-done{background:var(--success);color:#fff}
 
-/* Timer box */
-.timer-box{background:var(--bg-card);border:1px solid var(--border);
-border-radius:var(--radius);padding:14px;text-align:center;margin-bottom:12px}
-.timer-display{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;
-letter-spacing:-.03em;line-height:1.1;margin:6px 0}
-.timer-display.warn{color:var(--warning)}
-.timer-display.done{color:var(--success)}
-.timer-label{font-size:12px;font-weight:700;color:var(--text-muted);
-text-transform:uppercase;letter-spacing:.05em}
-.timer-meta{font-size:12px;color:var(--text-muted);margin-top:4px}
-
 /* Bars (weekly chart) */
 .bars{display:flex;align-items:flex-end;gap:6px;height:130px;padding:10px 0 0;
 border-bottom:1px solid var(--border);position:relative}
@@ -282,6 +271,8 @@ padding:10px;margin-bottom:8px;cursor:pointer;transition:box-shadow .15s}
 .task-title{font-weight:600;font-size:14px;margin-bottom:4px}
 .task-meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11px;
 color:var(--text-muted)}
+.task-del-btn{min-height:28px!important;padding:0 8px!important;font-size:12px!important;
+margin-left:auto}
 
 /* Misc */
 .empty{text-align:center;padding:26px 14px;color:var(--text-muted);font-size:13px}
@@ -431,6 +422,7 @@ const DEFAULT_SETTINGS = {
   hoMaxNetMinutes:480,
   minBreakMinutes:20,
   carryOverMinutes:0,
+  lastBackupAt:null,
   projects:JSON.parse(JSON.stringify(DEFAULT_PROJECTS)),
   hashtags:[
     {id:'h1',tag:'#Wichtig',color:'#dc2626'},
@@ -468,6 +460,7 @@ const I18N = {
     'dash.toTasks':'Alle Aufgaben','dash.toReminders':'Alle Erinnerungen',
     'time.title':'Arbeitszeit','time.office':'Büro','time.ho':'Homeoffice',
     'time.weeklyChart':'Wochenstunden','time.entries':'Zeiterfassung',
+    'time.last4Weeks':'Letzte 4 Wochen','time.olderHidden':'%s ältere ausgeblendet',
     'time.start':'Start','time.end':'Ende','time.pauseMin':'Pause (Min.)',
     'time.addEntry':'Buchung hinzufügen','time.editEntry':'Buchung bearbeiten',
     'time.timer':'Live-Timer','time.timerStart':'Timer starten','time.timerPause':'Pause',
@@ -476,8 +469,8 @@ const I18N = {
     'time.noEntries':'Noch keine Zeiteinträge','time.hoursWorked':'Gearbeitet',
     'time.remaining':'Restkontingent','time.capped':'Auf Restkontingent gekappt',
     'time.warn745':'Warnung: 7h 45m erreicht – baldiges automatisches Speichern.',
-    'time.limitReached':'Netto-Obergrenze erreicht – Timer automatisch gestoppt und gespeichert.',
-    'time.locked':'Timer heute bereits abgeschlossen (Obergrenze erreicht).',
+    'time.limitReached':'Netto-Obergrenze erreicht.',
+    'time.locked':'Obergrenze erreicht – heute keine weitere HO-Buchung möglich.',
     'time.minBreak':'Pause unter Mindestpause (%s Min.) – bitte anpassen.',
     'time.weekend':'Wochenende – keine Arbeitszeit möglich.',
     'time.absenceBlock':'Arbeitsfrei (%s) – keine Buchung möglich.',
@@ -485,7 +478,6 @@ const I18N = {
     'time.hoOverflow':'Homeoffice-Obergrenze überschritten',
     'time.todayIs':'Heutiges Datum','time.workDate':'Arbeitsdatum',
     'time.pastDate':'Nachträgliche Buchung für vergangenes Datum',
-    'time.timerOnlyToday':'Der Live-Timer ist nur für heute verfügbar – nutze die Schnellbuchung für vergangene Tage.',
     'time.loadedFromDay':'Bestehende Buchung geladen – Speichern aktualisiert sie.',
     'time.multipleOnDay':'%s Buchungen vorhanden – Speichern fügt eine neue hinzu.',
     'time.addNewEntry':'Neue Buchung hinzufügen',
@@ -509,6 +501,7 @@ const I18N = {
     'tasks.title':'Aufgaben','tasks.list':'Liste','tasks.kanban':'Kanban',
     'tasks.todo':'Zu erledigen','tasks.doing':'In Arbeit','tasks.done':'Erledigt',
     'tasks.add':'Aufgabe hinzufügen','tasks.edit':'Aufgabe bearbeiten',
+    'tasks.deleteConfirm':'Aufgabe löschen?',
     'tasks.priority':'Priorität','tasks.due':'Fällig','tasks.noTasks':'Keine Aufgaben',
     'tasks.search':'Suchen…','tasks.notePlaceholder':'Mehrzeilige Notiz…',
     'tasks.p1':'Hoch','tasks.p2':'Mittel','tasks.p3':'Niedrig',
@@ -523,10 +516,12 @@ const I18N = {
     'set.holidaysHint':'Regionaltypische Feiertage können hier ab-/anwählt werden.',
     'set.vacation':'Jahresurlaub (Tage)','set.netDaily':'Netto-Tagessoll (Min.)',
     'set.hoMax':'Homeoffice-Obergrenze (Min.)',
-    'set.hoMaxHint':'Harte Obergrenze für den HO-Timer und manuelle HO-Buchungen pro Tag.',
+    'set.hoMaxHint':'Harte Obergrenze für manuelle HO-Buchungen pro Tag.',
     'set.minBreak':'Mindestpause (Min.)','set.carry':'Übertrag Vorjahr (Min.)',
     'set.projects':'Projektthemen','set.addProject':'Projekt hinzufügen',
     'set.projectName':'Projektname','set.projectNameEn':'Projektname (EN, optional)',
+    'set.standardProject':'Standard',
+    'set.standardProjectHint':'Das Standard-Projekt kann umbenannt, aber nicht gelöscht werden.',
     'set.hashtags':'Hashtags (#)','set.addHashtag':'Hashtag hinzufügen','set.hashtagName':'Schlagwort',
     'set.selftest':'Selbsttest','set.selftestBtn':'Selbsttest ausführen',
     'set.danger':'Gefahrenbereich','set.deleteAll':'Alle Daten löschen',
@@ -535,6 +530,13 @@ const I18N = {
     'set.dataManagement':'Datenverwaltung','set.csvImport':'CSV-Import','set.csvExport':'CSV-Export',
     'set.jsonExport':'JSON-Backup exportieren','set.jsonImport':'JSON-Backup importieren',
     'set.jsonCopy':'In Zwischenablage kopieren',
+    'set.backup':'Backup',
+    'set.backupHint':'Speichert alle Daten inklusive Einstellungen als JSON-Datei und lädt sie wieder.',
+    'set.createBackup':'Backup erstellen','set.loadBackup':'Backup laden','set.copyBackup':'In Zwischenablage',
+    'set.lastBackup':'Letztes Backup','set.never':'noch nie','set.backupDone':'Backup erstellt',
+    'set.backupNudgeNever':'⚠ Noch kein Backup erstellt – iOS Safari kann localStorage nach 7 Tagen Inaktivität löschen.',
+    'set.backupNudge':'⚠ Letztes Backup älter als 7 Tage – iOS Safari kann localStorage nach 7 Tagen Inaktivität löschen.',
+    'set.backupNudgeShort':'Backup empfohlen – iOS Safari kann localStorage nach 7 Tagen Inaktivität löschen.',
     'set.csvImportHint':'CSV-Datei hier ablegen oder auswählen. Erkannte Spalten: Datum, Start, Ende, Pause, Projekt, Notiz.',
     'set.importPreview':'Vorschau','set.importSave':'Importieren','set.importNetto':'Netto = Ende − Start − Pause',
     'set.importDuration':'Direkte Dauerübernahme','set.importCap':'Auf HO-Obergrenze kappen',
@@ -560,6 +562,7 @@ const I18N = {
     'msg.saved':'Gespeichert','msg.deleted':'Gelöscht','msg.added':'Hinzugefügt',
     'msg.error':'Fehler','msg.noFile':'Keine Datei ausgewählt',
     'msg.minOneProject':'Mindestens ein Projektthema erforderlich',
+    'msg.standardNotDeletable':'Standard-Projekt kann nicht gelöscht werden',
     'msg.selftestDone':'Selbsttest abgeschlossen',
     'selftest.storage':'localStorage / Fallback-Speicher',
     'selftest.holiday':'Feiertagsberechnung (Ostern 2024)',
@@ -598,6 +601,7 @@ const I18N = {
     'dash.toTasks':'All tasks','dash.toReminders':'All reminders',
     'time.title':'Work Time','time.office':'Office','time.ho':'Home office',
     'time.weeklyChart':'Weekly hours','time.entries':'Time entries',
+    'time.last4Weeks':'Last 4 weeks','time.olderHidden':'%s older hidden',
     'time.start':'Start','time.end':'End','time.pauseMin':'Break (min)',
     'time.addEntry':'Add entry','time.editEntry':'Edit entry',
     'time.timer':'Live timer','time.timerStart':'Start timer','time.timerPause':'Pause',
@@ -605,9 +609,9 @@ const I18N = {
     'time.quickBook':'Quick booking','time.quickBookHint':'Enter start time – end and break are calculated automatically.',
     'time.noEntries':'No time entries yet','time.hoursWorked':'Worked',
     'time.remaining':'Remaining','time.capped':'Capped to remaining',
-    'time.warn745':'Warning: 7h 45m reached – auto-save soon.',
-    'time.limitReached':'Net limit reached – timer stopped and saved.',
-    'time.locked':'Timer already completed today (limit reached).',
+    'time.warn745':'Warning: 7h 45m reached.',
+    'time.limitReached':'Net limit reached.',
+    'time.locked':'Limit reached – no further HO booking today.',
     'time.minBreak':'Break below minimum (%s min) – please adjust.',
     'time.weekend':'Weekend – no work time possible.',
     'time.absenceBlock':'Non-working day (%s) – no entry possible.',
@@ -615,7 +619,6 @@ const I18N = {
     'time.hoOverflow':'Home office limit exceeded',
     'time.todayIs':"Today's date",'time.workDate':'Work date',
     'time.pastDate':'Retroactive booking for a past date',
-    'time.timerOnlyToday':'The live timer is only available for today – use quick booking for past days.',
     'time.loadedFromDay':'Existing entry loaded – saving updates it.',
     'time.multipleOnDay':'%s entries present – saving adds a new one.',
     'time.addNewEntry':'Add new entry',
@@ -639,6 +642,7 @@ const I18N = {
     'tasks.title':'Tasks','tasks.list':'List','tasks.kanban':'Kanban',
     'tasks.todo':'To do','tasks.doing':'Doing','tasks.done':'Done',
     'tasks.add':'Add task','tasks.edit':'Edit task',
+    'tasks.deleteConfirm':'Delete task?',
     'tasks.priority':'Priority','tasks.due':'Due','tasks.noTasks':'No tasks',
     'tasks.search':'Search…','tasks.notePlaceholder':'Multi-line note…',
     'tasks.p1':'High','tasks.p2':'Medium','tasks.p3':'Low',
@@ -653,10 +657,12 @@ const I18N = {
     'set.holidaysHint':'Region-specific holidays can be toggled here.',
     'set.vacation':'Annual vacation (days)','set.netDaily':'Net daily target (min)',
     'set.hoMax':'Home office max (min)',
-    'set.hoMaxHint':'Hard cap for the HO timer and manual HO bookings per day.',
+    'set.hoMaxHint':'Hard cap for manual HO bookings per day.',
     'set.minBreak':'Minimum break (min)','set.carry':'Carry-over (min)',
     'set.projects':'Project topics','set.addProject':'Add project',
     'set.projectName':'Project name','set.projectNameEn':'Project name (EN, optional)',
+    'set.standardProject':'Default',
+    'set.standardProjectHint':'The default project can be renamed but not deleted.',
     'set.hashtags':'Hashtags (#)','set.addHashtag':'Add hashtag','set.hashtagName':'Tag',
     'set.selftest':'Self-test','set.selftestBtn':'Run self-test',
     'set.danger':'Danger zone','set.deleteAll':'Delete all data',
@@ -665,6 +671,13 @@ const I18N = {
     'set.dataManagement':'Data management','set.csvImport':'CSV import','set.csvExport':'CSV export',
     'set.jsonExport':'Export JSON backup','set.jsonImport':'Import JSON backup',
     'set.jsonCopy':'Copy to clipboard',
+    'set.backup':'Backup',
+    'set.backupHint':'Saves all data including settings as JSON file and can be loaded back.',
+    'set.createBackup':'Create backup','set.loadBackup':'Load backup','set.copyBackup':'To clipboard',
+    'set.lastBackup':'Last backup','set.never':'never','set.backupDone':'Backup created',
+    'set.backupNudgeNever':'⚠ No backup created yet – iOS Safari may purge localStorage after 7 days of inactivity.',
+    'set.backupNudge':'⚠ Last backup older than 7 days – iOS Safari may purge localStorage after 7 days of inactivity.',
+    'set.backupNudgeShort':'Backup recommended – iOS Safari may purge localStorage after 7 days of inactivity.',
     'set.csvImportHint':'Drop CSV file here or select. Recognised columns: Date, Start, End, Break, Project, Note.',
     'set.importPreview':'Preview','set.importSave':'Import','set.importNetto':'Net = End − Start − Break',
     'set.importDuration':'Direct duration','set.importCap':'Cap HO at limit',
@@ -690,6 +703,7 @@ const I18N = {
     'msg.saved':'Saved','msg.deleted':'Deleted','msg.added':'Added',
     'msg.error':'Error','msg.noFile':'No file selected',
     'msg.minOneProject':'At least one project topic required',
+    'msg.standardNotDeletable':'Default project cannot be deleted',
     'msg.selftestDone':'Self-test complete',
     'selftest.storage':'localStorage / fallback storage',
     'selftest.holiday':'Holiday calculation (Easter 2024)',
@@ -730,6 +744,28 @@ function escapeHtml(s){
 function hoMaxMinutes(){
   const v = state.settings.hoMaxNetMinutes;
   return (v != null && !isNaN(v)) ? v : (state.settings.netDailyMinutes || 480);
+}
+
+function formatDateTime(ts){
+  if(!ts) return '';
+  const d = new Date(ts);
+  return `${pad2(d.getDate())}.${pad2(d.getMonth()+1)}.${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+function backupNeedsNudge(){
+  const ts = state.settings.lastBackupAt;
+  if(!ts) return 'never';
+  if(Date.now() - ts > 7*24*3600*1000) return 'old';
+  return null;
+}
+function markBackupNow(){
+  state.settings.lastBackupAt = Date.now();
+  saveState();
+}
+function backupNudgeHtml(){
+  const n = backupNeedsNudge();
+  if(n === 'never') return `<div class="field-hint" style="margin-top:6px;color:var(--warning);font-weight:600">${t('set.backupNudgeNever')}</div>`;
+  if(n === 'old') return `<div class="field-hint" style="margin-top:6px;color:var(--warning);font-weight:600">${t('set.backupNudge')}</div>`;
+  return '';
 }
 
 /* ==================== DATE HELPERS ==================== */
@@ -1003,6 +1039,15 @@ function getBlockReason(dateYmd){
   return null;
 }
 
+/* Non-working day: weekend OR public holiday (auto or custom) */
+function isNonWorkingDay(dateYmd){
+  if(isWeekend(dateYmd)) return true;
+  const y = parseYMD(dateYmd).y;
+  if(getHolidaysForYear(y).some(h => h.date === dateYmd)) return true;
+  if(state.absences.some(a => a.type==='holiday' && (a.date===dateYmd || (a.dateTo && dateYmd>=a.date && dateYmd<=a.dateTo)))) return true;
+  return false;
+}
+
 /* ==================== PROJECT HELPERS ==================== */
 function projectName(p){
   if(!p) return '';
@@ -1011,6 +1056,15 @@ function projectName(p){
 }
 function getProject(id){
   return state.settings.projects.find(p=>p.id===id) || null;
+}
+function getStandardProject(){
+  if(!state || !state.settings || !Array.isArray(state.settings.projects)) return null;
+  return state.settings.projects.find(p=>p.id==='p_general') || state.settings.projects[0] || null;
+}
+function isStandardProject(p){
+  if(!p) return false;
+  const std = getStandardProject();
+  return !!(std && p.id === std.id);
 }
 function getProjectDisplayById(id){
   const p = getProject(id);
@@ -1076,18 +1130,36 @@ function hoNetOnDate(date){
   return getEntriesOnDate(date, 'ho').reduce((s,e)=>s+e.netMin,0);
 }
 function hoNetToday(){ return hoNetOnDate(todayStr()); }
-function vacationUsed(){
-  const y = new Date().getFullYear();
+
+/* Vacation: count only actual workdays (skip weekends & holidays) */
+function vacationUsed(year){
+  const y = year || new Date().getFullYear();
   let used = 0;
   state.absences.forEach(a => {
-    if(a.type!=='vacation') return;
-    if(a.dateTo && a.dateTo !== a.date){
-      expandDateRange(a.date, a.dateTo).forEach(dt => {
-        if(parseYMD(dt).y === y && !isWeekend(dt)) used++;
-      });
-    } else if(parseYMD(a.date).y === y && !isWeekend(a.date)){
+    if(a.type !== 'vacation') return;
+    const from = a.date;
+    const to = (a.dateTo && a.dateTo !== a.date) ? a.dateTo : a.date;
+    expandDateRange(from, to).forEach(dt => {
+      if(parseYMD(dt).y !== y) return;
+      if(isNonWorkingDay(dt)) return;
       used++;
-    }
+    });
+  });
+  return used;
+}
+/* Sick days: count actual workdays (skip weekends & holidays) */
+function sickUsed(year){
+  const y = year || new Date().getFullYear();
+  let used = 0;
+  state.absences.forEach(a => {
+    if(a.type !== 'sick') return;
+    const from = a.date;
+    const to = (a.dateTo && a.dateTo !== a.date) ? a.dateTo : a.date;
+    expandDateRange(from, to).forEach(dt => {
+      if(parseYMD(dt).y !== y) return;
+      if(isNonWorkingDay(dt)) return;
+      used++;
+    });
   });
   return used;
 }
@@ -1178,7 +1250,6 @@ function renderView(){
   const root = $('viewRoot');
   const fn = VIEWS[ui.view] || renderDashboard;
   root.innerHTML = fn();
-  if(ui.view === 'time' && state.activeTimer) updateTimerDisplay();
   if(ui.view === 'time' && ui.timeTab === 'office') updateOfficePreview();
   if(ui.view === 'time' && ui.timeTab === 'ho') updateHoPreview();
   renderNav();
@@ -1200,6 +1271,13 @@ function renderDashboard(){
 
   let html = `<h1 class="page-title">${t('dash.title')}</h1>
   <p class="page-sub">${t('dash.sub')} · ${formatDateHuman(today)}</p>`;
+
+  if(backupNeedsNudge()){
+    html += `<div class="card" style="border-color:var(--warning);background:rgba(217,119,6,.06);padding:10px;font-size:12px;margin-bottom:12px">
+      ⚠ ${escapeHtml(t('set.backupNudgeShort'))}
+      <div style="margin-top:6px"><button class="btn btn-sm" data-action="nav" data-view="settings">⚙ ${t('set.backup')}</button></div>
+    </div>`;
+  }
 
   if(block){
     html += `<div class="card" style="border-color:var(--text-muted);text-align:center;padding:20px">
@@ -1259,15 +1337,7 @@ function renderDashboard(){
       <button class="btn btn-sm" data-action="nav" data-view="tasks">${t('dash.toTasks')} →</button>
     </div>`;
   if(openTasks.length){
-    html += openTasks.slice(0,5).map(tk => {
-      const pBadge = `<span class="badge badge-${tk.priority||'p3'}">${t('tasks.'+(tk.priority||'p3'))}</span>`;
-      const due = tk.due ? `<span class="muted">📅 ${formatDateHuman(tk.due)}</span>` : '';
-      const statusChip = tk.status==='doing' ? `<span class="chip" style="background:var(--primary);color:#fff">${t('tasks.doing')}</span>` : '';
-      return `<div class="task-item ${tk.status==='done'?'done':''}" data-action="edit-task" data-id="${tk.id}">
-        <div class="task-title">${escapeHtml(tk.title||'')}</div>
-        <div class="task-meta">${pBadge} ${statusChip} ${due} ${renderHashtagChips(tk.hashtags)}</div>
-      </div>`;
-    }).join('');
+    html += openTasks.slice(0,5).map(taskItemHtml).join('');
     if(openTasks.length > 5){
       html += `<div class="muted" style="font-size:12px;text-align:center;padding-top:6px">+${openTasks.length-5} ${t('dash.open')}</div>`;
     }
@@ -1420,7 +1490,7 @@ function renderTime(){
     if(ui.timeTab === 'office'){
       html += renderOfficeTab(selDate);
     } else {
-      html += renderHoTab(selDate, isToday);
+      html += renderHoTab(selDate);
     }
   }
 
@@ -1472,12 +1542,11 @@ function renderOfficeTab(selDate){
   </div>`;
 }
 
-function renderHoTab(selDate, isToday){
+function renderHoTab(selDate){
   const maxMin = hoMaxMinutes();
   const hoEntries = getEntriesOnDate(selDate, 'ho');
   const dayNet = hoEntries.reduce((s,e)=>s+e.netMin,0);
   const remaining = Math.max(0, maxMin - dayNet);
-  const hasTimer = isToday && state.activeTimer && state.activeTimer.date === selDate && state.activeTimer.mode === 'ho';
   const locked = remaining <= 0;
 
   let html = '';
@@ -1498,36 +1567,10 @@ function renderHoTab(selDate, isToday){
     </div>`;
   }
 
-  if(!isToday){
+  if(locked){
     html += `<div class="card" style="padding:10px;background:var(--bg)">
-      <div class="muted" style="font-size:12px">ℹ ${escapeHtml(t('time.timerOnlyToday'))}</div>
+      <div class="muted" style="font-size:12px">✅ ${escapeHtml(t('time.locked'))}</div>
     </div>`;
-  } else {
-    html += `<div class="card">
-      <h2>${t('time.timer')}</h2>`;
-    if(locked){
-      html += `<div class="empty"><div class="em">✅</div>${t('time.locked')}</div>`;
-    } else if(hasTimer){
-      html += `<div class="timer-box">
-        <div class="timer-label">${t('time.ho')} – ${state.activeTimer.paused ? '⏸' : '▶'}</div>
-        <div class="timer-display" id="ho-timer-display">00:00:00</div>
-        <div class="timer-meta" id="ho-timer-meta"></div>
-        <div class="btn-row" style="justify-content:center;margin-top:10px">
-          ${state.activeTimer.paused
-            ? `<button class="btn btn-primary" data-action="ho-timer-resume">▶ ${t('time.timerResume')}</button>`
-            : `<button class="btn" data-action="ho-timer-pause">⏸ ${t('time.timerPause')}</button>`}
-          <button class="btn btn-danger" data-action="ho-timer-stop">⏹ ${t('time.timerStop')}</button>
-        </div>
-      </div>`;
-    } else {
-      html += `<div class="timer-box">
-        <div class="timer-label">${t('time.ho')}</div>
-        <div class="timer-display" id="ho-timer-display">${fmtHM(0)}</div>
-        <div class="timer-meta">${t('time.remaining')}: ${fmtHM(remaining)}</div>
-        <button class="btn btn-primary btn-block mt-12" data-action="ho-timer-start">▶ ${t('time.timerStart')}</button>
-      </div>`;
-    }
-    html += `</div>`;
   }
 
   const presenceMin = maxMin + state.settings.minBreakMinutes;
@@ -1560,13 +1603,18 @@ function renderHoTab(selDate, isToday){
 }
 
 function renderProjectOptions(selectedId){
+  const std = getStandardProject();
+  const sel = selectedId || (std ? std.id : null);
   return state.settings.projects.map(p =>
-    `<option value="${p.id}" ${p.id===selectedId?'selected':''}>${escapeHtml(projectName(p))}</option>`
+    `<option value="${p.id}" ${p.id===sel?'selected':''}>${escapeHtml(projectName(p))}</option>`
   ).join('');
 }
 
 function renderEntriesTable(){
-  let entries = state.timeEntries.slice();
+  const cutoff = addDays(todayStr(), -28);
+  const totalAll = state.timeEntries.length;
+  let entries = state.timeEntries.filter(e => e.date >= cutoff);
+  const hiddenOld = totalAll - entries.length;
   if(ui.filterProject !== 'all'){
     entries = entries.filter(e=>e.projectId===ui.filterProject);
   }
@@ -1574,7 +1622,10 @@ function renderEntriesTable(){
 
   let html = `<div class="card">
     <div class="section-hd">
-      <h2>${t('time.entries')}</h2>
+      <div>
+        <h2>${t('time.entries')}</h2>
+        <div class="section-sub">${t('time.last4Weeks')}${hiddenOld ? ' · ' + escapeHtml(tRaw('time.olderHidden', hiddenOld)) : ''}</div>
+      </div>
       <select id="time-filter-project" data-input="filter-project" style="width:auto;min-height:36px;padding:6px 10px;font-size:13px">
         <option value="all">${t('common.all')}</option>
         ${state.settings.projects.map(p=>`<option value="${p.id}" ${ui.filterProject===p.id?'selected':''}>${escapeHtml(projectName(p))}</option>`).join('')}
@@ -1664,57 +1715,6 @@ function updateHoPreview(){
   previewEl.innerHTML = `<div>${t('common.netto')}: <strong>${fmtHM(net)}</strong></div>${warn}`;
 }
 
-/* ==================== TIMER ==================== */
-function timerElapsedMs(tm){
-  if(!tm) return 0;
-  const now = tm.paused && tm.pausedAt ? tm.pausedAt : Date.now();
-  return now - tm.startAt - (tm.pauseTotal || 0);
-}
-function updateTimerDisplay(){
-  const tm = state.activeTimer;
-  if(!tm) return;
-  const disp = $('ho-timer-display');
-  const meta = $('ho-timer-meta');
-  if(!disp) return;
-  const ms = timerElapsedMs(tm);
-  const totalSec = Math.floor(ms/1000);
-  const h = Math.floor(totalSec/3600), m = Math.floor((totalSec%3600)/60), s = totalSec%60;
-  disp.textContent = `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
-  const min = ms/60000;
-  const maxMin = hoMaxMinutes();
-  disp.classList.remove('warn','done');
-  if(min >= maxMin){ disp.classList.add('done'); }
-  else if(min >= maxMin - 15){ disp.classList.add('warn'); }
-  if(meta){
-    const remain = Math.max(0, maxMin - Math.floor(min));
-    let extra = `Netto: ${fmtHM(Math.floor(min))} · ${t('time.remaining')}: ${fmtHM(remain)}`;
-    if(min >= maxMin - 15 && min < maxMin){
-      extra += ` · ⚠ ${t('time.warn745')}`;
-    }
-    meta.textContent = extra;
-  }
-}
-
-let timerInterval = null;
-function startTimerLoop(){
-  if(timerInterval) clearInterval(timerInterval);
-  timerInterval = setInterval(tickTimer, 500);
-}
-function tickTimer(){
-  if(!state.activeTimer){
-    if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
-    return;
-  }
-  const tm = state.activeTimer;
-  if(tm.paused) return;
-  const min = timerElapsedMs(tm) / 60000;
-  if(min >= hoMaxMinutes()){
-    autoStopTimer();
-    return;
-  }
-  if(ui.view === 'time' && ui.timeTab === 'ho') updateTimerDisplay();
-}
-
 function playTone(){
   try{
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -1731,42 +1731,13 @@ function playTone(){
   }catch(e){ /* ignore */ }
 }
 
-function autoStopTimer(){
-  const tm = state.activeTimer;
-  if(!tm) return;
-  const ms = timerElapsedMs(tm);
-  const net = Math.min(hoMaxMinutes(), Math.floor(ms/60000));
-  const pauseMs = tm.pauseTotal || 0;
-  const pauseMin = Math.round(pauseMs/60000);
-  const startD = new Date(tm.startAt);
-  const startTime = `${pad2(startD.getHours())}:${pad2(startD.getMinutes())}`;
-  const endTime = fromMin(toMin(startTime) + net + pauseMin);
-  const entry = {
-    id: uid('te'),
-    date: tm.date,
-    mode: 'ho',
-    start: startTime,
-    end: endTime,
-    breakMin: pauseMin,
-    netMin: net,
-    projectId: tm.projectId || state.settings.projects[0].id,
-    note: tm.note || ''
-  };
-  state.timeEntries.push(entry);
-  state.activeTimer = null;
-  saveState();
-  playTone();
-  toast(t('time.limitReached'));
-  renderView();
-}
-
 /* ==================== ABSENCES ==================== */
 function renderAbsences(){
   const y = new Date().getFullYear();
   const vUsed = vacationUsed();
   const vEnt = state.settings.vacationDays;
   const vLeft = vEnt - vUsed;
-  const usedSick = state.absences.filter(a=>a.type==='sick').length;
+  const usedSick = sickUsed();
 
   let html = `<h1 class="page-title">${t('abs.title')}</h1>
   <p class="page-sub">${t('abs.sub')}</p>`;
@@ -2114,7 +2085,9 @@ function taskItemHtml(tk){
   const due = tk.due ? `<span class="muted">📅 ${formatDateHuman(tk.due)}</span>` : '';
   return `<div class="task-item ${tk.status==='done'?'done':''}" data-action="edit-task" data-id="${tk.id}">
     <div class="task-title">${escapeHtml(tk.title||'')}</div>
-    <div class="task-meta">${pBadge} ${due} ${renderHashtagChips(tk.hashtags)}</div>
+    <div class="task-meta">${pBadge} ${due} ${renderHashtagChips(tk.hashtags)}
+      <button class="btn btn-sm task-del-btn" data-action="delete-task" data-id="${tk.id}" aria-label="${t('common.delete')}">🗑️</button>
+    </div>
   </div>`;
 }
 
@@ -2271,12 +2244,18 @@ function renderSettings(){
         <h3 style="margin:0">${t('set.projects')}</h3>
         <button class="btn btn-sm btn-primary" data-action="add-project">+ ${t('set.addProject')}</button>
       </div>
-      ${s.projects.map(p => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
-        <span class="legend-dot" style="background:${p.color};width:14px;height:14px;border-radius:4px;flex-shrink:0"></span>
-        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${escapeHtml(projectName(p))}</span>
-        <button class="btn btn-sm" data-action="edit-project" data-id="${p.id}">✏️</button>
-        ${s.projects.length > 1 ? `<button class="btn btn-sm" data-action="delete-project" data-id="${p.id}">🗑️</button>` : ''}
-      </div>`).join('')}
+      <div class="field-hint" style="margin-bottom:8px">${t('set.standardProjectHint')}</div>
+      ${s.projects.map(p => {
+        const std = isStandardProject(p);
+        return `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
+          <span class="legend-dot" style="background:${p.color};width:14px;height:14px;border-radius:4px;flex-shrink:0"></span>
+          <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${escapeHtml(projectName(p))}
+            ${std ? `<span class="chip" style="background:var(--primary-soft);color:var(--primary);margin-left:6px;font-size:10px;padding:1px 6px">${t('set.standardProject')}</span>` : ''}
+          </span>
+          <button class="btn btn-sm" data-action="edit-project" data-id="${p.id}">✏️</button>
+          ${std ? '' : `<button class="btn btn-sm" data-action="delete-project" data-id="${p.id}">🗑️</button>`}
+        </div>`;
+      }).join('')}
     </div>
   </div>`;
 
@@ -2309,16 +2288,22 @@ function renderSettings(){
     </div>
   </div>`;
 
+  /* Backup card */
   html += `<div class="card">
     <div class="settings-section">
-      <h3>${t('set.dataManagement')}</h3>
+      <h3>${t('set.backup')}</h3>
+      <p class="muted" style="font-size:13px;margin:0 0 10px">${t('set.backupHint')}</p>
       <div class="btn-row">
-        <button class="btn" data-action="export-csv">📤 ${t('set.csvExport')}</button>
-        <button class="btn" data-action="export-json">💾 ${t('set.jsonExport')}</button>
-        <button class="btn" data-action="copy-json">📋 ${t('set.jsonCopy')}</button>
-        <button class="btn" data-action="import-json-click">📥 ${t('set.jsonImport')}</button>
+        <button class="btn btn-primary" data-action="export-json">💾 ${t('set.createBackup')}</button>
+        <button class="btn" data-action="import-json-click">📥 ${t('set.loadBackup')}</button>
+        <button class="btn" data-action="copy-json">📋 ${t('set.copyBackup')}</button>
       </div>
       <input type="file" id="settings-json-file" accept=".json,application/json" data-input="json-file" hidden>
+      <div style="margin-top:8px;font-size:12px">
+        <span class="muted">${t('set.lastBackup')}: </span>
+        <strong>${state.settings.lastBackupAt ? formatDateTime(state.settings.lastBackupAt) : t('set.never')}</strong>
+      </div>
+      ${backupNudgeHtml()}
     </div>
 
     <div class="settings-section">
@@ -2328,6 +2313,13 @@ function renderSettings(){
         <input type="month" id="settings-export-month" data-input="settings-export-month" value="${escapeHtml(ui.exportMonth||'')}">
       </div>
       <button class="btn btn-block" data-action="export-month-csv">📅 ${t('set.monthExportBtn')}</button>
+    </div>
+
+    <div class="settings-section">
+      <h3>${t('set.dataManagement')}</h3>
+      <div class="btn-row">
+        <button class="btn" data-action="export-csv">📤 ${t('set.csvExport')}</button>
+      </div>
     </div>
 
     <div class="settings-section">
@@ -2460,9 +2452,12 @@ function openTaskModal(editId){
       <textarea name="note" placeholder="${t('tasks.notePlaceholder')}" style="min-height:110px">${tk?escapeHtml(tk.note||''):''}</textarea></div>
     <div class="field"><label>${t('set.hashtags')}</label>
       <div class="gap-8">${renderHashtagPicker(tk?tk.hashtags:[])}</div></div>
-    <div class="btn-row" style="justify-content:flex-end">
-      <button type="button" class="btn" data-action="close-modal">${t('common.cancel')}</button>
-      <button type="submit" class="btn btn-primary">${t('common.save')}</button>
+    <div class="btn-row" style="justify-content:space-between">
+      ${tk ? `<button type="button" class="btn btn-danger" data-action="delete-task" data-id="${tk.id}">🗑️ ${t('common.delete')}</button>` : `<span></span>`}
+      <div class="gap-8">
+        <button type="button" class="btn" data-action="close-modal">${t('common.cancel')}</button>
+        <button type="submit" class="btn btn-primary">${t('common.save')}</button>
+      </div>
     </div>
   </form>`;
   openModal(html, title);
@@ -2595,12 +2590,13 @@ function buildSampleData(){
     const s = toMin(pl.start), e = toMin(pl.end);
     const netMin = e - s - pl.breakMin;
     if(netMin <= 0) return;
+    const std = getStandardProject();
     data.timeEntries.push({
       id: uid('te_sample'), sample:true,
       date: pl.date, mode: pl.mode,
       start: pl.start, end: pl.end,
       breakMin: pl.breakMin, netMin,
-      projectId: state.settings.projects[0].id,
+      projectId: std ? std.id : state.settings.projects[0].id,
       note: en ? 'Sample entry' : 'Beispiel-Buchung'
     });
   });
@@ -2813,7 +2809,7 @@ function processCsvImport(items, opts){
     if(opts.overwrite){
       state.timeEntries = state.timeEntries.filter(e => !(e.date===it.date && e.start===fromMin(it.start)));
     }
-    let projectId = state.settings.projects[0].id;
+    let projectId = (getStandardProject() || state.settings.projects[0]).id;
     if(it.projectName){
       const p = state.settings.projects.find(pp => pp.id === it.projectName || projectName(pp).toLowerCase() === it.projectName.toLowerCase());
       if(p) projectId = p.id;
@@ -2857,7 +2853,7 @@ function exportCSV(){
       (e.note||'').replace(/;/g, ',')
     ].join(';'));
   });
-  const csv = rows.join('\r\n');
+  const csv = '\uFEFF' + rows.join('\r\n');
   downloadBlob(csv, 'myWorkTime_export_'+todayStr()+'.csv', 'text/csv;charset=utf-8');
 }
 
@@ -2879,7 +2875,7 @@ function exportMonthCSV(){
   entries.forEach(e => {
     rows.push([e.date, e.start, e.end].join(';'));
   });
-  const csv = rows.join('\r\n');
+  const csv = '\uFEFF' + rows.join('\r\n');
   downloadBlob(csv, 'myWorkTime_'+month+'.csv', 'text/csv;charset=utf-8');
   toast(tRaw('set.monthExportDone', entries.length));
 }
@@ -2898,16 +2894,26 @@ function downloadBlob(content, filename, mime){
 function exportJSON(){
   const data = JSON.stringify(state, null, 2);
   downloadBlob(data, 'myWorkTime_backup_'+todayStr()+'.json', 'application/json');
+  markBackupNow();
+  toast(t('set.backupDone'));
+  renderView();
 }
 
 function copyJSON(){
   const data = JSON.stringify(state, null, 2);
+  const done = () => {
+    markBackupNow();
+    toast(t('set.copyDone'));
+    renderView();
+  };
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(data).then(()=>toast(t('set.copyDone'))).catch(()=>{
-      fallbackCopy(data);
+    navigator.clipboard.writeText(data).then(done).catch(()=>{
+      if(fallbackCopy(data)) done();
+      else toast(t('set.copyFail'));
     });
   } else {
-    fallbackCopy(data);
+    if(fallbackCopy(data)) done();
+    else toast(t('set.copyFail'));
   }
 }
 function fallbackCopy(text){
@@ -2917,8 +2923,8 @@ function fallbackCopy(text){
     document.body.appendChild(ta); ta.select();
     document.execCommand('copy');
     ta.remove();
-    toast(t('set.copyDone'));
-  }catch(e){ toast(t('set.copyFail')); }
+    return true;
+  }catch(e){ return false; }
 }
 
 function importJSONText(text){
@@ -3097,18 +3103,6 @@ function handleAction(action, el, e){
         saveState(); toast(t('msg.deleted')); renderView();
       }
       break;
-    case 'ho-timer-start':
-      startHoTimer();
-      break;
-    case 'ho-timer-pause':
-      pauseHoTimer();
-      break;
-    case 'ho-timer-resume':
-      resumeHoTimer();
-      break;
-    case 'ho-timer-stop':
-      stopHoTimer();
-      break;
     case 'open-absence':
       openAbsenceModal(el.dataset.abs);
       break;
@@ -3137,7 +3131,11 @@ function handleAction(action, el, e){
     case 'cal-nav': {
       const dir = parseInt(el.dataset.dir,10);
       if(dir === 0){ ui.calendarSelected = todayStr(); ui.calendarCursor = todayStr(); }
-      else if(ui.calendarMode === 'month'){ ui.calendarCursor = addDays(ui.calendarCursor, dir*30); ui.calendarCursor = ui.calendarCursor.slice(0,8)+'01'; }
+      else if(ui.calendarMode === 'month'){
+        const {y,m} = parseYMD(ui.calendarCursor);
+        const d = new Date(y, m - 1 + dir, 1);
+        ui.calendarCursor = `${d.getFullYear()}-${pad2(d.getMonth()+1)}-01`;
+      }
       else if(ui.calendarMode === 'week'){ ui.calendarCursor = addDays(ui.calendarCursor, dir*7); ui.calendarSelected = ui.calendarCursor; }
       else { ui.calendarCursor = addDays(ui.calendarCursor, dir); ui.calendarSelected = ui.calendarCursor; }
       renderView();
@@ -3154,6 +3152,16 @@ function handleAction(action, el, e){
     case 'edit-task':
       openTaskModal(el.dataset.id);
       break;
+    case 'delete-task': {
+      if(!confirm(t('tasks.deleteConfirm'))) break;
+      const id = el.dataset.id;
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState();
+      closeModal();
+      toast(t('msg.deleted'));
+      renderView();
+      break;
+    }
     case 'tasks-mode':
       ui.tasksMode = el.dataset.mode;
       renderView();
@@ -3185,21 +3193,21 @@ function handleAction(action, el, e){
     case 'edit-project':
       openProjectModal(el.dataset.id);
       break;
-    case 'delete-project':
-      if(state.settings.projects.length <= 1){
-        toast(t('msg.minOneProject'));
-        break;
+    case 'delete-project': {
+      const delId = el.dataset.id;
+      const p = getProject(delId);
+      if(isStandardProject(p)){ toast(t('msg.standardNotDeletable')); break; }
+      if(state.settings.projects.length <= 1){ toast(t('msg.minOneProject')); break; }
+      if(!confirm(t('common.delete')+'?')) break;
+      state.settings.projects = state.settings.projects.filter(x=>x.id!==delId);
+      const std = getStandardProject();
+      if(std){
+        state.timeEntries.forEach(e => { if(e.projectId === delId) e.projectId = std.id; });
       }
-      if(confirm(t('common.delete')+'?')){
-        const delId = el.dataset.id;
-        state.settings.projects = state.settings.projects.filter(x=>x.id!==delId);
-        const fallback = state.settings.projects[0] ? state.settings.projects[0].id : null;
-        if(fallback){
-          state.timeEntries.forEach(e => { if(e.projectId === delId) e.projectId = fallback; });
-        }
-        saveState(); renderView();
-      }
+      saveState();
+      renderView();
       break;
+    }
     case 'add-hashtag':
       openHashtagModal(null);
       break;
@@ -3508,7 +3516,10 @@ function saveEntryForm(form){
   const netMin = e - s - breakMin;
   if(netMin <= 0){ showError('Netto <= 0'); return; }
   if(mode === 'ho'){
-    const existing = editId ? 0 : state.timeEntries.filter(x=>x.date===date && x.mode==='ho').reduce((a,b)=>a+b.netMin,0);
+    /* exclude only the entry being edited */
+    const existing = state.timeEntries
+      .filter(x => x.date===date && x.mode==='ho' && x.id !== (editId || ''))
+      .reduce((a,b)=>a+b.netMin,0);
     if(existing + netMin > hoMaxMinutes()){
       showError(t('time.hoOverflow') + ' (' + fmtHM(hoMaxMinutes()) + ')');
       return;
@@ -3574,66 +3585,6 @@ function saveHoQuick(){
   const end = fromMin(s + netMin + breakMin);
   state.timeEntries.push({id:uid('te'), date:selDate, mode:'ho', start, end, breakMin, netMin, projectId, note});
   saveState();
-  toast(t('msg.saved'));
-  renderView();
-}
-
-/* ==================== TIMER ACTIONS ==================== */
-function startHoTimer(){
-  const today = todayStr();
-  const block = getBlockReason(today);
-  if(block){ showError(t(block.key)); return; }
-  if(hoNetToday() >= hoMaxMinutes()){ showError(t('time.locked')); return; }
-  if(state.activeTimer){ showError('Timer läuft bereits'); return; }
-  state.activeTimer = {
-    date: today, mode: 'ho',
-    startAt: Date.now(),
-    paused: false, pausedAt: null, pauseTotal: 0,
-    projectId: state.settings.projects[0].id, note: ''
-  };
-  saveState();
-  startTimerLoop();
-  renderView();
-}
-
-function pauseHoTimer(){
-  const tm = state.activeTimer;
-  if(!tm || tm.paused) return;
-  tm.paused = true;
-  tm.pausedAt = Date.now();
-  saveState();
-  renderView();
-}
-
-function resumeHoTimer(){
-  const tm = state.activeTimer;
-  if(!tm || !tm.paused) return;
-  tm.pauseTotal = (tm.pauseTotal||0) + (Date.now() - tm.pausedAt);
-  tm.paused = false;
-  tm.pausedAt = null;
-  saveState();
-  renderView();
-}
-
-function stopHoTimer(){
-  const tm = state.activeTimer;
-  if(!tm) return;
-  const ms = timerElapsedMs(tm);
-  const netMin = Math.min(hoMaxMinutes(), Math.max(1, Math.floor(ms/60000)));
-  const pauseMs = tm.pauseTotal || 0;
-  const pauseMin = Math.round(pauseMs/60000);
-  const startD = new Date(tm.startAt);
-  const startTime = `${pad2(startD.getHours())}:${pad2(startD.getMinutes())}`;
-  const endTime = fromMin(toMin(startTime) + netMin + pauseMin);
-  state.timeEntries.push({
-    id: uid('te'),
-    date: tm.date, mode:'ho', start: startTime, end: endTime,
-    breakMin: pauseMin, netMin,
-    projectId: tm.projectId, note: tm.note || ''
-  });
-  state.activeTimer = null;
-  saveState();
-  playTone();
   toast(t('msg.saved'));
   renderView();
 }
@@ -3783,17 +3734,8 @@ function init(){
   $('langLabel').textContent = (state.settings.lang||'de').toUpperCase();
   document.documentElement.lang = state.settings.lang || 'de';
 
-  if(state.activeTimer){
-    startTimerLoop();
-    tickTimer();
-  }
-
   renderView();
   startReminderCheck();
-
-  setInterval(() => {
-    if(state.activeTimer && ui.view === 'time' && ui.timeTab === 'ho') updateTimerDisplay();
-  }, 1000);
 }
 
 init();
