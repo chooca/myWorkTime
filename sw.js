@@ -1,5 +1,5 @@
 /* myWorkTime Service Worker – offline caching */
-const CACHE = 'myworktime-v4';
+const CACHE = 'myworktime-v2';
 const ASSETS = [
   './',
   './index.html',
