@@ -6,10 +6,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="myWorkTime">
 <meta name="theme-color" content="#3b82f6" id="themeColor">
 <title>myWorkTime</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%232563eb'/><circle cx='32' cy='32' r='22' fill='%23fff'/><line x1='32' y1='32' x2='32' y2='16' stroke='%232563eb' stroke-width='4.4' stroke-linecap='round'/><line x1='32' y1='32' x2='44' y2='32' stroke='%232563eb' stroke-width='4.4' stroke-linecap='round'/><circle cx='32' cy='32' r='3.6' fill='%232563eb'/></svg>">
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%232563eb'/><circle cx='32' cy='32' r='22' fill='%23fff'/><line x1='32' y1='32' x2='32' y2='16' stroke='%232563eb' stroke-width='4.4' stroke-linecap='round'/><line x1='32' y1='32' x2='44' y2='32' stroke='%232563eb' stroke-width='4.4' stroke-linecap='round'/><circle cx='32' cy='32' r='3.6' fill='%232563eb'/></svg>">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;overflow-x:hidden}
@@ -115,6 +117,7 @@ background:var(--bg);color:var(--text);border:1px solid var(--border);
 transition:all .15s;white-space:nowrap}
 .btn:hover{background:var(--border)}
 .btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 .btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
 .btn-primary:hover{filter:brightness(1.08)}
 .btn-danger{background:var(--danger);color:#fff;border-color:var(--danger)}
@@ -463,12 +466,10 @@ const I18N = {
     'time.last4Weeks':'Letzte 4 Wochen','time.olderHidden':'%s ältere ausgeblendet',
     'time.start':'Start','time.end':'Ende','time.pauseMin':'Pause (Min.)',
     'time.addEntry':'Buchung hinzufügen','time.editEntry':'Buchung bearbeiten',
-    'time.timer':'Live-Timer','time.timerStart':'Timer starten','time.timerPause':'Pause',
-    'time.timerResume':'Fortsetzen','time.timerStop':'Stopp & Speichern',
     'time.quickBook':'Schnellbuchung','time.quickBookHint':'Startzeit eingeben – Ende und Pause werden automatisch berechnet.',
     'time.noEntries':'Noch keine Zeiteinträge','time.hoursWorked':'Gearbeitet',
     'time.remaining':'Restkontingent','time.capped':'Auf Restkontingent gekappt',
-    'time.warn745':'Warnung: 7h 45m erreicht – baldiges automatisches Speichern.',
+    'time.warn745':'Warnung: 7h 45m erreicht.',
     'time.limitReached':'Netto-Obergrenze erreicht.',
     'time.locked':'Obergrenze erreicht – heute keine weitere HO-Buchung möglich.',
     'time.minBreak':'Pause unter Mindestpause (%s Min.) – bitte anpassen.',
@@ -481,6 +482,11 @@ const I18N = {
     'time.loadedFromDay':'Bestehende Buchung geladen – Speichern aktualisiert sie.',
     'time.multipleOnDay':'%s Buchungen vorhanden – Speichern fügt eine neue hinzu.',
     'time.addNewEntry':'Neue Buchung hinzufügen',
+    'quick.title':'Schnellstart','quick.hint':'Ein Tipp bucht deinen Standardtag – inklusive Pause.',
+    'quick.doneAt':'Feierabend','quick.inProgress':'Heute im Gange',
+    'quick.remaining':'Rest','quick.addRemaining':'Rest buchen',
+    'quick.done':'Tag vollständig','quick.started':'Tag gestartet',
+    'quick.alreadyFull':'Tag bereits voll',
     'abs.title':'Abwesenheiten','abs.sub':'Urlaub, Krankheit und zusätzliche Feiertage',
     'abs.vacation':'Urlaub','abs.sick':'Krankheit','abs.holiday':'Feiertag',
     'abs.addVacation':'Urlaub erfassen','abs.addSick':'Krankheit erfassen',
@@ -542,6 +548,11 @@ const I18N = {
     'set.importDuration':'Direkte Dauerübernahme','set.importCap':'Auf HO-Obergrenze kappen',
     'set.importOverwrite':'Bestehende überschreiben','set.imported':'%s Einträge importiert',
     'set.importSkipped':'%s Zeilen übersprungen (Wochenende/Feiertag/ungültig)',
+    'set.validRows':'gültig','set.conflicts':'Konflikte','set.blockedRows':'blockiert','set.invalidRows':'ungültig',
+    'set.importMerge':'Zusammenführen','set.importReplace':'Ersetzen','set.newItems':'neu',
+    'set.jsonImportPreviewTitle':'Backup-Import',
+    'set.jsonImportPreviewHint':'Diese Daten werden geladen:',
+    'set.settingsWillChange':'Einstellungen werden überschrieben',
     'set.copyDone':'In Zwischenablage kopiert','set.copyFail':'Kopieren fehlgeschlagen',
     'set.monthExport':'Monatsexport',
     'set.monthExportMonth':'Monat auswählen',
@@ -604,8 +615,6 @@ const I18N = {
     'time.last4Weeks':'Last 4 weeks','time.olderHidden':'%s older hidden',
     'time.start':'Start','time.end':'End','time.pauseMin':'Break (min)',
     'time.addEntry':'Add entry','time.editEntry':'Edit entry',
-    'time.timer':'Live timer','time.timerStart':'Start timer','time.timerPause':'Pause',
-    'time.timerResume':'Resume','time.timerStop':'Stop & save',
     'time.quickBook':'Quick booking','time.quickBookHint':'Enter start time – end and break are calculated automatically.',
     'time.noEntries':'No time entries yet','time.hoursWorked':'Worked',
     'time.remaining':'Remaining','time.capped':'Capped to remaining',
@@ -622,6 +631,11 @@ const I18N = {
     'time.loadedFromDay':'Existing entry loaded – saving updates it.',
     'time.multipleOnDay':'%s entries present – saving adds a new one.',
     'time.addNewEntry':'Add new entry',
+    'quick.title':'Quick start','quick.hint':'One tap logs your standard day – including break.',
+    'quick.doneAt':'Done at','quick.inProgress':'Today in progress',
+    'quick.remaining':'Remaining','quick.addRemaining':'Book remaining',
+    'quick.done':'Day complete','quick.started':'Day started',
+    'quick.alreadyFull':'Day already full',
     'abs.title':'Absences','abs.sub':'Vacation, sick leave and additional holidays',
     'abs.vacation':'Vacation','abs.sick':'Sick','abs.holiday':'Holiday',
     'abs.addVacation':'Add vacation','abs.addSick':'Add sick day',
@@ -683,6 +697,11 @@ const I18N = {
     'set.importDuration':'Direct duration','set.importCap':'Cap HO at limit',
     'set.importOverwrite':'Overwrite existing','set.imported':'%s entries imported',
     'set.importSkipped':'%s rows skipped (weekend/holiday/invalid)',
+    'set.validRows':'valid','set.conflicts':'conflicts','set.blockedRows':'blocked','set.invalidRows':'invalid',
+    'set.importMerge':'Merge','set.importReplace':'Replace','set.newItems':'new',
+    'set.jsonImportPreviewTitle':'Backup import',
+    'set.jsonImportPreviewHint':'This data will be loaded:',
+    'set.settingsWillChange':'Settings will be overwritten',
     'set.copyDone':'Copied to clipboard','set.copyFail':'Copy failed',
     'set.monthExport':'Month export',
     'set.monthExportMonth':'Select month',
@@ -811,6 +830,12 @@ function fmtHM(min){
 function fmtHoursDec(min){
   return (min/60).toFixed(2).replace('.',',');
 }
+function nowRoundedTo5(){
+  const d = new Date();
+  let m = d.getHours()*60 + d.getMinutes();
+  m = Math.floor(m/5)*5;
+  return fromMin(m);
+}
 
 /* ==================== STATE / STORAGE ==================== */
 let memStorage = {};
@@ -847,24 +872,26 @@ function defaultState(){
     activeTimer: null
   };
 }
+function normalizeBackupObj(obj){
+  const base = defaultState();
+  const merged = Object.assign(base, obj);
+  merged.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), obj.settings||{});
+  if(!Array.isArray(merged.settings.projects) || merged.settings.projects.length===0)
+    merged.settings.projects = JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
+  if(!Array.isArray(merged.settings.hashtags)) merged.settings.hashtags = [];
+  if(!Array.isArray(merged.settings.disabledHolidays)) merged.settings.disabledHolidays = [];
+  if(!Array.isArray(merged.timeEntries)) merged.timeEntries = [];
+  if(!Array.isArray(merged.absences)) merged.absences = [];
+  if(!Array.isArray(merged.events)) merged.events = [];
+  if(!Array.isArray(merged.tasks)) merged.tasks = [];
+  if(!Array.isArray(merged.reminders)) merged.reminders = [];
+  return merged;
+}
 function loadState(){
   const raw = rawGet(STORAGE_KEY);
   if(!raw) return defaultState();
   try{
-    const parsed = JSON.parse(raw);
-    const base = defaultState();
-    const merged = Object.assign(base, parsed);
-    merged.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), parsed.settings||{});
-    if(!Array.isArray(merged.settings.projects) || merged.settings.projects.length===0)
-      merged.settings.projects = JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
-    if(!Array.isArray(merged.settings.hashtags)) merged.settings.hashtags = [];
-    if(!Array.isArray(merged.settings.disabledHolidays)) merged.settings.disabledHolidays = [];
-    if(!Array.isArray(merged.timeEntries)) merged.timeEntries = [];
-    if(!Array.isArray(merged.absences)) merged.absences = [];
-    if(!Array.isArray(merged.events)) merged.events = [];
-    if(!Array.isArray(merged.tasks)) merged.tasks = [];
-    if(!Array.isArray(merged.reminders)) merged.reminders = [];
-    return merged;
+    return normalizeBackupObj(JSON.parse(raw));
   }catch(e){
     return defaultState();
   }
@@ -1039,7 +1066,6 @@ function getBlockReason(dateYmd){
   return null;
 }
 
-/* Non-working day: weekend OR public holiday (auto or custom) */
 function isNonWorkingDay(dateYmd){
   if(isWeekend(dateYmd)) return true;
   const y = parseYMD(dateYmd).y;
@@ -1131,7 +1157,6 @@ function hoNetOnDate(date){
 }
 function hoNetToday(){ return hoNetOnDate(todayStr()); }
 
-/* Vacation: count only actual workdays (skip weekends & holidays) */
 function vacationUsed(year){
   const y = year || new Date().getFullYear();
   let used = 0;
@@ -1147,7 +1172,6 @@ function vacationUsed(year){
   });
   return used;
 }
-/* Sick days: count actual workdays (skip weekends & holidays) */
 function sickUsed(year){
   const y = year || new Date().getFullYear();
   let used = 0;
@@ -1312,13 +1336,11 @@ function renderDashboard(){
 
   html += renderWeekChart(ws);
 
-  /* 1) HEUTE */
   html += `<div class="card">
     <h2>${t('cal.today')}</h2>
     ${renderDayEventsList(today)}
   </div>`;
 
-  /* 2) AUFGABEN */
   const openTasks = state.tasks.filter(tk => (tk.status||'todo') !== 'done')
     .sort((a,b) => {
       const pa = a.priority || 'p3', pb = b.priority || 'p3';
@@ -1346,7 +1368,6 @@ function renderDashboard(){
   }
   html += `</div>`;
 
-  /* 3) ERINNERUNGEN */
   const upcomingRems = state.reminders.filter(r => !r.done)
     .sort((a,b) => (a.date||'').localeCompare(b.date||'') || (a.time||'').localeCompare(b.time||''));
   html += `<div class="card">
@@ -1462,6 +1483,9 @@ function renderTime(){
   let html = `<h1 class="page-title">${t('time.title')}</h1>
   <p class="page-sub">${t('time.todayIs')}: <strong>${formatDateHuman(today)}</strong></p>`;
 
+  /* Quick start card for today */
+  html += renderQuickStartCard();
+
   html += `<div class="card" style="padding:12px">
     <div class="field" style="margin:0">
       <label>${t('time.workDate')}</label>
@@ -1498,6 +1522,176 @@ function renderTime(){
   return html;
 }
 
+/* ==================== QUICK START ==================== */
+function renderQuickStartCard(){
+  const today = todayStr();
+  const selDate = ui.timeDate || today;
+  if(selDate !== today) return '';
+
+  const block = getBlockReason(today);
+  const entries = state.timeEntries.filter(e => e.date === today);
+  const totalNet = entries.reduce((s,e) => s + e.netMin, 0);
+  const netTarget = state.settings.netDailyMinutes;
+  const remaining = Math.max(0, netTarget - totalNet);
+
+  if(block){
+    return '';
+  }
+
+  /* No entries yet -> start day */
+  if(entries.length === 0){
+    const startDefault = nowRoundedTo5();
+    const breakMin = state.settings.minBreakMinutes;
+    const endPreview = fromMin(toMin(startDefault) + netTarget + breakMin);
+    return `<div class="card" style="border-color:var(--primary)">
+      <h2>🕐 ${t('quick.title')}</h2>
+      <p class="muted" style="font-size:12px;margin:0 0 10px">${t('quick.hint')}</p>
+      <div class="field" style="margin-bottom:10px">
+        <label>${t('time.start')}</label>
+        <input type="time" id="quick-start-time" data-input="quick-preview" value="${startDefault}">
+      </div>
+      <div id="quick-target" class="muted" style="font-size:13px;margin-bottom:10px">
+        ${t('quick.doneAt')}: <strong style="color:var(--success)">${endPreview}</strong> · ${fmtHM(netTarget)} ${t('common.netto')} · ${breakMin} ${t('common.min')} ${t('common.pause')}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="btn btn-primary" data-action="quick-start-day" data-mode="office">▶ ${t('time.office')}</button>
+        <button class="btn" style="background:var(--ho);color:#fff;border-color:var(--ho)" data-action="quick-start-day" data-mode="ho">▶ ${t('time.ho')}</button>
+      </div>
+    </div>`;
+  }
+
+  /* Entries exist -> partial or done */
+  const modeSet = new Set(entries.map(e => e.mode));
+  const modeLabel = modeSet.size === 1 ? t(modeSet.has('office')?'time.office':'time.ho') : '';
+  const firstStart = entries.map(e => e.start).sort()[0];
+  const lastEnd = entries.map(e => e.end).sort().slice(-1)[0];
+  const breakSum = entries.reduce((s,e) => s + e.breakMin, 0);
+  const targetEnd = fromMin(toMin(firstStart) + netTarget + breakSum);
+  const hoUsedToday = hoNetOnDate(today);
+  const hoRemain = Math.max(0, hoMaxMinutes() - hoUsedToday);
+
+  if(remaining > 0){
+    const officeAdd = remaining;
+    const hoAdd = Math.min(remaining, hoRemain);
+    return `<div class="card" style="border-color:var(--primary)">
+      <h2>🕐 ${t('quick.inProgress')}</h2>
+      <div style="font-size:13px;margin-bottom:6px">
+        ${firstStart}–${lastEnd}${modeLabel?' · '+modeLabel:''} · <strong>${fmtHM(totalNet)}</strong> / ${fmtHM(netTarget)}
+      </div>
+      <div class="muted" style="font-size:12px;margin-bottom:10px">
+        ${t('quick.remaining')}: <strong>${fmtHM(remaining)}</strong> · ${t('quick.doneAt')}: <strong>${targetEnd}</strong>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="btn btn-primary" data-action="quick-add-remaining" data-mode="office">+ ${t('time.office')} (${fmtHM(officeAdd)})</button>
+        <button class="btn" style="background:var(--ho);color:#fff;border-color:var(--ho)" data-action="quick-add-remaining" data-mode="ho" ${hoAdd<=0?'disabled':''}>+ ${t('time.ho')} (${fmtHM(hoAdd)})</button>
+      </div>
+    </div>`;
+  }
+
+  return `<div class="card" style="border-color:var(--success)">
+    <h2>✅ ${t('quick.done')}</h2>
+    <div style="font-size:13px">
+      ${firstStart}–${lastEnd}${modeLabel?' · '+modeLabel:''} · <strong>${fmtHM(totalNet)}</strong> ${t('common.netto')}
+    </div>
+    <div class="muted" style="font-size:11px;margin-top:4px">
+      ${t('quick.doneAt')}: <strong>${lastEnd}</strong> · ${entries.length} ${t('time.entries').toLowerCase()}
+    </div>
+  </div>`;
+}
+
+function updateQuickPreview(){
+  const startStr = getVal('quick-start-time');
+  if(!startStr) return;
+  const startMin = toMin(startStr);
+  if(startMin == null) return;
+  const netTarget = state.settings.netDailyMinutes;
+  const breakMin = state.settings.minBreakMinutes;
+  const endStr = fromMin(startMin + netTarget + breakMin);
+  const el = $('quick-target');
+  if(el) el.innerHTML = `${t('quick.doneAt')}: <strong style="color:var(--success)">${endStr}</strong> · ${fmtHM(netTarget)} ${t('common.netto')} · ${breakMin} ${t('common.min')} ${t('common.pause')}`;
+}
+
+function quickStartDay(mode){
+  const today = todayStr();
+  const block = getBlockReason(today);
+  if(block){ showError(t(block.key)); return; }
+
+  const startStr = getVal('quick-start-time', nowRoundedTo5());
+  const startMin = toMin(startStr);
+  if(startMin == null){ showError(t('msg.error')); return; }
+
+  const netTarget = state.settings.netDailyMinutes;
+  const breakMin = state.settings.minBreakMinutes;
+
+  const existing = state.timeEntries.filter(e => e.date === today);
+  const totalUsed = existing.reduce((s,e) => s + e.netMin, 0);
+  const dayRem = Math.max(0, netTarget - totalUsed);
+
+  let net = Math.min(netTarget, dayRem);
+  if(mode === 'ho'){
+    const hoRem = Math.max(0, hoMaxMinutes() - hoNetOnDate(today));
+    net = Math.min(net, hoRem);
+  }
+  if(net <= 0){ showError(t('quick.alreadyFull')); return; }
+
+  const endMin = startMin + net + breakMin;
+  const endStr = fromMin(endMin);
+  const std = getStandardProject();
+
+  state.timeEntries.push({
+    id: uid('te'),
+    date: today,
+    mode,
+    start: startStr,
+    end: endStr,
+    breakMin,
+    netMin: net,
+    projectId: std ? std.id : state.settings.projects[0].id,
+    note: ''
+  });
+  saveState();
+  toast(t('quick.started') + ' · ' + t('quick.doneAt') + ': ' + endStr);
+  renderView();
+}
+
+function quickAddRemaining(mode){
+  const today = todayStr();
+  const block = getBlockReason(today);
+  if(block){ showError(t(block.key)); return; }
+
+  const entries = state.timeEntries.filter(e => e.date === today);
+  const totalUsed = entries.reduce((s,e) => s + e.netMin, 0);
+  const netTarget = state.settings.netDailyMinutes;
+  const remaining = Math.max(0, netTarget - totalUsed);
+  if(remaining <= 0){ showError(t('quick.alreadyFull')); return; }
+
+  let net = remaining;
+  if(mode === 'ho'){
+    const hoRem = Math.max(0, hoMaxMinutes() - hoNetOnDate(today));
+    net = Math.min(net, hoRem);
+  }
+  if(net <= 0){ showError(t('quick.alreadyFull')); return; }
+
+  const breakMin = state.settings.minBreakMinutes;
+  const startStr = nowRoundedTo5();
+  const startMin = toMin(startStr);
+  const endStr = fromMin(startMin + net + breakMin);
+  const std = getStandardProject();
+
+  state.timeEntries.push({
+    id: uid('te'),
+    date: today, mode,
+    start: startStr, end: endStr,
+    breakMin, netMin: net,
+    projectId: std ? std.id : state.settings.projects[0].id,
+    note: ''
+  });
+  saveState();
+  toast(t('msg.saved'));
+  renderView();
+}
+
+/* ==================== OFFICE / HO TABS ==================== */
 function renderOfficeTab(selDate){
   const allEntries = getEntriesOnDate(selDate, 'office');
   const skipPreFill = ui.officeAddNewForDate === selDate;
@@ -2288,7 +2482,6 @@ function renderSettings(){
     </div>
   </div>`;
 
-  /* Backup card */
   html += `<div class="card">
     <div class="settings-section">
       <h3>${t('set.backup')}</h3>
@@ -2746,7 +2939,7 @@ function parseTimeFlexible(s){
 
 function buildCsvImportPreview(text){
   const rows = parseCSV(text);
-  if(!rows.length) return {header:[], items:[], skipped:0};
+  if(!rows.length) return {header:[], items:[], skipped:0, blocked:0, conflicts:0, valid:0};
   const header = rows[0].map(h => h.toLowerCase().trim());
   const idx = {
     date: header.findIndex(h => /datum|date/.test(h)),
@@ -2781,7 +2974,16 @@ function buildCsvImportPreview(text){
     if(/home|ho|teletrab|remote/.test(modeRaw)) mode = 'ho';
     items.push({date, start, end, breakMin: brk, projectName, note, mode});
   }
-  return {items, skipped};
+
+  let blocked = 0, conflicts = 0;
+  items.forEach(it => {
+    if(getBlockReason(it.date)){ blocked++; return; }
+    if(state.timeEntries.some(e => e.date===it.date && e.start===fromMin(it.start))){
+      conflicts++;
+    }
+  });
+
+  return {items, skipped, blocked, conflicts, valid: items.length - blocked};
 }
 
 function processCsvImport(items, opts){
@@ -2808,6 +3010,11 @@ function processCsvImport(items, opts){
     }
     if(opts.overwrite){
       state.timeEntries = state.timeEntries.filter(e => !(e.date===it.date && e.start===fromMin(it.start)));
+    } else {
+      // merge mode: skip if conflict
+      if(state.timeEntries.some(e => e.date===it.date && e.start===fromMin(it.start))){
+        skipped++; return;
+      }
     }
     let projectId = (getStandardProject() || state.settings.projects[0]).id;
     if(it.projectName){
@@ -2927,24 +3134,93 @@ function fallbackCopy(text){
   }catch(e){ return false; }
 }
 
-function importJSONText(text){
+/* ==================== JSON IMPORT WITH DIFF ==================== */
+let pendingJsonBackup = null;
+
+function previewJsonImport(text){
   try{
     const obj = JSON.parse(text);
-    const base = defaultState();
-    const merged = Object.assign(base, obj);
-    merged.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), obj.settings||{});
-    if(!Array.isArray(merged.settings.projects) || !merged.settings.projects.length)
-      merged.settings.projects = JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
-    if(!Array.isArray(merged.settings.hashtags)) merged.settings.hashtags = [];
-    if(!Array.isArray(merged.settings.disabledHolidays)) merged.settings.disabledHolidays = [];
-    state = merged;
-    saveState();
-    applyTheme();
-    renderView();
-    toast(t('common.save'));
+    if(!obj || typeof obj !== 'object') throw new Error('Ungültiges Format');
+    if(!obj.settings && !obj.timeEntries && !obj.tasks && !obj.events && !obj.reminders && !obj.absences){
+      throw new Error('Keine gültigen Daten gefunden');
+    }
+    const normalized = normalizeBackupObj(obj);
+    const collections = ['timeEntries','tasks','events','reminders','absences'];
+    const labels = {
+      timeEntries: t('time.entries'),
+      tasks: t('nav.tasks'),
+      events: t('cal.eventsSection'),
+      reminders: t('nav.reminders'),
+      absences: t('nav.absences')
+    };
+    const stats = {};
+    collections.forEach(c => {
+      const bkArr = normalized[c] || [];
+      const curArr = state[c] || [];
+      const curIds = new Set(curArr.map(x=>x.id));
+      const newCount = bkArr.filter(x=>!curIds.has(x.id)).length;
+      const conflictCount = bkArr.filter(x=>curIds.has(x.id)).length;
+      stats[c] = {backup: bkArr.length, current: curArr.length, newCount, conflictCount};
+    });
+    const settingsChanged = JSON.stringify(state.settings) !== JSON.stringify(normalized.settings);
+
+    let html = `<div style="font-size:13px">
+      <p class="muted" style="margin:0 0 10px">${escapeHtml(t('set.jsonImportPreviewHint'))}</p>
+      <table style="width:100%;font-size:13px;border-collapse:collapse">`;
+    collections.forEach(c => {
+      const s = stats[c];
+      if(s.backup === 0 && s.current === 0) return;
+      html += `<tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:8px 0"><strong>${labels[c]}</strong></td>
+        <td style="padding:8px 0;text-align:right;font-variant-numeric:tabular-nums;font-size:12px">
+          <strong>${s.backup}</strong>
+          ${s.newCount ? `<span style="color:var(--success)"> · +${s.newCount} ${escapeHtml(t('set.newItems'))}</span>` : ''}
+          ${s.conflictCount ? `<span style="color:var(--warning)"> · ${s.conflictCount} ${escapeHtml(t('set.conflicts'))}</span>` : ''}
+        </td>
+      </tr>`;
+    });
+    if(settingsChanged){
+      html += `<tr><td colspan="2" style="padding:8px 0;color:var(--warning);font-weight:600">⚙ ${escapeHtml(t('set.settingsWillChange'))}</td></tr>`;
+    }
+    html += `</table>
+      <div class="btn-row" style="justify-content:flex-end;margin-top:14px">
+        <button type="button" class="btn" data-action="close-modal">${escapeHtml(t('common.cancel'))}</button>
+        <button type="button" class="btn" data-action="json-import-replace">${escapeHtml(t('set.importReplace'))}</button>
+        <button type="button" class="btn btn-primary" data-action="json-import-merge">${escapeHtml(t('set.importMerge'))}</button>
+      </div>
+    </div>`;
+
+    pendingJsonBackup = normalized;
+    openModal(html, t('set.jsonImportPreviewTitle'));
   }catch(e){
-    showError('JSON: ' + e.message);
+    showError(t('msg.error') + ': ' + e.message);
   }
+}
+
+function applyJsonImport(mode){
+  if(!pendingJsonBackup){ showError(t('msg.error')); return; }
+  const normalized = pendingJsonBackup;
+  pendingJsonBackup = null;
+
+  if(mode === 'replace'){
+    state = normalized;
+  } else {
+    const collections = ['timeEntries','tasks','events','reminders','absences'];
+    collections.forEach(c => {
+      const map = new Map(state[c].map(x => [x.id, x]));
+      (normalized[c] || []).forEach(x => { map.set(x.id, x); });
+      state[c] = Array.from(map.values());
+    });
+    state.settings = normalized.settings;
+  }
+
+  saveState();
+  applyTheme();
+  $('langLabel').textContent = (state.settings.lang||'de').toUpperCase();
+  document.documentElement.lang = state.settings.lang || 'de';
+  closeModal();
+  renderView();
+  toast(t('msg.saved'));
 }
 
 /* ==================== SELF-TEST ==================== */
@@ -3087,6 +3363,12 @@ function handleAction(action, el, e){
     case 'office-add-new':
       ui.officeAddNewForDate = ui.timeDate || todayStr();
       renderView();
+      break;
+    case 'quick-start-day':
+      quickStartDay(el.dataset.mode || 'office');
+      break;
+    case 'quick-add-remaining':
+      quickAddRemaining(el.dataset.mode || 'office');
       break;
     case 'save-office':
       saveOfficeEntry();
@@ -3249,6 +3531,12 @@ function handleAction(action, el, e){
     case 'import-json-click':
       $('settings-json-file').click();
       break;
+    case 'json-import-merge':
+      applyJsonImport('merge');
+      break;
+    case 'json-import-replace':
+      applyJsonImport('replace');
+      break;
     case 'run-selftest':
       runSelfTest();
       break;
@@ -3277,6 +3565,9 @@ function handleInput(input, el, e){
       break;
     case 'ho-preview':
       updateHoPreview();
+      break;
+    case 'quick-preview':
+      updateQuickPreview();
       break;
     case 'time-date':
       ui.timeDate = el.value || todayStr();
@@ -3335,7 +3626,7 @@ function handleInput(input, el, e){
       const f = el.files && el.files[0];
       if(!f){ toast(t('msg.noFile')); break; }
       const reader = new FileReader();
-      reader.onload = () => importJSONText(String(reader.result));
+      reader.onload = () => previewJsonImport(String(reader.result));
       reader.readAsText(f);
       el.value = '';
       break;
@@ -3516,7 +3807,6 @@ function saveEntryForm(form){
   const netMin = e - s - breakMin;
   if(netMin <= 0){ showError('Netto <= 0'); return; }
   if(mode === 'ho'){
-    /* exclude only the entry being edited */
     const existing = state.timeEntries
       .filter(x => x.date===date && x.mode==='ho' && x.id !== (editId || ''))
       .reduce((a,b)=>a+b.netMin,0);
@@ -3622,8 +3912,15 @@ function showCsvPreview(text){
     preview.innerHTML = `<div class="empty">${t('cal.noEvents')}</div>`;
     return;
   }
+
   let html = `<div class="card" style="margin:8px 0;background:var(--bg)">
-    <h3 style="margin:0 0 8px">${t('set.importPreview')} (${res.items.length})</h3>
+    <h3 style="margin:0 0 8px">${t('set.importPreview')}</h3>
+    <div style="font-size:13px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px">
+      <span><strong style="color:var(--success)">${res.valid}</strong> ${escapeHtml(t('set.validRows'))}</span>
+      ${res.conflicts ? `<span><strong style="color:var(--warning)">${res.conflicts}</strong> ${escapeHtml(t('set.conflicts'))}</span>` : ''}
+      ${res.blocked ? `<span><strong class="muted">${res.blocked}</strong> ${escapeHtml(t('set.blockedRows'))}</span>` : ''}
+      ${res.skipped ? `<span><strong style="color:var(--danger)">${res.skipped}</strong> ${escapeHtml(t('set.invalidRows'))}</span>` : ''}
+    </div>
     <div class="table-wrap"><table><thead><tr>
       <th>${t('common.date')}</th><th>${t('time.start')}</th><th>${t('time.end')}</th>
       <th>${t('time.pauseMin')}</th><th>${t('common.project')}</th>
@@ -3644,22 +3941,22 @@ function showCsvPreview(text){
       <input type="checkbox" id="csv-opt-netto" checked> ${t('set.importNetto')}</label>
     <label style="display:flex;align-items:center;gap:6px;font-size:13px">
       <input type="checkbox" id="csv-opt-cap" checked> ${t('set.importCap')}</label>
-    <label style="display:flex;align-items:center;gap:6px;font-size:13px">
-      <input type="checkbox" id="csv-opt-overwrite"> ${t('set.importOverwrite')}</label>
   </div>
-  <div class="muted" style="font-size:12px;margin-top:6px">${res.skipped?tRaw('set.importSkipped', res.skipped):''}</div>
-  <button class="btn btn-primary btn-block mt-8" data-action="csv-do-import">${t('set.importSave')}</button>
+  <div class="btn-row" style="margin-top:10px;justify-content:flex-end">
+    <button class="btn" data-action="csv-do-import" data-mode="merge">${t('set.importMerge')}</button>
+    <button class="btn btn-primary" data-action="csv-do-import" data-mode="replace">${t('set.importReplace')}</button>
+  </div>
   </div>`;
   preview.innerHTML = html;
 }
 
-function doCsvImport(){
+function doCsvImport(mode){
   if(!csvPendingData) return;
   const res = buildCsvImportPreview(csvPendingData);
   const opts = {
     nettoMode: $('csv-opt-netto') ? $('csv-opt-netto').checked : true,
     capHo: $('csv-opt-cap') ? $('csv-opt-cap').checked : true,
-    overwrite: $('csv-opt-overwrite') ? $('csv-opt-overwrite').checked : false
+    overwrite: mode === 'replace'
   };
   const r = processCsvImport(res.items, opts);
   csvPendingData = null;
@@ -3674,7 +3971,7 @@ document.addEventListener('click', function(e){
   const tgt = e.target.closest('[data-action]');
   if(!tgt) return;
   const action = tgt.dataset.action;
-  if(action === 'csv-do-import'){ doCsvImport(); return; }
+  if(action === 'csv-do-import'){ doCsvImport(tgt.dataset.mode || 'merge'); return; }
   if(action === 'cal-toggle-work'){
     ui.showWork = tgt.checked;
     renderView();
@@ -3733,6 +4030,17 @@ function init(){
   applyTheme();
   $('langLabel').textContent = (state.settings.lang||'de').toUpperCase();
   document.documentElement.lang = state.settings.lang || 'de';
+
+  /* Simple hash routing for PWA shortcuts */
+  const hash = (location.hash || '').replace(/^#/, '');
+  if(hash && VIEWS[hash]) ui.view = hash;
+
+  /* PWA: register service worker (skipped on file://) */
+  if('serviceWorker' in navigator && location.protocol !== 'file:'){
+    navigator.serviceWorker.register('sw.js').catch(err => {
+      console.warn('SW registration failed:', err);
+    });
+  }
 
   renderView();
   startReminderCheck();
