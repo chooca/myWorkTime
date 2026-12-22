@@ -125,21 +125,34 @@ transition:all .15s;white-space:nowrap}
 .btn-row{display:flex;gap:8px;flex-wrap:wrap}
 .btn-icon-only{width:44px;padding:0}
 
-/* Forms */
+/* Forms – FIX: iOS native time/date control + bottom alignment in grids */
 .field{margin-bottom:12px}
 .field label{display:block;font-size:12px;font-weight:700;color:var(--text-muted);
-margin-bottom:5px;letter-spacing:.02em}
+margin-bottom:5px;letter-spacing:.02em;line-height:1.25}
 .field input,.field select,.field textarea{width:100%;max-width:100%;min-width:0;
 padding:11px 12px;border-radius:10px;
 border:1px solid var(--border);background:var(--bg-card);color:var(--text);
-font-size:16px;min-height:44px;transition:border .15s}
-.field input[type=time],.field input[type=date],.field input[type=month]{min-width:0;max-width:100%}
+font-size:16px;line-height:1.2;min-height:44px;transition:border .15s;
+-webkit-appearance:none;appearance:none}
+.field input[type=time],.field input[type=date],.field input[type=month]{
+  display:block;padding:0 12px;height:44px;line-height:42px;text-align:left;
+  font-variant-numeric:tabular-nums;overflow:hidden;
+  -webkit-appearance:none;appearance:none}
+.field input[type=time]::-webkit-date-and-time-value,
+.field input[type=date]::-webkit-date-and-time-value,
+.field input[type=month]::-webkit-date-and-time-value{
+  text-align:left;margin:0;min-height:0}
+.field input[type=time]::-webkit-datetime-edit,
+.field input[type=date]::-webkit-datetime-edit,
+.field input[type=month]::-webkit-datetime-edit{padding:0}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);outline:none}
-.field textarea{resize:vertical;min-height:70px;line-height:1.4}
-.field-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.field-row > .field{min-width:0}
-.field-row-3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
-.field-row-3 > .field{min-width:0}
+.field textarea{resize:vertical;min-height:70px;line-height:1.4;height:auto}
+.field-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;
+align-items:end;margin-bottom:12px}
+.field-row > .field{min-width:0;margin-bottom:0}
+.field-row-3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+gap:10px;align-items:end;margin-bottom:12px}
+.field-row-3 > .field{min-width:0;margin-bottom:0}
 .field-hint{font-size:11px;color:var(--text-muted);margin-top:4px}
 input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--primary);cursor:pointer}
 
@@ -508,10 +521,10 @@ const I18N = {
     'set.cityHint':'z. B. „Augsburg" für Friedensfest oder „Sorben" für Fronleichnam in Sachsen/Thüringen',
     'set.holidays':'Individuelle Feiertage (Checkboxen)',
     'set.holidaysHint':'Regionaltypische Feiertage können hier ab-/anwählt werden.',
-    'set.vacation':'Jahresurlaub (Tage)','set.netDaily':'Netto-Tagessoll Büro (Min.)',
-    'set.hoMax':'Homeoffice Netto-Obergrenze (Min.)',
+    'set.vacation':'Jahresurlaub (Tage)','set.netDaily':'Netto-Tagessoll (Min.)',
+    'set.hoMax':'Homeoffice-Obergrenze (Min.)',
     'set.hoMaxHint':'Harte Obergrenze für den HO-Timer und manuelle HO-Buchungen pro Tag.',
-    'set.minBreak':'Mindestpause (Min.)','set.carry':'Gleitzeit-Übertrag Vorjahr (Min.)',
+    'set.minBreak':'Mindestpause (Min.)','set.carry':'Übertrag Vorjahr (Min.)',
     'set.projects':'Projektthemen','set.addProject':'Projekt hinzufügen',
     'set.projectName':'Projektname','set.projectNameEn':'Projektname (EN, optional)',
     'set.hashtags':'Hashtags (#)','set.addHashtag':'Hashtag hinzufügen','set.hashtagName':'Schlagwort',
@@ -638,10 +651,10 @@ const I18N = {
     'set.cityHint':'e.g. "Augsburg" for Peace Festival or "Sorbs" for Corpus Christi in Saxony/Thuringia',
     'set.holidays':'Custom holidays (checkboxes)',
     'set.holidaysHint':'Region-specific holidays can be toggled here.',
-    'set.vacation':'Annual vacation (days)','set.netDaily':'Net daily target office (min)',
-    'set.hoMax':'Home office net max (min)',
+    'set.vacation':'Annual vacation (days)','set.netDaily':'Net daily target (min)',
+    'set.hoMax':'Home office max (min)',
     'set.hoMaxHint':'Hard cap for the HO timer and manual HO bookings per day.',
-    'set.minBreak':'Minimum break (min)','set.carry':'Carry-over prev. year (min)',
+    'set.minBreak':'Minimum break (min)','set.carry':'Carry-over (min)',
     'set.projects':'Project topics','set.addProject':'Add project',
     'set.projectName':'Project name','set.projectNameEn':'Project name (EN, optional)',
     'set.hashtags':'Hashtags (#)','set.addHashtag':'Add hashtag','set.hashtagName':'Tag',
@@ -2184,7 +2197,6 @@ function renderReminders(){
 function renderSettings(){
   const s = state.settings;
 
-  /* default exportMonth */
   if(!ui.exportMonth){
     const now = new Date();
     ui.exportMonth = `${now.getFullYear()}-${pad2(now.getMonth()+1)}`;
@@ -2849,7 +2861,6 @@ function exportCSV(){
   downloadBlob(csv, 'myWorkTime_export_'+todayStr()+'.csv', 'text/csv;charset=utf-8');
 }
 
-/* Month export: only date, start, end */
 function exportMonthCSV(){
   const month = getVal('settings-export-month') || ui.exportMonth;
   if(!month || !/^\d{4}-\d{2}$/.test(month)){
