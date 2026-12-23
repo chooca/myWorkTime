@@ -14,7 +14,7 @@
   <link id="app-apple-icon" rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <style>
     /* ==========================================================================
-       1. DESIGN TOKENS & THEME
+       1. DESIGN TOKENS & THEME (MATCHING MYWORKTIME, ZERO EXTERNAL DEPENDENCIES)
        ========================================================================== */
     :root {
       --bg: #f4f6f9;
@@ -67,7 +67,9 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+    }
 
     html, body {
       width: 100%;
@@ -95,28 +97,13 @@
       background: transparent;
     }
 
-    a { text-decoration: none; }
-
-    .hidden { display: none !important; }
-
-    /* ==================== BUTTON-FIX ==================== */
-    /* SVG-Icons dürfen Klicks NICHT abfangen, damit der Button immer Ziel ist */
-    svg.ico, svg.ico-sm, .brand-icon svg, .brand-clock,
-    button svg, a svg, button svg *,
-    a.btn svg, a.btn svg *,
-    button .ico, button .ico * {
-      pointer-events: none;
+    a {
+      text-decoration: none;
     }
-    /* iOS Safari: Klick-Hack – cursor:pointer auch auf allen Nachfahren */
-    button, button *,
-    .btn, .btn *,
-    .icon-btn, .icon-btn *,
-    .nav-link, .nav-link *,
-    .bottom-tab, .bottom-tab *,
-    .sidebar-back-btn, .sidebar-back-btn * {
-      cursor: pointer;
+
+    .hidden {
+      display: none !important;
     }
-    /* ==================================================== */
 
     svg.ico {
       width: 18px;
@@ -131,10 +118,13 @@
       stroke-linejoin: round;
     }
 
-    svg.ico-sm { width: 16px; height: 16px; }
+    svg.ico-sm {
+      width: 16px;
+      height: 16px;
+    }
 
     /* ==========================================================================
-       2. APP SHELL, SIDEBAR & FIXED TOP HEADER
+       2. APP SHELL, DESKTOP SIDEBAR & FIXED TOP HEADER
        ========================================================================== */
     .app-shell {
       display: flex;
@@ -144,6 +134,7 @@
       overflow-x: hidden;
     }
 
+    /* Desktop Left Sidebar (>= 900px) */
     .sidebar {
       width: var(--side);
       flex-shrink: 0;
@@ -176,9 +167,16 @@
       overflow: hidden;
     }
 
-    .brand-icon svg { width: 100%; height: 100%; display: block; }
+    .brand-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
 
-    .brand-text { min-width: 0; flex: 1; }
+    .brand-text {
+      min-width: 0;
+      flex: 1;
+    }
 
     .brand-name {
       font-size: 16px;
@@ -224,7 +222,9 @@
       transition: background-color 0.15s ease;
     }
 
-    .sidebar-back-btn:hover { background: var(--primary-hover); }
+    .sidebar-back-btn:hover {
+      background: var(--primary-hover);
+    }
 
     .sidebar-divider {
       height: 1px;
@@ -253,8 +253,15 @@
       text-overflow: ellipsis;
     }
 
-    .nav-link:hover { background: var(--surface-2); color: var(--text); }
-    .nav-link.active { background: var(--primary-soft); color: var(--primary); }
+    .nav-link:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
 
     .sidebar-footer {
       padding: 12px 10px;
@@ -274,6 +281,7 @@
       font-weight: 700;
     }
 
+    /* Main Column */
     .main-wrap {
       flex: 1;
       min-width: 0;
@@ -284,6 +292,7 @@
       min-height: 100vh;
     }
 
+    /* Fixed Top Header */
     .top-header {
       position: fixed;
       top: 0;
@@ -368,10 +377,17 @@
       transition: background-color 0.15s ease;
     }
 
-    .icon-btn:hover { background: var(--border); }
+    .icon-btn:hover {
+      background: var(--border);
+    }
 
-    .mobile-back-btn { display: none; }
-    .desktop-back-btn { display: inline-flex; }
+    .mobile-back-btn {
+      display: none;
+    }
+
+    .desktop-back-btn {
+      display: inline-flex;
+    }
 
     /* ==========================================================================
        3. MAIN CONTENT & CARDS
@@ -417,17 +433,17 @@
       overflow-wrap: anywhere;
     }
 
-    .card-title svg.ico { color: var(--primary); }
+    .card-title svg.ico {
+      color: var(--primary);
+    }
 
     .card-subtitle {
       font-size: 14.5px;
       font-weight: 700;
-      margin-top: 18px;
+      margin-top: 16px;
       margin-bottom: 6px;
       color: var(--text);
     }
-
-    .card-subtitle:first-of-type { margin-top: 10px; }
 
     .hero-heading {
       font-size: clamp(19px, 4vw, 22px);
@@ -444,10 +460,12 @@
       overflow-wrap: anywhere;
     }
 
-    .text-sm { font-size: 13px; }
+    .text-sm {
+      font-size: 13px;
+    }
 
     /* ==========================================================================
-       4. BUTTONS, BADGES, LISTS, CONTACT, GUIDE
+       4. UI ELEMENTS (BUTTONS, BADGES, LISTS, CONTACT)
        ========================================================================== */
     .btn {
       display: inline-flex;
@@ -464,10 +482,18 @@
       transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
-    .btn:active { transform: scale(0.98); }
+    .btn:active {
+      transform: scale(0.98);
+    }
 
-    .btn-primary { background: var(--primary); color: #ffffff; }
-    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
 
     .btn-soft {
       background: var(--primary-soft);
@@ -477,7 +503,10 @@
       padding: 0 12px;
     }
 
-    .btn-soft:hover { background: var(--primary); color: #ffffff; }
+    .btn-soft:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
 
     .btn-outline {
       background: var(--surface);
@@ -485,7 +514,9 @@
       color: var(--text);
     }
 
-    .btn-outline:hover { background: var(--surface-2); }
+    .btn-outline:hover {
+      background: var(--surface-2);
+    }
 
     .badge {
       display: inline-flex;
@@ -526,7 +557,9 @@
       overflow-wrap: anywhere;
     }
 
-    .info-list li strong { color: var(--text); }
+    .info-list li strong {
+      color: var(--text);
+    }
 
     .bullet-dot {
       width: 7px;
@@ -535,78 +568,6 @@
       background: var(--primary);
       margin-top: 8px;
       flex-shrink: 0;
-    }
-
-    /* Guide */
-    .guide-steps {
-      margin-top: 8px;
-      padding-left: 22px;
-      color: var(--text-muted);
-      font-size: 14px;
-    }
-
-    .guide-steps li {
-      padding-left: 2px;
-      overflow-wrap: anywhere;
-      margin-bottom: 9px;
-    }
-
-    .guide-steps li:last-child { margin-bottom: 0; }
-    .guide-steps li strong { color: var(--text); font-weight: 700; }
-
-    .guide-tip {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      background: var(--primary-soft);
-      border: 1px solid var(--primary-border);
-      font-size: 13px;
-      color: var(--text);
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      overflow-wrap: anywhere;
-      line-height: 1.45;
-    }
-
-    .guide-tip .tip-emoji { flex-shrink: 0; line-height: 1.4; }
-
-    .guide-toc {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 12px;
-    }
-
-    .guide-toc a {
-      display: inline-flex;
-      align-items: center;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-
-    .guide-toc a:hover {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
-    .guide-formula {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text);
     }
 
     .contact-revealed-box {
@@ -645,6 +606,7 @@
       align-items: center;
     }
 
+    /* Footer */
     .footer {
       margin-top: 4px;
       padding-top: 18px;
@@ -657,7 +619,7 @@
     }
 
     /* ==========================================================================
-       5. BOTTOM NAV
+       5. MOBILE FIXED BOTTOM NAVIGATION BAR (< 900px)
        ========================================================================== */
     .bottom-nav {
       display: none;
@@ -668,9 +630,9 @@
       z-index: 1000;
       background: var(--surface);
       border-top: 1px solid var(--border);
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 2px;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
       width: 100%;
       max-width: 100%;
     }
@@ -680,12 +642,12 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 3px;
       min-height: 48px;
       padding: 4px 2px;
       border-radius: 10px;
       color: var(--text-muted);
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 600;
       min-width: 0;
       transition: background-color 0.15s ease, color 0.15s ease;
@@ -704,13 +666,20 @@
     }
 
     /* ==========================================================================
-       6. RESPONSIVE
+       6. RESPONSIVE BREAKPOINTS
        ========================================================================== */
     @media (max-width: 899px) {
-      :root { --header-h: 56px; }
+      :root {
+        --header-h: 56px;
+      }
 
-      .sidebar { display: none; }
-      .main-wrap { margin-left: 0; }
+      .sidebar {
+        display: none;
+      }
+
+      .main-wrap {
+        margin-left: 0;
+      }
 
       .top-header {
         left: 0;
@@ -719,18 +688,34 @@
         padding-top: calc(8px + env(safe-area-inset-top));
       }
 
-      .mobile-brand { display: inline-flex; }
-      .header-title { font-size: 15px; }
-      .mobile-back-btn { display: inline-flex; }
-      .desktop-back-btn { display: none; }
-      .bottom-nav { display: grid; }
+      .mobile-brand {
+        display: inline-flex;
+      }
+
+      .header-title {
+        font-size: 15px;
+      }
+
+      .mobile-back-btn {
+        display: inline-flex;
+      }
+
+      .desktop-back-btn {
+        display: none;
+      }
+
+      .bottom-nav {
+        display: grid;
+      }
 
       .main-content {
         padding: calc(var(--header-h) + env(safe-area-inset-top) + 16px) 14px calc(76px + env(safe-area-inset-bottom) + 24px);
         gap: 14px;
       }
 
-      .card { padding: 16px; }
+      .card {
+        padding: 16px;
+      }
     }
 
     @media (max-width: 520px) {
@@ -742,17 +727,20 @@
     }
 
     @media (max-width: 370px) {
-      .mobile-brand-pill { display: none; }
+      .mobile-brand-pill {
+        display: none;
+      }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
 
-    <!-- ==================== SIDEBAR ==================== -->
+    <!-- ==================== DESKTOP LEFT SIDEBAR ==================== -->
     <aside class="sidebar" aria-label="Navigation">
       <div class="sidebar-brand">
         <span class="brand-icon" aria-hidden="true">
+          <!-- Neues App-Icon (blaues Badge, weiße Uhr, grüne Arc + Check) -->
           <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="mwtGradSide" x1="0" y1="0" x2="1" y2="1">
@@ -796,10 +784,6 @@
           <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
           <span data-i18n="navOverview">Übersicht</span>
         </a>
-        <a href="#guide" class="nav-link" data-section="guide">
-          <svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-          <span data-i18n="navGuide">Anleitung</span>
-        </a>
         <a href="#privacy" class="nav-link" data-section="privacy">
           <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <span data-i18n="navPrivacy">Datenschutz</span>
@@ -825,6 +809,7 @@
     <!-- ==================== MAIN COLUMN ==================== -->
     <div class="main-wrap">
 
+      <!-- FIXED TOP HEADER -->
       <header class="top-header">
         <div class="header-left">
           <div class="mobile-brand" aria-label="myWorkTime">
@@ -874,9 +859,10 @@
         </div>
       </header>
 
+      <!-- MAIN CONTENT -->
       <main class="main-content">
 
-        <!-- 1. OVERVIEW -->
+        <!-- 1. OVERVIEW / HIGHLIGHT BANNER -->
         <section id="overview" class="card card-highlight">
           <span class="badge badge-emerald" data-i18n="localBadge">100 % Lokal</span>
           <h2 class="hero-heading" data-i18n="heroTitle">Deine Daten gehören ausschließlich dir.</h2>
@@ -885,174 +871,7 @@
           </p>
         </section>
 
-        <!-- 2. GUIDE -->
-        <section id="guide" class="card">
-          <h2 class="card-title">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-            <span data-i18n="guideTitle">Anleitung</span>
-          </h2>
-          <p class="text-muted" data-i18n="guideIntro">
-            Kurze Einführung in alle Funktionen – in der Reihenfolge, in der du sie typischerweise brauchst.
-          </p>
-
-          <div class="guide-toc" aria-label="Inhaltsverzeichnis">
-            <a href="#guide-start" data-i18n="guideTocStart">Erste Schritte</a>
-            <a href="#guide-time" data-i18n="guideTocTime">Arbeitszeit</a>
-            <a href="#guide-absences" data-i18n="guideTocAbsences">Abwesenheiten</a>
-            <a href="#guide-calendar" data-i18n="guideTocCalendar">Kalender</a>
-            <a href="#guide-tasks" data-i18n="guideTocTasks">Aufgaben</a>
-            <a href="#guide-reminders" data-i18n="guideTocReminders">Erinnerungen</a>
-            <a href="#guide-hashtags" data-i18n="guideTocHashtags">Hashtags</a>
-            <a href="#guide-settings" data-i18n="guideTocSettings">Einstellungen</a>
-            <a href="#guide-backup" data-i18n="guideTocBackup">Backup &amp; Daten</a>
-            <a href="#guide-rules" data-i18n="guideTocRules">Rechenregeln</a>
-          </div>
-
-          <h3 class="card-subtitle" id="guide-start" data-i18n="guide1Head">1. Erste Schritte</h3>
-          <ol class="guide-steps">
-            <li><strong data-i18n="guide1s1Head">App öffnen:</strong> <span data-i18n="guide1s1Body">index.html per Doppelklick, über lokalen Webserver (z. B. python3 -m http.server) oder HTTPS-Hosting (z. B. GitHub Pages) starten.</span></li>
-            <li><strong data-i18n="guide1s2Head">Sprache:</strong> <span data-i18n="guide1s2Body">Über den DE/EN-Button oben rechts umschalten. Gilt sofort für alle Texte, Datums- und Zahlenformate.</span></li>
-            <li><strong data-i18n="guide1s3Head">Hell / Dunkel:</strong> <span data-i18n="guide1s3Body">Mond-/Sonne-Symbol oben rechts wechselt das Theme. Ist zwischen index.html und info.html synchron.</span></li>
-            <li><strong data-i18n="guide1s4Head">Zum Home-Bildschirm (PWA):</strong> <span data-i18n="guide1s4Body">iOS Safari: Teilen → „Zum Home-Bildschirm“; Android Chrome: Menü → „App installieren“; Desktop: Icon in der Adressleiste. Danach startet die App im Vollbild und offline.</span></li>
-            <li><strong data-i18n="guide1s5Head">Alles bleibt lokal:</strong> <span data-i18n="guide1s5Body">Kein Konto, keine Cloud, kein Tracking.</span></li>
-          </ol>
-          <div class="guide-tip">
-            <span class="tip-emoji">💡</span>
-            <span data-i18n="guide1Tip">Auf file:// funktioniert die App auch ohne Server, aber PWA-Installation und Service-Worker-Cache benötigen einen HTTPS-Ursprung (oder localhost).</span>
-          </div>
-
-          <h3 class="card-subtitle" id="guide-time" data-i18n="guide2Head">2. Arbeitszeit erfassen</h3>
-          <ol class="guide-steps">
-            <li><strong data-i18n="guide2s1Head">Schnellstart:</strong> <span data-i18n="guide2s1Body">Tab „Arbeitszeit“ → ganz oben „🕐 Schnellstart“. Startzeit ist auf die aktuelle Uhrzeit (5-Min-Raster) vorbelegt; „Feierabend“ wird live berechnet (Start + Tagessoll + Mindestpause).</span></li>
-            <li><strong data-i18n="guide2s2Head">Tag buchen:</strong> <span data-i18n="guide2s2Body">Auf „▶ Büro“ oder „▶ Homeoffice“ tippen → kompletter Standardtag wird in einem Schritt gebucht.</span></li>
-            <li><strong data-i18n="guide2s3Head">Rest buchen:</strong> <span data-i18n="guide2s3Body">Wenn schon ein Eintrag existiert, erscheint „🕐 Heute im Gange“ mit „+ Büro (Rest)“ / „+ Homeoffice (Rest)“. Der Rest wird ohne doppelte Pausenbuchung gebucht und beginnt am spätesten Ende des letzten Eintrags.</span></li>
-            <li><strong data-i18n="guide2s4Head">Manuelle Buchung:</strong> <span data-i18n="guide2s4Body">Tab „Büro“ oder „Homeoffice“ → Start, Ende, Pause (Min.), Projekt, Notiz. Live-Vorschau zeigt Netto und Gleitzeit-Delta.</span></li>
-            <li><strong data-i18n="guide2s5Head">Nachträglich buchen:</strong> <span data-i18n="guide2s5Body">Über das Datumsfeld oben ein vergangenes Datum wählen (max heute). Existiert genau ein Eintrag, wird das Formular vorbefüllt – Speichern aktualisiert; über „+ Neue Buchung hinzufügen“ erzwingst du einen neuen Eintrag.</span></li>
-            <li><strong data-i18n="guide2s6Head">Bearbeiten / Löschen:</strong> <span data-i18n="guide2s6Body">In der Zeiterfassungs-Tabelle rechts (✏️ / 🗑️) oder direkt in der Homeoffice-Übersicht.</span></li>
-            <li><strong data-i18n="guide2s7Head">Nur 4 Wochen:</strong> <span data-i18n="guide2s7Body">Die Tabelle zeigt standardmäßig die letzten 4 Wochen. Über „Alle anzeigen“ blendest du ältere Einträge ein.</span></li>
-            <li><strong data-i18n="guide2s8Head">Sperren:</strong> <span data-i18n="guide2s8Body">Wochenenden, Feiertage, Urlaubs- und Krankheitstage blockieren Buchungen automatisch.</span></li>
-          </ol>
-          <div class="guide-tip">
-            <span class="tip-emoji">💡</span>
-            <span data-i18n="guide2Tip">Homeoffice hat eine harte Netto-Obergrenze (Standard 480 Min., einstellbar). Erreicht der Tag das Limit, wird der Rest-Button deaktiviert.</span>
-          </div>
-
-          <h3 class="card-subtitle" id="guide-absences" data-i18n="guide3Head">3. Abwesenheiten</h3>
-          <ol class="guide-steps">
-            <li><strong data-i18n="guide3s1Head">Übersicht:</strong> <span data-i18n="guide3s1Body">KPI-Karten zeigen Jahresanspruch, verbrauchte und verbleibende Urlaubstage sowie Krankheitstage.</span></li>
-            <li><strong data-i18n="guide3s2Head">Urlaub / Krankheit:</strong> <span data-i18n="guide3s2Body">Buttons „+ Urlaub erfassen“ / „+ Krankheit erfassen“ → Von–Bis (Bis leer = einzelner Tag), optionale Notiz.</span></li>
-            <li><strong data-i18n="guide3s3Head">Zählweise:</strong> <span data-i18n="guide3s3Body">Netto-Arbeitstage – Wochenenden und Feiertage (automatisch + eigene) werden abgezogen.</span></li>
-            <li><strong data-i18n="guide3s4Head">Automatische Feiertage:</strong> <span data-i18n="guide3s4Body">Richten sich nach Arbeitsort in den Einstellungen (16 Bundesländer + Österreich + Schweiz). Aktuelles Jahr wird angezeigt.</span></li>
-            <li><strong data-i18n="guide3s5Head">Zusätzliche Feiertage:</strong> <span data-i18n="guide3s5Body">Eigene Betriebsruhetage mit „+ Zusätzlichen Feiertag“ hinzufügen; diese sperren Buchungen ebenfalls.</span></li>
-          </ol>
-
-          <h3 class="card-subtitle" id="guide-calendar" data-i18n="guide4Head">4. Kalender &amp; Termine</h3>
-          <ol class="guide-steps">
-            <li><strong data-i18n="guide4s1Head">Ansichten:</strong> <span data-i18n="guide4s1Body">Tag / Woche / Monat umschalten. Monatsansicht mit Tagesagenda darunter.</span></li>
-            <li><strong data-i18n="guide4s2Head">Navigation:</strong> <span data-i18n="guide4s2Body">◀ ▶ blättert, „Heute“ springt zurück. Monatsansicht wechselt sauber von Monat zu Monat (auch Februar).</span></li>
-            <li><strong data-i18n="guide4s3Head">Termine anlegen:</strong> <span data-i18n="guide4s3Body">„+ Termin hinzufügen“ → Titel, Datum, Uhrzeit, Meeting-Link, Notiz, Hashtags.</span></li>
-            <li><strong data-i18n="guide4s4Head">Arbeitszeiten anzeigen:</strong> <span data-i18n="guide4s4Body">Häkchen „Arbeitszeiten anzeigen“ blendet gebuchte Büro-/HO-Zeiten als farbige Punkte im Kalender ein.</span></li>
-            <li><strong data-i18n="guide4s5Head">Agenda:</strong> <span data-i18n="guide4s5Body">Karte „Termine &amp; Erinnerungen“ listet alle kommenden Termine ab heute.</span></li>
-          </ol>
-
-          <h3 class="card-subtitle" id="guide-tasks" data-i18n="guide5Head">5. Aufgaben</h3>
-          <ol class="guide-steps">
-            <li><strong data-i18n="guide5s1Head">Ansichten:</strong> <span data-i18n="guide5s1Body">Liste oder Kanban (3 Spalten: Zu erledigen / In Arbeit / Erledigt).</span></li>
-            <li><strong data-i18n="guide5s2Head">Anlegen:</strong> <span data-i18n="guide5s2Body">„+ Aufgabe hinzufügen“ → Titel, Priorität (Hoch/Mittel/Niedrig), Status, Fälligkeitsdatum, mehrzeilige Notiz, Hashtags.</span></li>
-            <li><strong data-i18n="guide5s3Head">Löschen:</strong> <span data-i18n="guide5s3Body">🗑️-Button direkt in der Aufgabe oder im Bearbeiten-Dialog.</span></li>
-            <li><strong data-i18n="guide5s4Head">Filtern:</strong> <span data-i18n="guide5s4Body">Suchfeld + Hashtag-Filter oben.</span></li>
-          </ol>
-
-          <h3 class="card-subtitle" id="guide-reminders" data-i18n="guide6Head">6. Erinnerungen</h3>
-          <ol class="guide-steps">
-            <li><strong data-i18n="guide6s1Head">Anlegen:</strong> <span data-i18n="guide6s1Body">„+ Erinnerung hinzufügen“ → Titel, Datum, Uhrzeit, Notiz, Hashtags.</span></li>
-            <li><strong data-i18n="guide6s2Head">Benachrichtigung:</strong> <span data-i18n="guide6s2Body">Beim ersten Mal „Browser-Benachrichtigung erlauben“ aktivieren. Signalton ertönt zusätzlich beim Fälligwerden.</span></li>
-            <li><strong data-i18n="guide6s3Head">Erledigt / Löschen:</strong> <span data-i18n="guide6s3Body">✓ hakt ab, 🗑️ löscht.</span></li>
-          </ol>
-
-          <h3 class="card-subtitle" id="guide-hashtags" data-i18n="guide7Head">7. Hashtags</h3>
-          <ol class="guide-steps">
-            <li><strong data-i18n="guide7s1Head">Verwalten:</strong> <span data-i18n="guide7s1Body">Einstellungen → Hashtags (#). Erstellen, umbenennen, umfärben, löschen.</span></li>
-            <li><strong data-i18n="guide7s2Head">Verwenden:</strong> <span data-i18n="guide7s2Body">In Aufgaben, Terminen und Erinnerungen als farbige Chips auswählbar.</span></li>
-            <li><strong data-i18n="guide7s3Head">Filtern:</strong> <span data-i18n="guide7s3Body">In Aufgaben und Erinnerungen nach einem Hashtag filtern.</span></li>
-            <li><strong data-i18n="guide7s4Head">Löschen:</strong> <span data-i18n="guide7s4Body">Wird der Hashtag entfernt, verschwindet er auch aus allen Objekten.</span></li>
-          </ol>
-
-          <h3 class="card-subtitle" id="guide-settings" data-i18n="guide8Head">8. Einstellungen</h3>
-          <ol class="guide-steps">
-            <li><strong data-i18n="guide8s1Head">Arbeitsort:</strong> <span data-i18n="guide8s1Body">Bundesland (16) + Österreich + Schweiz + „Keine automatischen Feiertage“.</span></li>
-            <li><strong data-i18n="guide8s2Head">Ort / Stadt:</strong> <span data-i18n="guide8s2Body">Optional (z. B. „Augsburg“ für das Friedensfest oder „Sorben“ für Fronleichnam in Sachsen/Thüringen).</span></li>
-            <li><strong data-i18n="guide8s3Head">Individuelle Feiertage:</strong> <span data-i18n="guide8s3Body">Checkboxen zum An-/Abwählen regionaler Feiertage.</span></li>
-            <li><strong data-i18n="guide8s4Head">Arbeitszeiten:</strong> <span data-i18n="guide8s4Body">Jahresurlaub (Standard 30 Tage), Netto-Tagessoll (480 Min.), HO-Obergrenze (480 Min.), Mindestpause (20 Min.), Übertrag Vorjahr.</span></li>
-            <li><strong data-i18n="guide8s5Head">Projektthemen:</strong> <span data-i18n="guide8s5Body">Hinzufügen, umbenennen, löschen. Das Standard-Projekt („Allgemein“) kann umbenannt, aber nicht gelöscht werden – bestehende Einträge werden beim Löschen eines anderen Projekts auf das Standard-Projekt umgehängt.</span></li>
-            <li><strong data-i18n="guide8s6Head">Hashtags:</strong> <span data-i18n="guide8s6Body">Siehe Punkt 7.</span></li>
-            <li><strong data-i18n="guide8s7Head">Beispieldaten:</strong> <span data-i18n="guide8s7Body">„Beispieldaten laden“ erzeugt Zeiteinträge, Aufgaben, Termine und Erinnerungen für die laufende Woche. „Beispieldaten löschen“ entfernt nur markierte Einträge – eigene Daten bleiben erhalten.</span></li>
-          </ol>
-
-          <h3 class="card-subtitle" id="guide-backup" data-i18n="guide9Head">9. Backup &amp; Daten</h3>
-          <ol class="guide-steps">
-            <li><strong data-i18n="guide9s1Head">JSON-Backup (empfohlen):</strong> <span data-i18n="guide9s1Body">Einstellungen → Backup → „Backup erstellen“ (Datei) oder „In Zwischenablage“. Enthält alle Daten und Einstellungen. Import über „Backup laden“ mit Diff-Vorschau (Merge / Ersetzen).</span></li>
-            <li><strong data-i18n="guide9s2Head">CSV-Export:</strong> <span data-i18n="guide9s2Body">Volle Spalten (Datum, Modus, Start, Ende, Pause, Netto, Projekt, Notiz) mit Semikolon und UTF-8-BOM (Excel-kompatibel).</span></li>
-            <li><strong data-i18n="guide9s3Head">Monats-CSV:</strong> <span data-i18n="guide9s3Body">Datum;Start;Ende;Mode – nur für den gewählten Monat.</span></li>
-            <li><strong data-i18n="guide9s4Head">CSV-Import:</strong> <span data-i18n="guide9s4Body">Datei wählen oder drag &amp; drop → Vorschau mit gültig/blockiert/ungültig/Konflikten → „Zusammenführen“ oder „Ersetzen“.</span></li>
-            <li><strong data-i18n="guide9s5Head">Letztes Backup:</strong> <span data-i18n="guide9s5Body">Wird in den Backup-Einstellungen angezeigt. iOS Safari kann localStorage nach 7 Tagen Inaktivität löschen – deshalb erinnert die App per gelbem Hinweis an ein Backup.</span></li>
-            <li><strong data-i18n="guide9s6Head">Selbsttest:</strong> <span data-i18n="guide9s6Body">Prüft Storage, Feiertagsberechnung, Wochenendsperre, Pausenmathematik, Projekt-/Hashtag-Verwaltung, DOM-Trennung, CSV-Parser, fixierte Kopfzeile.</span></li>
-            <li><strong data-i18n="guide9s7Head">Alle Daten löschen:</strong> <span data-i18n="guide9s7Body">Zweistufige Sicherheitsabfrage. Nur nach vorherigem Backup ausführen!</span></li>
-          </ol>
-          <div class="guide-tip">
-            <span class="tip-emoji">⚠️</span>
-            <span data-i18n="guide9Tip">Auf iOS Safari den Browser-Verlauf bzw. die Website-Daten nicht „Bereinigen“ – sonst sind lokale Einträge weg. Regelmäßig JSON-Backups erstellen.</span>
-          </div>
-
-          <h3 class="card-subtitle" id="guide-rules" data-i18n="guide10Head">10. Rechenregeln &amp; Tipps</h3>
-          <ul class="info-list">
-            <li>
-              <span class="bullet-dot" aria-hidden="true"></span>
-              <div>
-                <strong data-i18n="guide10r1Head">Netto:</strong>
-                <span class="guide-formula">Ende − Start − Pause</span>
-              </div>
-            </li>
-            <li>
-              <span class="bullet-dot" aria-hidden="true"></span>
-              <div>
-                <strong data-i18n="guide10r2Head">Gleitzeit:</strong>
-                <span class="guide-formula">Netto − Tagessoll</span>
-                <span data-i18n="guide10r2Body"> (nur an gebuchten Tagen; leere Tage, Wochenenden, Feiertage, Urlaub, Krankheit erzeugen keine Minusminuten).</span>
-              </div>
-            </li>
-            <li>
-              <span class="bullet-dot" aria-hidden="true"></span>
-              <div>
-                <strong data-i18n="guide10r3Head">Übertrag Vorjahr:</strong>
-                <span data-i18n="guide10r3Body">Fließt direkt in den Gesamtsaldo ein.</span>
-              </div>
-            </li>
-            <li>
-              <span class="bullet-dot" aria-hidden="true"></span>
-              <div>
-                <strong data-i18n="guide10r4Head">Mindestpause:</strong>
-                <span data-i18n="guide10r4Body">Pausen unterhalb der Mindestpause werden vor dem Speichern abgefangen.</span>
-              </div>
-            </li>
-            <li>
-              <span class="bullet-dot" aria-hidden="true"></span>
-              <div>
-                <strong data-i18n="guide10r5Head">HO-Obergrenze:</strong>
-                <span data-i18n="guide10r5Body">Harte Netto-Obergrenze pro Tag, unabhängig vom Büro-Tagessoll.</span>
-              </div>
-            </li>
-            <li>
-              <span class="bullet-dot" aria-hidden="true"></span>
-              <div>
-                <strong data-i18n="guide10r6Head">Urlaub / Krankheit:</strong>
-                <span data-i18n="guide10r6Body">Es zählen nur echte Arbeitstage (Wochenende + Feiertage werden abgezogen).</span>
-              </div>
-            </li>
-          </ul>
-        </section>
-
-        <!-- 3. PRIVACY -->
+        <!-- 2. PRIVACY & LOCAL DATA STORAGE -->
         <section id="privacy" class="card">
           <h2 class="card-title">
             <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -1100,7 +919,7 @@
           </ul>
         </section>
 
-        <!-- 4. LEGAL -->
+        <!-- 3. ABOUT, LEGAL NOTICE & DISCLAIMER -->
         <section id="legal" class="card">
           <h2 class="card-title">
             <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -1123,7 +942,7 @@
           </p>
         </section>
 
-        <!-- 5. CONTACT -->
+        <!-- 4. SPAM-PROTECTED CONTACT -->
         <section id="contact" class="card">
           <h2 class="card-title">
             <svg class="ico" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
@@ -1133,12 +952,14 @@
             Bei Fragen, Feedback oder Hinweisen zur App erreichst du mich per E-Mail. Zum Schutz vor automatisiertem Spam wird die E-Mail-Adresse erst nach einem Klick angezeigt.
           </p>
 
+          <!-- Initial Hidden State -->
           <div id="contact-hidden-wrap" style="margin-top:14px;">
             <button type="button" class="btn btn-primary" data-action="reveal-email" data-i18n="revealBtn">
               E-Mail-Adresse anzeigen
             </button>
           </div>
 
+          <!-- Revealed State -->
           <div id="contact-revealed-wrap" class="contact-revealed-box hidden">
             <div id="contact-email-display" class="email-pill" aria-live="polite"></div>
             <div class="btn-row">
@@ -1155,7 +976,7 @@
           </div>
         </section>
 
-        <!-- 6. FOOTER -->
+        <!-- 5. FOOTER -->
         <footer class="footer">
           <a href="index.html" class="btn btn-primary">
             <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
@@ -1169,15 +990,11 @@
       </main>
     </div>
 
-    <!-- ==================== BOTTOM NAV ==================== -->
+    <!-- ==================== MOBILE FIXED BOTTOM NAV ==================== -->
     <nav class="bottom-nav" aria-label="Mobile Navigation">
-      <a href="index.html" class="bottom-tab" title="App">
+      <a href="index.html" class="bottom-tab">
         <svg class="ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span class="b-lbl">App</span>
-      </a>
-      <a href="#guide" class="bottom-tab" data-section="guide" title="Anleitung">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        <span class="b-lbl" data-i18n="navGuide">Anleitung</span>
       </a>
       <a href="#privacy" class="bottom-tab" data-section="privacy">
         <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -1200,7 +1017,9 @@
       'use strict';
 
       /* ========================================================================
-         1. SAFE STORAGE & SYNC
+         1. SAFE STORAGE & MYWORKTIME THEME/LANGUAGE SYNC
+         - Liest/schreibt direkt in myworktime_v1 (App-State), damit Theme und
+           Sprache zwischen index.html und info.html synchron bleiben.
          ======================================================================== */
       var APP_STATE_KEY = 'myworktime_v1';
       var PREF_KEY_NEW = 'myworktime_info_prefs';
@@ -1209,13 +1028,19 @@
       var ICO_SUN = '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
       var ICO_MOON = '<svg class="ico" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
 
-      function safeGet(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
-      function safeSet(key, val) { try { window.localStorage.setItem(key, val); } catch (e) {} }
+      function safeGet(key) {
+        try { return window.localStorage.getItem(key); } catch (e) { return null; }
+      }
+
+      function safeSet(key, val) {
+        try { window.localStorage.setItem(key, val); } catch (e) {}
+      }
 
       function loadInitialPrefs() {
         var lang = 'de';
         var theme = 'light';
 
+        /* 1. Haupt-State der App (bevorzugt) */
         var stateKeys = [APP_STATE_KEY, 'myworktime_state', 'myworktime_data'];
         for (var i = 0; i < stateKeys.length; i++) {
           try {
@@ -1225,11 +1050,12 @@
               var s = (obj && obj.settings) ? obj.settings : obj;
               if (s && (s.lang === 'de' || s.lang === 'en')) lang = s.lang;
               if (s && (s.theme === 'light' || s.theme === 'dark')) theme = s.theme;
-              if (i === 0) break;
+              if (i === 0) break; /* nur beim ersten Treffer aussteigen */
             }
           } catch (e) {}
         }
 
+        /* 2. Info-Prefs nur als Fallback, wenn Haupt-State nichts liefert */
         var prefKeys = [PREF_KEY_NEW, PREF_KEY_OLD];
         for (var j = 0; j < prefKeys.length; j++) {
           try {
@@ -1273,6 +1099,7 @@
         updateMainAppState({ lang: state.lang, theme: state.theme });
       }
 
+      /* Live-Sync, wenn die App in einem anderen Tab Theme/Sprache ändert */
       window.addEventListener('storage', function (ev) {
         if (ev.key !== APP_STATE_KEY || !ev.newValue) return;
         try {
@@ -1280,14 +1107,21 @@
           var s = obj && obj.settings;
           if (!s) return;
           var changed = false;
-          if ((s.lang === 'de' || s.lang === 'en') && s.lang !== state.lang) { state.lang = s.lang; changed = true; }
-          if ((s.theme === 'light' || s.theme === 'dark') && s.theme !== state.theme) { state.theme = s.theme; changed = true; }
-          if (changed) { applyTheme(); applyLanguage(); }
+          if ((s.lang === 'de' || s.lang === 'en') && s.lang !== state.lang) {
+            state.lang = s.lang; changed = true;
+          }
+          if ((s.theme === 'light' || s.theme === 'dark') && s.theme !== state.theme) {
+            state.theme = s.theme; changed = true;
+          }
+          if (changed) {
+            applyTheme();
+            applyLanguage();
+          }
         } catch (e) {}
       });
 
       /* ========================================================================
-         2. APPLE TOUCH ICON
+         2. APPLE TOUCH ICON (icon.png bevorzugt, Canvas-Fallback wie in App)
          ======================================================================== */
       function rr(ctx, x, y, w, h, r) {
         ctx.beginPath();
@@ -1311,12 +1145,14 @@
           var ctx = c.getContext('2d');
           if (!ctx) return;
 
+          /* Blauer Verlauf (voller Quadrat – iOS maskiert selbst) */
           var bg = ctx.createLinearGradient(0, 0, size, size);
           bg.addColorStop(0, '#3b82f6');
           bg.addColorStop(1, '#1d4ed8');
           ctx.fillStyle = bg;
           ctx.fillRect(0, 0, size, size);
 
+          /* Weißes Ziffernblatt */
           var cx = size / 2, cy = size / 2, rad = size * 0.34;
           ctx.save();
           ctx.shadowColor = 'rgba(15,23,42,0.25)';
@@ -1328,6 +1164,7 @@
           ctx.fill();
           ctx.restore();
 
+          /* Ticks */
           ctx.fillStyle = '#2563eb';
           var tw = size * 0.038, th = size * 0.065;
           rr(ctx, cx - tw / 2, cy - rad + size * 0.06, tw, th, tw / 2); ctx.fill();
@@ -1335,19 +1172,28 @@
           rr(ctx, cx - tw / 2, cy + rad - size * 0.06 - th, tw, th, tw / 2); ctx.fill();
           rr(ctx, cx - rad + size * 0.06, cy - tw / 2, th, tw, tw / 2); ctx.fill();
 
+          /* Zeiger (10:10) */
           ctx.strokeStyle = '#2563eb';
           ctx.lineWidth = size * 0.052;
           ctx.lineCap = 'round';
           var a1 = -Math.PI * 0.75;
           var a2 = -Math.PI * 0.25;
-          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a1) * rad * 0.48, cy + Math.sin(a1) * rad * 0.48); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a2) * rad * 0.58, cy + Math.sin(a2) * rad * 0.58); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(a1) * rad * 0.48, cy + Math.sin(a1) * rad * 0.48);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(a2) * rad * 0.58, cy + Math.sin(a2) * rad * 0.58);
+          ctx.stroke();
 
+          /* Mittelpunkt */
           ctx.beginPath();
           ctx.arc(cx, cy, size * 0.052, 0, Math.PI * 2);
           ctx.fillStyle = '#2563eb';
           ctx.fill();
 
+          /* Grüner Fortschrittsbogen (12 → 2 Uhr) */
           ctx.strokeStyle = '#10b981';
           ctx.lineWidth = size * 0.032;
           ctx.lineCap = 'round';
@@ -1355,6 +1201,7 @@
           ctx.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI / 3);
           ctx.stroke();
 
+          /* Häkchen-Badge am Bogenende */
           var ang = -Math.PI / 2 + Math.PI / 3;
           var bx = cx + Math.cos(ang) * rad;
           var by = cy + Math.sin(ang) * rad;
@@ -1380,13 +1227,14 @@
       function setupAppleTouchIcon() {
         var link = document.getElementById('app-apple-icon');
         if (!link) return;
+        /* icon.png vorhanden? Dann nutzen. Sonst Canvas-Fallback. */
         var probe = new Image();
         probe.onerror = renderAppleTouchFallback;
         probe.src = 'icon.png';
       }
 
       /* ========================================================================
-         3. SPAM-PROTECTED EMAIL
+         3. SPAM-PROTECTED EMAIL DECODER (OFFSET +7, ZERO PLAINTEXT IN SOURCE)
          ======================================================================== */
       var ENCODED_CONTACT = [106, 111, 118, 118, 106, 104, 71, 110, 116, 104, 112, 115, 53, 106, 118, 116];
       var SHIFT_OFFSET = 7;
@@ -1414,99 +1262,20 @@
       }
 
       /* ========================================================================
-         4. I18N
+         4. BILINGUAL TRANSLATIONS (DE / EN)
          ======================================================================== */
       var I18N = {
         de: {
-          pageTitle: 'Info', brandSub: 'Lokal & Privat', backToApp: 'Zurück zur App',
-          navOverview: 'Übersicht', navGuide: 'Anleitung', navPrivacy: 'Datenschutz', navLegal: 'Impressum', navContact: 'Kontakt',
+          pageTitle: 'Info',
+          brandSub: 'Lokal & Privat',
+          backToApp: 'Zurück zur App',
+          navOverview: 'Übersicht',
+          navPrivacy: 'Datenschutz',
+          navLegal: 'Impressum',
+          navContact: 'Kontakt',
           localBadge: '100 % Lokal',
           heroTitle: 'Deine Daten gehören ausschließlich dir.',
           heroDesc: 'Alle Eingaben in myWorkTime werden ausschließlich lokal auf deinem Gerät gespeichert. Es gibt keine Cloud, kein Benutzerkonto, kein Tracking und keine Übermittlung an fremde Server.',
-
-          guideTitle: 'Anleitung',
-          guideIntro: 'Kurze Einführung in alle Funktionen – in der Reihenfolge, in der du sie typischerweise brauchst.',
-          guideTocStart: 'Erste Schritte', guideTocTime: 'Arbeitszeit', guideTocAbsences: 'Abwesenheiten',
-          guideTocCalendar: 'Kalender', guideTocTasks: 'Aufgaben', guideTocReminders: 'Erinnerungen',
-          guideTocHashtags: 'Hashtags', guideTocSettings: 'Einstellungen', guideTocBackup: 'Backup & Daten', guideTocRules: 'Rechenregeln',
-
-          guide1Head: '1. Erste Schritte',
-          guide1s1Head: 'App öffnen:', guide1s1Body: 'index.html per Doppelklick, über lokalen Webserver (z. B. python3 -m http.server) oder HTTPS-Hosting (z. B. GitHub Pages) starten.',
-          guide1s2Head: 'Sprache:', guide1s2Body: 'Über den DE/EN-Button oben rechts umschalten. Gilt sofort für alle Texte, Datums- und Zahlenformate.',
-          guide1s3Head: 'Hell / Dunkel:', guide1s3Body: 'Mond-/Sonne-Symbol oben rechts wechselt das Theme. Ist zwischen index.html und info.html synchron.',
-          guide1s4Head: 'Zum Home-Bildschirm (PWA):', guide1s4Body: 'iOS Safari: Teilen → „Zum Home-Bildschirm“; Android Chrome: Menü → „App installieren“; Desktop: Icon in der Adressleiste. Danach startet die App im Vollbild und offline.',
-          guide1s5Head: 'Alles bleibt lokal:', guide1s5Body: 'Kein Konto, keine Cloud, kein Tracking.',
-          guide1Tip: 'Auf file:// funktioniert die App auch ohne Server, aber PWA-Installation und Service-Worker-Cache benötigen einen HTTPS-Ursprung (oder localhost).',
-
-          guide2Head: '2. Arbeitszeit erfassen',
-          guide2s1Head: 'Schnellstart:', guide2s1Body: 'Tab „Arbeitszeit“ → ganz oben „🕐 Schnellstart“. Startzeit ist auf die aktuelle Uhrzeit (5-Min-Raster) vorbelegt; „Feierabend“ wird live berechnet (Start + Tagessoll + Mindestpause).',
-          guide2s2Head: 'Tag buchen:', guide2s2Body: 'Auf „▶ Büro“ oder „▶ Homeoffice“ tippen → kompletter Standardtag wird in einem Schritt gebucht.',
-          guide2s3Head: 'Rest buchen:', guide2s3Body: 'Wenn schon ein Eintrag existiert, erscheint „🕐 Heute im Gange“ mit „+ Büro (Rest)“ / „+ Homeoffice (Rest)“. Der Rest wird ohne doppelte Pausenbuchung gebucht und beginnt am spätesten Ende des letzten Eintrags.',
-          guide2s4Head: 'Manuelle Buchung:', guide2s4Body: 'Tab „Büro“ oder „Homeoffice“ → Start, Ende, Pause (Min.), Projekt, Notiz. Live-Vorschau zeigt Netto und Gleitzeit-Delta.',
-          guide2s5Head: 'Nachträglich buchen:', guide2s5Body: 'Über das Datumsfeld oben ein vergangenes Datum wählen (max heute). Existiert genau ein Eintrag, wird das Formular vorbefüllt – Speichern aktualisiert; über „+ Neue Buchung hinzufügen“ erzwingst du einen neuen Eintrag.',
-          guide2s6Head: 'Bearbeiten / Löschen:', guide2s6Body: 'In der Zeiterfassungs-Tabelle rechts (✏️ / 🗑️) oder direkt in der Homeoffice-Übersicht.',
-          guide2s7Head: 'Nur 4 Wochen:', guide2s7Body: 'Die Tabelle zeigt standardmäßig die letzten 4 Wochen. Über „Alle anzeigen“ blendest du ältere Einträge ein.',
-          guide2s8Head: 'Sperren:', guide2s8Body: 'Wochenenden, Feiertage, Urlaubs- und Krankheitstage blockieren Buchungen automatisch.',
-          guide2Tip: 'Homeoffice hat eine harte Netto-Obergrenze (Standard 480 Min., einstellbar). Erreicht der Tag das Limit, wird der Rest-Button deaktiviert.',
-
-          guide3Head: '3. Abwesenheiten',
-          guide3s1Head: 'Übersicht:', guide3s1Body: 'KPI-Karten zeigen Jahresanspruch, verbrauchte und verbleibende Urlaubstage sowie Krankheitstage.',
-          guide3s2Head: 'Urlaub / Krankheit:', guide3s2Body: 'Buttons „+ Urlaub erfassen“ / „+ Krankheit erfassen“ → Von–Bis (Bis leer = einzelner Tag), optionale Notiz.',
-          guide3s3Head: 'Zählweise:', guide3s3Body: 'Netto-Arbeitstage – Wochenenden und Feiertage (automatisch + eigene) werden abgezogen.',
-          guide3s4Head: 'Automatische Feiertage:', guide3s4Body: 'Richten sich nach Arbeitsort in den Einstellungen (16 Bundesländer + Österreich + Schweiz). Aktuelles Jahr wird angezeigt.',
-          guide3s5Head: 'Zusätzliche Feiertage:', guide3s5Body: 'Eigene Betriebsruhetage mit „+ Zusätzlichen Feiertag“ hinzufügen; diese sperren Buchungen ebenfalls.',
-
-          guide4Head: '4. Kalender & Termine',
-          guide4s1Head: 'Ansichten:', guide4s1Body: 'Tag / Woche / Monat umschalten. Monatsansicht mit Tagesagenda darunter.',
-          guide4s2Head: 'Navigation:', guide4s2Body: '◀ ▶ blättert, „Heute“ springt zurück. Monatsansicht wechselt sauber von Monat zu Monat (auch Februar).',
-          guide4s3Head: 'Termine anlegen:', guide4s3Body: '„+ Termin hinzufügen“ → Titel, Datum, Uhrzeit, Meeting-Link, Notiz, Hashtags.',
-          guide4s4Head: 'Arbeitszeiten anzeigen:', guide4s4Body: 'Häkchen „Arbeitszeiten anzeigen“ blendet gebuchte Büro-/HO-Zeiten als farbige Punkte im Kalender ein.',
-          guide4s5Head: 'Agenda:', guide4s5Body: 'Karte „Termine & Erinnerungen“ listet alle kommenden Termine ab heute.',
-
-          guide5Head: '5. Aufgaben',
-          guide5s1Head: 'Ansichten:', guide5s1Body: 'Liste oder Kanban (3 Spalten: Zu erledigen / In Arbeit / Erledigt).',
-          guide5s2Head: 'Anlegen:', guide5s2Body: '„+ Aufgabe hinzufügen“ → Titel, Priorität (Hoch/Mittel/Niedrig), Status, Fälligkeitsdatum, mehrzeilige Notiz, Hashtags.',
-          guide5s3Head: 'Löschen:', guide5s3Body: '🗑️-Button direkt in der Aufgabe oder im Bearbeiten-Dialog.',
-          guide5s4Head: 'Filtern:', guide5s4Body: 'Suchfeld + Hashtag-Filter oben.',
-
-          guide6Head: '6. Erinnerungen',
-          guide6s1Head: 'Anlegen:', guide6s1Body: '„+ Erinnerung hinzufügen“ → Titel, Datum, Uhrzeit, Notiz, Hashtags.',
-          guide6s2Head: 'Benachrichtigung:', guide6s2Body: 'Beim ersten Mal „Browser-Benachrichtigung erlauben“ aktivieren. Signalton ertönt zusätzlich beim Fälligwerden.',
-          guide6s3Head: 'Erledigt / Löschen:', guide6s3Body: '✓ hakt ab, 🗑️ löscht.',
-
-          guide7Head: '7. Hashtags',
-          guide7s1Head: 'Verwalten:', guide7s1Body: 'Einstellungen → Hashtags (#). Erstellen, umbenennen, umfärben, löschen.',
-          guide7s2Head: 'Verwenden:', guide7s2Body: 'In Aufgaben, Terminen und Erinnerungen als farbige Chips auswählbar.',
-          guide7s3Head: 'Filtern:', guide7s3Body: 'In Aufgaben und Erinnerungen nach einem Hashtag filtern.',
-          guide7s4Head: 'Löschen:', guide7s4Body: 'Wird der Hashtag entfernt, verschwindet er auch aus allen Objekten.',
-
-          guide8Head: '8. Einstellungen',
-          guide8s1Head: 'Arbeitsort:', guide8s1Body: 'Bundesland (16) + Österreich + Schweiz + „Keine automatischen Feiertage“.',
-          guide8s2Head: 'Ort / Stadt:', guide8s2Body: 'Optional (z. B. „Augsburg“ für das Friedensfest oder „Sorben“ für Fronleichnam in Sachsen/Thüringen).',
-          guide8s3Head: 'Individuelle Feiertage:', guide8s3Body: 'Checkboxen zum An-/Abwählen regionaler Feiertage.',
-          guide8s4Head: 'Arbeitszeiten:', guide8s4Body: 'Jahresurlaub (Standard 30 Tage), Netto-Tagessoll (480 Min.), HO-Obergrenze (480 Min.), Mindestpause (20 Min.), Übertrag Vorjahr.',
-          guide8s5Head: 'Projektthemen:', guide8s5Body: 'Hinzufügen, umbenennen, löschen. Das Standard-Projekt („Allgemein“) kann umbenannt, aber nicht gelöscht werden – bestehende Einträge werden beim Löschen eines anderen Projekts auf das Standard-Projekt umgehängt.',
-          guide8s6Head: 'Hashtags:', guide8s6Body: 'Siehe Punkt 7.',
-          guide8s7Head: 'Beispieldaten:', guide8s7Body: '„Beispieldaten laden“ erzeugt Zeiteinträge, Aufgaben, Termine und Erinnerungen für die laufende Woche. „Beispieldaten löschen“ entfernt nur markierte Einträge – eigene Daten bleiben erhalten.',
-
-          guide9Head: '9. Backup & Daten',
-          guide9s1Head: 'JSON-Backup (empfohlen):', guide9s1Body: 'Einstellungen → Backup → „Backup erstellen“ (Datei) oder „In Zwischenablage“. Enthält alle Daten und Einstellungen. Import über „Backup laden“ mit Diff-Vorschau (Merge / Ersetzen).',
-          guide9s2Head: 'CSV-Export:', guide9s2Body: 'Volle Spalten (Datum, Modus, Start, Ende, Pause, Netto, Projekt, Notiz) mit Semikolon und UTF-8-BOM (Excel-kompatibel).',
-          guide9s3Head: 'Monats-CSV:', guide9s3Body: 'Datum;Start;Ende;Mode – nur für den gewählten Monat.',
-          guide9s4Head: 'CSV-Import:', guide9s4Body: 'Datei wählen oder drag & drop → Vorschau mit gültig/blockiert/ungültig/Konflikten → „Zusammenführen“ oder „Ersetzen“.',
-          guide9s5Head: 'Letztes Backup:', guide9s5Body: 'Wird in den Backup-Einstellungen angezeigt. iOS Safari kann localStorage nach 7 Tagen Inaktivität löschen – deshalb erinnert die App per gelbem Hinweis an ein Backup.',
-          guide9s6Head: 'Selbsttest:', guide9s6Body: 'Prüft Storage, Feiertagsberechnung, Wochenendsperre, Pausenmathematik, Projekt-/Hashtag-Verwaltung, DOM-Trennung, CSV-Parser, fixierte Kopfzeile.',
-          guide9s7Head: 'Alle Daten löschen:', guide9s7Body: 'Zweistufige Sicherheitsabfrage. Nur nach vorherigem Backup ausführen!',
-          guide9Tip: 'Auf iOS Safari den Browser-Verlauf bzw. die Website-Daten nicht „Bereinigen“ – sonst sind lokale Einträge weg. Regelmäßig JSON-Backups erstellen.',
-
-          guide10Head: '10. Rechenregeln & Tipps',
-          guide10r1Head: 'Netto:', guide10r2Head: 'Gleitzeit:',
-          guide10r2Body: ' (nur an gebuchten Tagen; leere Tage, Wochenenden, Feiertage, Urlaub, Krankheit erzeugen keine Minusminuten).',
-          guide10r3Head: 'Übertrag Vorjahr:', guide10r3Body: 'Fließt direkt in den Gesamtsaldo ein.',
-          guide10r4Head: 'Mindestpause:', guide10r4Body: 'Pausen unterhalb der Mindestpause werden vor dem Speichern abgefangen.',
-          guide10r5Head: 'HO-Obergrenze:', guide10r5Body: 'Harte Netto-Obergrenze pro Tag, unabhängig vom Büro-Tagessoll.',
-          guide10r6Head: 'Urlaub / Krankheit:', guide10r6Body: 'Es zählen nur echte Arbeitstage (Wochenende + Feiertage werden abgezogen).',
-
           privacyTitle: 'Datenschutz & Lokale Datenspeicherung',
           privacyIntro: 'myWorkTime wurde nach dem Prinzip der Datensparsamkeit entwickelt und funktioniert vollständig offline im Browser.',
           priv1Head: 'Lokaler Browserspeicher (localStorage):',
@@ -1519,7 +1288,6 @@
           priv4Body: 'Mobile Browser (insbesondere iOS Safari) können lokale Daten nach längerer Inaktivität löschen. Die App zeigt daher den Zeitpunkt des letzten Backups an und erinnert an regelmäßige JSON-Backups.',
           priv5Head: 'Hinweis bei Web-Hosting (z. B. GitHub Pages / Netlify):',
           priv5Body: 'Wird die App nicht als lokale Datei, sondern über einen statischen Webhost aufgerufen, verarbeitet der jeweilige Anbieter ggf. technisch notwendige Verbindungsdaten (z. B. IP-Adresse in Server-Logs). Deine eigentlichen App-Daten verlassen dein Gerät dennoch niemals.',
-
           legalTitle: 'Über die App & Rechtliche Hinweise (Impressum)',
           aboutHead: 'Über myWorkTime',
           aboutBody: 'myWorkTime ist ein privates, nicht-kommerzielles lokales Web-Werkzeug und eine installierbare PWA zur persönlichen Arbeitszeiterfassung (Büro/Homeoffice, Pausen- und Gleitzeitkonto, Schnellstart), Termin- und Aufgabenverwaltung, Erinnerungen, gemeinsamen Hashtags sowie Urlaubs- und Abwesenheitsplanung inklusive gesetzlicher Feiertage für alle 16 Bundesländer sowie Österreich und die Schweiz.',
@@ -1527,103 +1295,26 @@
           impressumBody: 'Dies ist ein privates, nicht-geschäftsmäßiges Projekt ohne Gewinnerzielungsabsicht. Sollte die Anwendung öffentlich zu geschäftlichen oder gewerblichen Zwecken bereitgestellt werden, sind an dieser Stelle vollständige Anbieterangaben (Name und ladungsfähige Anschrift) gemäß § 5 DDG zu ergänzen.',
           disclaimerHead: 'Haftungsausschluss',
           disclaimerBody: 'Die Nutzung der App erfolgt auf eigene Verantwortung („wie besehen“, ohne Gewährleistung). Es wird keine Garantie für die dauerhafte Verfügbarkeit lokal gespeicherter Daten übernommen – regelmäßige JSON-Backups werden ausdrücklich empfohlen. Ebenso ersetzt die App keine arbeitsrechtliche Prüfung (z. B. Arbeitszeitgesetz, Pausenregelungen oder verbindliche Feiertagsberechnungen); für offizielle Nachweise bleiben die Nutzer selbst verantwortlich.',
-
           contactTitle: 'Kontakt',
           contactNotice: 'Bei Fragen, Feedback oder Hinweisen zur App erreichst du mich per E-Mail. Zum Schutz vor automatisiertem Spam wird die E-Mail-Adresse erst nach einem Klick angezeigt.',
-          revealBtn: 'E-Mail-Adresse anzeigen', sendEmailBtn: 'E-Mail schreiben',
-          copyBtn: 'Kopieren', copiedBtn: 'Kopiert!', hideBtn: 'Ausblenden',
+          revealBtn: 'E-Mail-Adresse anzeigen',
+          sendEmailBtn: 'E-Mail schreiben',
+          copyBtn: 'Kopieren',
+          copiedBtn: 'Kopiert!',
+          hideBtn: 'Ausblenden',
           footerNote: 'myWorkTime · Lokal & ohne Tracking · 2026'
         },
         en: {
-          pageTitle: 'Info & Legal', brandSub: 'Local & Private', backToApp: 'Back to App',
-          navOverview: 'Overview', navGuide: 'Guide', navPrivacy: 'Privacy', navLegal: 'Legal', navContact: 'Contact',
+          pageTitle: 'Info & Legal',
+          brandSub: 'Local & Private',
+          backToApp: 'Back to App',
+          navOverview: 'Overview',
+          navPrivacy: 'Privacy',
+          navLegal: 'Legal',
+          navContact: 'Contact',
           localBadge: '100% Local',
           heroTitle: 'Your data stays strictly on your device.',
           heroDesc: 'All myWorkTime data is stored exclusively locally on your device. No cloud, no user account, no tracking, and no third-party servers.',
-
-          guideTitle: 'User Guide',
-          guideIntro: 'A quick tour of all features – in the order you will typically need them.',
-          guideTocStart: 'Getting Started', guideTocTime: 'Work Time', guideTocAbsences: 'Absences',
-          guideTocCalendar: 'Calendar', guideTocTasks: 'Tasks', guideTocReminders: 'Reminders',
-          guideTocHashtags: 'Hashtags', guideTocSettings: 'Settings', guideTocBackup: 'Backup & Data', guideTocRules: 'Calculation Rules',
-
-          guide1Head: '1. Getting Started',
-          guide1s1Head: 'Open the app:', guide1s1Body: 'Open index.html by double-click, via a local web server (e.g., python3 -m http.server), or HTTPS hosting (e.g., GitHub Pages).',
-          guide1s2Head: 'Language:', guide1s2Body: 'Toggle with the DE/EN button in the top right. Applies immediately to all texts, date and number formats.',
-          guide1s3Head: 'Light / Dark:', guide1s3Body: 'Moon/sun icon in the top right switches the theme. Stays in sync between index.html and info.html.',
-          guide1s4Head: 'Add to home screen (PWA):', guide1s4Body: 'iOS Safari: Share → "Add to Home Screen"; Android Chrome: Menu → "Install app"; Desktop: address bar icon. The app then launches fullscreen and offline.',
-          guide1s5Head: 'Everything stays local:', guide1s5Body: 'No account, no cloud, no tracking.',
-          guide1Tip: 'On file:// the app works without a server, but PWA installation and service-worker caching require an HTTPS origin (or localhost).',
-
-          guide2Head: '2. Logging Work Time',
-          guide2s1Head: 'Quick start:', guide2s1Body: 'Work Time tab → "🕐 Quick start" at the top. Start time is prefilled with the current time (5-min grid); "Done at" updates live (start + daily target + min break).',
-          guide2s2Head: 'Book day:', guide2s2Body: 'Tap "▶ Office" or "▶ Home office" → the full standard day is booked in one step.',
-          guide2s3Head: 'Book remaining:', guide2s3Body: 'If an entry exists, "🕐 Today in progress" appears with "+ Office (remaining)" / "+ Home office (remaining)". The remaining amount is booked without double-counting break and starts at the latest end of the last entry.',
-          guide2s4Head: 'Manual entry:', guide2s4Body: 'Tab "Office" or "Home office" → Start, End, Break (min), Project, Note. Live preview shows net and flex delta.',
-          guide2s5Head: 'Retroactive entry:', guide2s5Body: 'Pick a past date via the date field at the top (max today). If exactly one entry exists, the form is prefilled – Save updates it; "+ Add new entry" forces a new one.',
-          guide2s6Head: 'Edit / Delete:', guide2s6Body: 'In the time entries table (✏️ / 🗑️) or directly in the home office overview.',
-          guide2s7Head: 'Last 4 weeks:', guide2s7Body: 'The table shows the last 4 weeks by default. "Show all" reveals older entries.',
-          guide2s8Head: 'Locks:', guide2s8Body: 'Weekends, holidays, vacation and sick days block entries automatically.',
-          guide2Tip: 'Home office has a hard net cap (default 480 min, configurable). Once reached, the remaining button is disabled.',
-
-          guide3Head: '3. Absences',
-          guide3s1Head: 'Overview:', guide3s1Body: 'KPI cards show yearly entitlement, used and remaining vacation days, plus sick days.',
-          guide3s2Head: 'Vacation / Sick:', guide3s2Body: 'Buttons "+ Add vacation" / "+ Add sick day" → From–To (To empty = single day), optional note.',
-          guide3s3Head: 'Counting:', guide3s3Body: 'Net working days – weekends and holidays (auto + custom) are subtracted.',
-          guide3s4Head: 'Auto holidays:', guide3s4Body: 'Based on work location in settings (16 German states + Austria + Switzerland). Current year is shown.',
-          guide3s5Head: 'Custom holidays:', guide3s5Body: 'Add own closure days with "+ Add custom holiday"; they also lock entries.',
-
-          guide4Head: '4. Calendar & Events',
-          guide4s1Head: 'Views:', guide4s1Body: 'Day / Week / Month. Month view includes a day agenda below.',
-          guide4s2Head: 'Navigation:', guide4s2Body: '◀ ▶ steps, "Today" resets. Month view steps cleanly month to month (including February).',
-          guide4s3Head: 'Create event:', guide4s3Body: '"+ Add event" → Title, Date, Time, Meeting link, Note, Hashtags.',
-          guide4s4Head: 'Show work times:', guide4s4Body: '"Show work times" checkbox shows booked office/HO times as colored dots in the calendar.',
-          guide4s5Head: 'Agenda:', guide4s5Body: '"Events & reminders" card lists all upcoming events from today.',
-
-          guide5Head: '5. Tasks',
-          guide5s1Head: 'Views:', guide5s1Body: 'List or Kanban (3 columns: To do / Doing / Done).',
-          guide5s2Head: 'Create:', guide5s2Body: '"+ Add task" → Title, Priority (High/Medium/Low), Status, Due date, multi-line note, Hashtags.',
-          guide5s3Head: 'Delete:', guide5s3Body: '🗑️ button directly in the task or in the edit dialog.',
-          guide5s4Head: 'Filter:', guide5s4Body: 'Search field + hashtag filter at the top.',
-
-          guide6Head: '6. Reminders',
-          guide6s1Head: 'Create:', guide6s1Body: '"+ Add reminder" → Title, Date, Time, Note, Hashtags.',
-          guide6s2Head: 'Notification:', guide6s2Body: 'Enable "Allow browser notifications" once. A sound also plays when due.',
-          guide6s3Head: 'Done / Delete:', guide6s3Body: '✓ marks done, 🗑️ deletes.',
-
-          guide7Head: '7. Hashtags',
-          guide7s1Head: 'Manage:', guide7s1Body: 'Settings → Hashtags (#). Create, rename, recolor, delete.',
-          guide7s2Head: 'Use:', guide7s2Body: 'Selectable as colored chips in tasks, events, and reminders.',
-          guide7s3Head: 'Filter:', guide7s3Body: 'Filter by a hashtag in tasks and reminders.',
-          guide7s4Head: 'Delete:', guide7s4Body: 'Removing a hashtag removes it from all objects.',
-
-          guide8Head: '8. Settings',
-          guide8s1Head: 'Work location:', guide8s1Body: 'State (16) + Austria + Switzerland + "No automatic holidays".',
-          guide8s2Head: 'City:', guide8s2Body: 'Optional (e.g., "Augsburg" for the Peace Festival or "Sorbs" for Corpus Christi in Saxony/Thuringia).',
-          guide8s3Head: 'Custom holidays:', guide8s3Body: 'Checkboxes to toggle regional holidays.',
-          guide8s4Head: 'Working times:', guide8s4Body: 'Annual vacation (default 30 days), Net daily target (480 min), HO max (480 min), Minimum break (20 min), Carry-over.',
-          guide8s5Head: 'Project topics:', guide8s5Body: 'Add, rename, delete. The default project ("General") can be renamed but not deleted – existing entries are reassigned to it when another project is deleted.',
-          guide8s6Head: 'Hashtags:', guide8s6Body: 'See section 7.',
-          guide8s7Head: 'Sample data:', guide8s7Body: '"Load sample data" creates time entries, tasks, events, and reminders for the current week. "Delete sample data" removes only flagged entries – your data stays.',
-
-          guide9Head: '9. Backup & Data',
-          guide9s1Head: 'JSON backup (recommended):', guide9s1Body: 'Settings → Backup → "Create backup" (file) or "To clipboard". Contains all data and settings. Import via "Load backup" with diff preview (Merge / Replace).',
-          guide9s2Head: 'CSV export:', guide9s2Body: 'Full columns (Date, Mode, Start, End, Break, Net, Project, Note) with semicolon and UTF-8 BOM (Excel-compatible).',
-          guide9s3Head: 'Monthly CSV:', guide9s3Body: 'Date;Start;End;Mode – only for the selected month.',
-          guide9s4Head: 'CSV import:', guide9s4Body: 'Pick file or drag & drop → preview with valid/blocked/invalid/conflicts → "Merge" or "Replace".',
-          guide9s5Head: 'Last backup:', guide9s5Body: 'Shown in backup settings. iOS Safari may purge localStorage after 7 days of inactivity – the app reminds via a yellow banner.',
-          guide9s6Head: 'Self-test:', guide9s6Body: 'Checks storage, holiday calc, weekend lock, break math, project/hashtag management, DOM separation, CSV parser, fixed header.',
-          guide9s7Head: 'Delete all data:', guide9s7Body: 'Two-step confirmation. Only after a backup!',
-          guide9Tip: 'On iOS Safari, do not "Clear" browser history or website data – otherwise local entries are gone. Create JSON backups regularly.',
-
-          guide10Head: '10. Calculation Rules & Tips',
-          guide10r1Head: 'Net:', guide10r2Head: 'Flex time:',
-          guide10r2Body: ' (booked days only; empty days, weekends, holidays, vacation, sick don\'t produce negative minutes).',
-          guide10r3Head: 'Carry-over:', guide10r3Body: 'Adds directly to the total balance.',
-          guide10r4Head: 'Minimum break:', guide10r4Body: 'Breaks below the minimum are blocked before saving.',
-          guide10r5Head: 'HO cap:', guide10r5Body: 'Hard net cap per day, independent of the office daily target.',
-          guide10r6Head: 'Vacation / Sick:', guide10r6Body: 'Only real working days count (weekends + holidays are subtracted).',
-
           privacyTitle: 'Privacy & Local Data Storage',
           privacyIntro: 'myWorkTime is built with privacy-by-design principles and runs completely offline in your browser.',
           priv1Head: 'Local Browser Storage (localStorage):',
@@ -1636,7 +1327,6 @@
           priv4Body: 'Mobile browsers (especially iOS Safari) may purge local data after extended inactivity. The app therefore shows the timestamp of the last backup and reminds you to create regular JSON backups.',
           priv5Head: 'Note on Static Hosting (e.g., GitHub Pages / Netlify):',
           priv5Body: 'If accessed via a web host rather than a local file, the hosting provider may process technically necessary connection logs (e.g., IP address). Your actual app data still never leaves your device.',
-
           legalTitle: 'About & Legal Notice (Impressum)',
           aboutHead: 'About myWorkTime',
           aboutBody: 'myWorkTime is a private, non-commercial local web tool and installable PWA for personal work-time tracking (office/home office, break & flextime account, quick start), scheduling, task management, reminders, shared hashtags, and absence planning including statutory public holidays for all 16 German states as well as Austria and Switzerland.',
@@ -1644,11 +1334,13 @@
           impressumBody: 'This is a private, non-commercial project. If deployed publicly for commercial or business purposes, full provider details (name and postal address) must be added here in accordance with § 5 DDG.',
           disclaimerHead: 'Disclaimer',
           disclaimerBody: 'This software is provided "as is" without warranty of any kind. There is no guarantee for permanent local data persistence—regular JSON backups are strongly recommended. The app does not replace legal or labor-law compliance checks (e.g., German ArbZG, break rules, or official holiday calculations); users remain responsible for verifying official records.',
-
           contactTitle: 'Contact',
           contactNotice: 'For questions, feedback, or suggestions regarding the app, feel free to reach out via email. To protect against automated spam, the email address is only revealed after clicking.',
-          revealBtn: 'Reveal Email Address', sendEmailBtn: 'Send Email',
-          copyBtn: 'Copy', copiedBtn: 'Copied!', hideBtn: 'Hide',
+          revealBtn: 'Reveal Email Address',
+          sendEmailBtn: 'Send Email',
+          copyBtn: 'Copy',
+          copiedBtn: 'Copied!',
+          hideBtn: 'Hide',
           footerNote: 'myWorkTime · Local & No Tracking · 2026'
         }
       };
@@ -1658,7 +1350,7 @@
       }
 
       /* ========================================================================
-         5. UI RENDERING
+         5. UI RENDERING & ACTIVE SECTION TRACKING
          ======================================================================== */
       function applyTheme() {
         var isDark = state.theme === 'dark';
@@ -1706,11 +1398,13 @@
       }
 
       function initScrollSpy() {
-        var sections = ['overview', 'guide', 'privacy', 'legal', 'contact'];
+        var sections = ['overview', 'privacy', 'legal', 'contact'];
         if ('IntersectionObserver' in window) {
           var observer = new IntersectionObserver(function (entries) {
             for (var i = 0; i < entries.length; i++) {
-              if (entries[i].isIntersecting) setActiveSection(entries[i].target.id);
+              if (entries[i].isIntersecting) {
+                setActiveSection(entries[i].target.id);
+              }
             }
           }, { rootMargin: '-20% 0px -65% 0px', threshold: 0.05 });
 
@@ -1732,120 +1426,75 @@
       }
 
       /* ========================================================================
-         6. BUTTON-ACTIONS (ausgelagert für direkte Bindung + Delegation)
-         ======================================================================== */
-      function actToggleLang() {
-        state.lang = state.lang === 'de' ? 'en' : 'de';
-        savePrefs();
-        applyLanguage();
-      }
-
-      function actToggleTheme() {
-        state.theme = state.theme === 'dark' ? 'light' : 'dark';
-        savePrefs();
-        applyTheme();
-      }
-
-      function actRevealEmail() {
-        isEmailRevealed = true;
-        renderContactState();
-      }
-
-      function actHideEmail() {
-        isEmailRevealed = false;
-        renderContactState();
-      }
-
-      function actSendEmail() {
-        var scheme = String.fromCharCode(109, 97, 105, 108, 116, 111, 58);
-        window.location.href = scheme + decodeContactAddress();
-      }
-
-      function actCopyEmail() {
-        copyToClipboard(decodeContactAddress());
-        var btn = document.getElementById('btn-copy-email');
-        if (btn) {
-          btn.textContent = t('copiedBtn');
-          if (copyResetTimer) clearTimeout(copyResetTimer);
-          copyResetTimer = setTimeout(function () {
-            btn.textContent = t('copyBtn');
-          }, 2000);
-        }
-      }
-
-      var ACTIONS = {
-        'toggle-lang': actToggleLang,
-        'toggle-theme': actToggleTheme,
-        'reveal-email': actRevealEmail,
-        'hide-email': actHideEmail,
-        'send-email': actSendEmail,
-        'copy-email': actCopyEmail
-      };
-
-      /* ========================================================================
-         7. CENTRAL EVENT DELEGATION – DEFENSIV
+         6. CENTRAL EVENT DELEGATION (ZERO INLINE ONCLICK)
          ======================================================================== */
       document.addEventListener('click', function (e) {
-        /* Defensive Prüfung: e.target kann Text-Knoten oder null sein */
-        var target = e.target;
-        if (!target || typeof target.closest !== 'function') {
-          if (target && target.parentElement && typeof target.parentElement.closest === 'function') {
-            target = target.parentElement;
-          } else {
-            return;
-          }
-        }
-
-        /* Section-Links */
-        var secLink = target.closest('a[data-section]');
+        var secLink = e.target.closest('a[data-section]');
         if (secLink) {
           setActiveSection(secLink.getAttribute('data-section'));
-          return; /* Browser navigiert zum Anker */
+          return;
         }
 
-        /* Action-Buttons */
-        var el = target.closest('[data-action]');
+        var el = e.target.closest('[data-action]');
         if (!el) return;
-
         var action = el.getAttribute('data-action');
-        var fn = ACTIONS[action];
-        if (!fn) return;
 
-        /* Prevent double-fire: wenn direkte Bindung schon behandelt hat */
-        if (e._mwtHandled) return;
-        e._mwtHandled = true;
+        if (action === 'toggle-lang') {
+          state.lang = state.lang === 'de' ? 'en' : 'de';
+          savePrefs();
+          applyLanguage();
+          return;
+        }
 
-        fn();
+        if (action === 'toggle-theme') {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          savePrefs();
+          applyTheme();
+          return;
+        }
+
+        if (action === 'reveal-email') {
+          isEmailRevealed = true;
+          renderContactState();
+          return;
+        }
+
+        if (action === 'hide-email') {
+          isEmailRevealed = false;
+          renderContactState();
+          return;
+        }
+
+        if (action === 'send-email') {
+          var scheme = String.fromCharCode(109, 97, 105, 108, 116, 111, 58);
+          window.location.href = scheme + decodeContactAddress();
+          return;
+        }
+
+        if (action === 'copy-email') {
+          copyToClipboard(decodeContactAddress());
+          var btn = document.getElementById('btn-copy-email');
+          if (btn) {
+            btn.textContent = t('copiedBtn');
+            if (copyResetTimer) clearTimeout(copyResetTimer);
+            copyResetTimer = setTimeout(function () {
+              btn.textContent = t('copyBtn');
+            }, 2000);
+          }
+          return;
+        }
       });
 
       /* ========================================================================
-         8. DIREKTE BINDUNG FÜR KRITISCHE BUTTONS (BELT & SUSPENDERS)
-         ======================================================================== */
-      function bindDirectButtons() {
-        function bind(id, fn) {
-          var el = document.getElementById(id);
-          if (!el) return;
-          el.addEventListener('click', function (e) {
-            if (e._mwtHandled) return;
-            e._mwtHandled = true;
-            fn();
-          });
-        }
-        bind('btn-lang', actToggleLang);
-        bind('btn-theme', actToggleTheme);
-        bind('btn-copy-email', actCopyEmail);
-      }
-
-      /* ========================================================================
-         9. INITIALIZATION
+         7. INITIALIZATION
          ======================================================================== */
       applyTheme();
       applyLanguage();
       renderContactState();
       setupAppleTouchIcon();
       initScrollSpy();
-      bindDirectButtons();
 
+      /* PWA: Service Worker auch auf der Info-Seite registrieren (übersprungen auf file://) */
       if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         navigator.serviceWorker.register('sw.js').catch(function () {});
       }
