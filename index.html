@@ -1720,8 +1720,8 @@ function renderDayEventsList(dateYmd){
   }
   if(abs.length){
     html += abs.map(a => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13px">
-      <span class="cal-dot" style="width:8px;height:8px;background:var(--${a.type==='sick'?'sick':'vacation'})"></span>
-      <span>${t('abs.'+a.type)}${a.note?' – '+escapeHtml(a.note):''}</span>
+      <span class="cal-dot" style="width:8px;height:8px;background:var(--${a.type==='sick'?'sick':a.type==='holiday'?'vacation':'vacation'})"></span>
+      <span>${a.type==='holiday'?t('abs.holiday'):t('abs.'+a.type)}${a.note?' – '+escapeHtml(a.note):''}</span>
     </div>`).join('');
   }
   if(entries.length){
@@ -2426,6 +2426,7 @@ function renderCalendarMonth(){
     if(state.reminders.some(r=>r.date===curD && !r.done)) dots.push('var(--reminder)');
     if(getAbsenceTypeOn(curD) === 'vacation') dots.push('var(--vacation)');
     if(getAbsenceTypeOn(curD) === 'sick') dots.push('var(--sick)');
+    if(getAbsenceTypeOn(curD) === 'holiday') dots.push('var(--vacation)');
     const hol = getHolidaysForYear(parseYMD(curD).y).find(h=>h.date===curD);
     if(hol) dots.push('var(--vacation)');
 
@@ -2473,6 +2474,7 @@ function renderCalendarWeek(){
     if(state.reminders.some(r=>r.date===d && !r.done)) dots.push('var(--reminder)');
     if(getAbsenceTypeOn(d) === 'vacation') dots.push('var(--vacation)');
     if(getAbsenceTypeOn(d) === 'sick') dots.push('var(--sick)');
+    if(getAbsenceTypeOn(d) === 'holiday') dots.push('var(--vacation)');
     const hol = getHolidaysForYear(parseYMD(d).y).find(h=>h.date===d);
     if(hol) dots.push('var(--vacation)');
     html += `<div class="cal-cell ${we?'we':''} ${isToday?'today':''} ${d===ui.calendarSelected?'selected':''}"
