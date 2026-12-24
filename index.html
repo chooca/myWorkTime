@@ -91,7 +91,7 @@ align-items:center;justify-content:center;width:24px;height:24px}
 /* Bottom nav */
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:var(--bg-card);
 border-top:1px solid var(--border);display:flex;padding-bottom:var(--safe-bottom);
-box-shadow:0 -1px 3px rgba(0,0,0,.06)}
+box-shadow:0 -6px 18px rgba(15,23,42,.08);backdrop-filter:saturate(1.2) blur(10px)}
 .bottom-nav button{flex:1;height:var(--nav-h);display:flex;flex-direction:column;
 align-items:center;justify-content:center;gap:3px;font-size:9.5px;font-weight:600;
 color:var(--text-muted);padding:6px 1px;min-width:0;letter-spacing:-.02em}
@@ -116,7 +116,17 @@ border-radius:10px;font-size:14px;font-weight:500;color:var(--text);width:100%;t
 .bottom-nav{display:none}
 }
 @media(max-width:899px){
-.app-main{padding-bottom:calc(var(--nav-h) + var(--safe-bottom) + 22px)}
+html{scroll-padding-bottom:calc(var(--nav-h) + var(--safe-bottom) + 16px)}
+.app-shell{padding-bottom:calc(var(--nav-h) + var(--safe-bottom))}
+.app-main{padding-bottom:24px}
+}
+@media(max-width:680px){
+.card{padding:12px}
+.field{margin-bottom:8px}
+.field-row,.field-row-3{margin-bottom:8px}
+.field label{margin-bottom:4px}
+.field input,.field select,.field textarea{min-height:42px}
+.field input[type=time],.field input[type=date],.field input[type=month]{height:42px;line-height:40px}
 }
 
 /* Cards & common */
@@ -196,7 +206,8 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--prim
 .kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
 @media(min-width:520px){.kpi-grid{grid-template-columns:repeat(4,1fr)}}
 .kpi{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);
-padding:12px;box-shadow:var(--shadow);position:relative}
+padding:12px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--primary);opacity:.75}
 .kpi-label{font-size:11px;font-weight:700;color:var(--text-muted);
 text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;display:flex;align-items:center;gap:5px}
 .kpi-value{font-size:20px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -313,8 +324,14 @@ color:var(--text-muted)}
 display:inline-flex;align-items:center;justify-content:center}
 
 /* Misc */
-.empty{text-align:center;padding:26px 14px;color:var(--text-muted);font-size:13px}
-.empty .em{display:flex;align-items:center;justify-content:center;margin-bottom:8px;opacity:.6}
+.empty{text-align:center;padding:24px 14px;color:var(--text-muted);font-size:13px;
+min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.empty .em{width:44px;height:44px;border-radius:14px;background:var(--primary-soft);
+color:var(--primary);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.empty .em svg.ico{width:22px;height:22px}
+.empty-title{display:block;color:var(--text);font-size:14px;font-weight:700;margin-bottom:3px}
+.empty-copy{display:block;font-size:12px;line-height:1.4;margin-bottom:10px}
+.empty .btn{min-height:36px}
 .row-flex{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .gap-8{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .muted{color:var(--text-muted)}
@@ -556,6 +573,8 @@ const I18N = {
     'dash.tasks':'Aufgaben','dash.reminders':'Erinnerungen',
     'dash.open':'offen','dash.upcoming':'anstehend',
     'dash.noTasks':'Keine offenen Aufgaben','dash.noReminders':'Keine anstehenden Erinnerungen',
+    'dash.noTasksHint':'Erstelle eine Aufgabe und behalte deine Prioritäten im Blick.',
+    'dash.noRemindersHint':'Plane eine Erinnerung, damit nichts Wichtiges untergeht.',
     'dash.toTasks':'Alle Aufgaben','dash.toReminders':'Alle Erinnerungen',
     'time.title':'Arbeitszeit','time.office':'Büro','time.ho':'Homeoffice',
     'time.weeklyChart':'Wochenstunden','time.entries':'Zeiterfassung',
@@ -565,6 +584,7 @@ const I18N = {
     'time.addEntry':'Buchung hinzufügen','time.editEntry':'Buchung bearbeiten',
     'time.quickBook':'Schnellbuchung','time.quickBookHint':'Startzeit eingeben – Ende und Pause werden automatisch berechnet.',
     'time.noEntries':'Noch keine Zeiteinträge','time.hoursWorked':'Gearbeitet',
+    'time.noEntriesHint':'Erfasse deine Arbeitszeit oben oder mit einer Schnellbuchung.',
     'time.remaining':'Restkontingent','time.capped':'Auf Restkontingent gekappt',
     'time.warn745':'Warnung: 7h 45m erreicht.',
     'time.limitReached':'Netto-Obergrenze erreicht.',
@@ -596,6 +616,7 @@ const I18N = {
     'abs.changeLocation':'Arbeitsort ändern',
     'cal.title':'Kalender','cal.day':'Tag','cal.week':'Woche','cal.month':'Monat',
     'cal.showWork':'Arbeitszeiten anzeigen','cal.noEvents':'Keine Termine',
+    'cal.noEventsHint':'Für diesen Tag sind keine Termine oder Erinnerungen geplant.',
     'cal.event':'Termin','cal.addEvent':'Termin hinzufügen','cal.editEvent':'Termin bearbeiten',
     'cal.link':'Meeting-Link','cal.legend':'Legende',
     'cal.today':'Heute','cal.prev':'Zurück','cal.next':'Weiter',
@@ -708,6 +729,8 @@ const I18N = {
     'dash.tasks':'Tasks','dash.reminders':'Reminders',
     'dash.open':'open','dash.upcoming':'upcoming',
     'dash.noTasks':'No open tasks','dash.noReminders':'No upcoming reminders',
+    'dash.noTasksHint':'Create a task and keep your priorities visible.',
+    'dash.noRemindersHint':'Schedule a reminder so important things are not missed.',
     'dash.toTasks':'All tasks','dash.toReminders':'All reminders',
     'time.title':'Work Time','time.office':'Office','time.ho':'Home office',
     'time.weeklyChart':'Weekly hours','time.entries':'Time entries',
@@ -717,6 +740,7 @@ const I18N = {
     'time.addEntry':'Add entry','time.editEntry':'Edit entry',
     'time.quickBook':'Quick booking','time.quickBookHint':'Enter start time – end and break are calculated automatically.',
     'time.noEntries':'No time entries yet','time.hoursWorked':'Worked',
+    'time.noEntriesHint':'Add your work time above or use quick booking.',
     'time.remaining':'Remaining','time.capped':'Capped to remaining',
     'time.warn745':'Warning: 7h 45m reached.',
     'time.limitReached':'Net limit reached.',
@@ -748,6 +772,7 @@ const I18N = {
     'abs.changeLocation':'Change location',
     'cal.title':'Calendar','cal.day':'Day','cal.week':'Week','cal.month':'Month',
     'cal.showWork':'Show work times','cal.noEvents':'No events',
+    'cal.noEventsHint':'There are no events or reminders planned for this day.',
     'cal.event':'Event','cal.addEvent':'Add event','cal.editEvent':'Edit event',
     'cal.link':'Meeting link','cal.legend':'Legend',
     'cal.today':'Today','cal.prev':'Prev','cal.next':'Next',
@@ -1545,7 +1570,12 @@ function renderDashboard(){
       html += `<div class="muted" style="font-size:12px;text-align:center;padding-top:6px">+${openTasks.length-5} ${t('dash.open')}</div>`;
     }
   } else {
-    html += `<div class="empty"><div class="em">${ico('checkCircle')}</div>${t('dash.noTasks')}</div>`;
+    html += `<div class="empty">
+      <div class="em">${ico('checkCircle')}</div>
+      <strong class="empty-title">${t('dash.noTasks')}</strong>
+      <span class="empty-copy">${t('dash.noTasksHint')}</span>
+      <button class="btn btn-sm" data-action="nav" data-view="tasks">${ico('plus')} ${t('tasks.add')}</button>
+    </div>`;
   }
   html += `</div>`;
 
@@ -1577,7 +1607,12 @@ function renderDashboard(){
       html += `<div class="muted" style="font-size:12px;text-align:center;padding-top:6px">+${upcomingRems.length-5} ${t('dash.upcoming')}</div>`;
     }
   } else {
-    html += `<div class="empty"><div class="em">${ico('bell')}</div>${t('dash.noReminders')}</div>`;
+    html += `<div class="empty">
+      <div class="em">${ico('bell')}</div>
+      <strong class="empty-title">${t('dash.noReminders')}</strong>
+      <span class="empty-copy">${t('dash.noRemindersHint')}</span>
+      <button class="btn btn-sm" data-action="nav" data-view="reminders">${ico('plus')} ${t('rem.add')}</button>
+    </div>`;
   }
   html += `</div>`;
 
@@ -1650,7 +1685,11 @@ function renderDayEventsList(dateYmd){
       <span>${r.time?`<strong>${r.time}</strong> `:''}${escapeHtml(r.title)} ${renderHashtagChips(r.hashtags)}</span>
     </div>`).join('');
   }
-  if(!html) html = `<div class="empty"><div class="em">${ico('inbox')}</div>${t('cal.noEvents')}</div>`;
+  if(!html) html = `<div class="empty">
+    <div class="em">${ico('inbox')}</div>
+    <strong class="empty-title">${t('cal.noEvents')}</strong>
+    <span class="empty-copy">${t('cal.noEventsHint')}</span>
+  </div>`;
   return html;
 }
 
@@ -2031,7 +2070,11 @@ function renderEntriesTable(){
     </div>`;
 
   if(!entries.length){
-    html += `<div class="empty"><div class="em">${ico('document')}</div>${t('time.noEntries')}</div></div>`;
+    html += `<div class="empty">
+      <div class="em">${ico('document')}</div>
+      <strong class="empty-title">${t('time.noEntries')}</strong>
+      <span class="empty-copy">${t('time.noEntriesHint')}</span>
+    </div></div>`;
     return html;
   }
 
