@@ -549,10 +549,10 @@ function populateIcons(){
 const I18N = {
   de:{
     appName:'myWorkTime',
-    'nav.dashboard':'Übersicht','nav.time':'Arbeitszeit','nav.absences':'Abwesenheiten',
-    'nav.calendar':'Kalender','nav.tasks':'Aufgaben','nav.reminders':'Erinnerungen',
+    'nav.dashboard':'Start','nav.time':'Zeiten','nav.absences':'Abwesend',
+    'nav.calendar':'Kalender','nav.tasks':'Aufgaben','nav.reminders':'Memo',
     'nav.settings':'Einstellungen',
-    'nav.short.dashboard':'Start','nav.short.time':'Zeiten','nav.short.absences':'Absenz',
+    'nav.short.dashboard':'Start','nav.short.time':'Zeiten','nav.short.absences':'Abwesend',
     'nav.short.calendar':'Kalender','nav.short.tasks':'Tasks','nav.short.reminders':'Memo',
     'project.general':'Allgemein','project.client':'Kundenarbeit',
     'project.development':'Entwicklung','project.design':'Konzept & Design',
@@ -566,17 +566,17 @@ const I18N = {
     'common.actions':'Aktionen','common.mode':'Modus','common.netto':'Netto','common.min':'Min',
     'common.hours':'Std','common.none':'Keine','common.optional':'optional',
     'common.events':'Termine',
-    'dash.title':'Übersicht','dash.sub':'Deine Arbeitswoche auf einen Blick',
+    'dash.title':'Start','dash.sub':'Deine Arbeitswoche auf einen Blick',
     'dash.gleitzeit':'Gleitzeit','dash.week':'Diese Woche','dash.vacation':'Urlaub',
     'dash.today':'Heute','dash.days':'Tage übrig',
     'dash.noWork':'Heute ist arbeitsfrei',
-    'dash.tasks':'Aufgaben','dash.reminders':'Erinnerungen',
+    'dash.tasks':'Aufgaben','dash.reminders':'Memo',
     'dash.open':'offen','dash.upcoming':'anstehend',
     'dash.noTasks':'Keine offenen Aufgaben','dash.noReminders':'Keine anstehenden Erinnerungen',
     'dash.noTasksHint':'Erstelle eine Aufgabe und behalte deine Prioritäten im Blick.',
     'dash.noRemindersHint':'Plane eine Erinnerung, damit nichts Wichtiges untergeht.',
     'dash.toTasks':'Alle Aufgaben','dash.toReminders':'Alle Erinnerungen',
-    'time.title':'Arbeitszeit','time.office':'Büro','time.ho':'Homeoffice',
+    'time.title':'Zeiten','time.office':'Büro','time.ho':'Homeoffice',
     'time.weeklyChart':'Wochenstunden','time.entries':'Zeiterfassung',
     'time.last4Weeks':'Letzte 4 Wochen','time.olderHidden':'%s ältere ausgeblendet',
     'time.showAll':'Alle anzeigen','time.show4Weeks':'Nur 4 Wochen',
@@ -604,7 +604,7 @@ const I18N = {
     'quick.remaining':'Rest','quick.addRemaining':'Rest buchen',
     'quick.done':'Tag vollständig','quick.started':'Tag gestartet',
     'quick.alreadyFull':'Tag bereits voll',
-    'abs.title':'Abwesenheiten','abs.sub':'Urlaub, Krankheit und zusätzliche Feiertage',
+    'abs.title':'Abwesend','abs.sub':'Urlaub, Krankheit und zusätzliche Feiertage',
     'abs.vacation':'Urlaub','abs.sick':'Krankheit','abs.holiday':'Feiertag',
     'abs.addVacation':'Urlaub erfassen','abs.addSick':'Krankheit erfassen',
     'abs.addHoliday':'Zusätzlichen Feiertag',
@@ -629,7 +629,7 @@ const I18N = {
     'tasks.priority':'Priorität','tasks.due':'Fällig','tasks.noTasks':'Keine Aufgaben',
     'tasks.search':'Suchen…','tasks.notePlaceholder':'Mehrzeilige Notiz…',
     'tasks.p1':'Hoch','tasks.p2':'Mittel','tasks.p3':'Niedrig',
-    'rem.title':'Erinnerungen','rem.add':'Erinnerung hinzufügen','rem.edit':'Erinnerung bearbeiten',
+    'rem.title':'Memo','rem.add':'Erinnerung hinzufügen','rem.edit':'Erinnerung bearbeiten',
     'rem.snooze':'Schlummern','rem.snooze5':'5 Min','rem.snooze15':'15 Min','rem.snooze60':'1 Std',
     'rem.markDone':'Erledigt','rem.noReminders':'Keine Erinnerungen',
     'rem.notify':'Browser-Benachrichtigung erlauben','rem.notifyDenied':'Benachrichtigungen abgelehnt',
@@ -928,6 +928,10 @@ function ymdFromDate(d){ return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pa
 function dateFromYMD(s){ const {y,m,d}=parseYMD(s); return new Date(y,m-1,d); }
 function addDays(s,n){ const d=dateFromYMD(s); d.setDate(d.getDate()+n); return ymdFromDate(d); }
 function dow(s){ return dateFromYMD(s).getDay(); }
+function weekdayName(s){
+  const locale = state.settings.lang === 'de' ? 'de-DE' : 'en-US';
+  return new Intl.DateTimeFormat(locale, {weekday:'long'}).format(dateFromYMD(s));
+}
 function isWeekend(s){ const d=dow(s); return d===0||d===6; }
 function formatDateHuman(s){
   if(!s) return '';
@@ -1370,6 +1374,30 @@ function applyTheme(){
   if(ic) ic.innerHTML = state.settings.theme==='dark' ? ico('sun') : ico('moon');
 }
 
+window.addEventListener('storage', function(e){
+  if(e.key !== STORAGE_KEY || !e.newValue || !state) return;
+  try{
+    const incoming = JSON.parse(e.newValue);
+    const settings = incoming && incoming.settings;
+    if(!settings) return;
+    const nextLang = settings.lang === 'en' || settings.lang === 'de' ? settings.lang : null;
+    const nextTheme = settings.theme === 'dark' || settings.theme === 'light' ? settings.theme : null;
+    const langChanged = nextLang && nextLang !== state.settings.lang;
+    const themeChanged = nextTheme && nextTheme !== state.settings.theme;
+    if(!langChanged && !themeChanged) return;
+    if(nextLang) state.settings.lang = nextLang;
+    if(nextTheme) state.settings.theme = nextTheme;
+    if(themeChanged) applyTheme();
+    if(langChanged){
+      $('langLabel').textContent = state.settings.lang.toUpperCase();
+      document.documentElement.lang = state.settings.lang;
+      renderView();
+    }
+  }catch(err){
+    console.warn('Preference sync failed:', err);
+  }
+});
+
 /* ==================== APPLE TOUCH ICON (prefer icon.png, Canvas fallback) ==================== */
 function buildAppleTouchIcon(){
   const link = document.getElementById('appleIcon');
@@ -1500,7 +1528,9 @@ function renderDashboard(){
   const isWE = isWeekend(today);
 
   let html = `<h1 class="page-title">${t('dash.title')}</h1>
-  <p class="page-sub">${t('dash.sub')} · ${formatDateHuman(today)}</p>`;
+  <p class="page-sub">${weekdayName(today)} · ${formatDateHuman(today)}</p>`;
+
+  html += renderQuickStartCard();
 
   if(backupNeedsNudge()){
     html += `<div class="backup-nudge">
@@ -1701,9 +1731,7 @@ function renderTime(){
   const block = getBlockReason(selDate);
 
   let html = `<h1 class="page-title">${t('time.title')}</h1>
-  <p class="page-sub">${t('time.todayIs')}: <strong>${formatDateHuman(today)}</strong></p>`;
-
-  html += renderQuickStartCard();
+  <p class="page-sub">${weekdayName(today)} · <strong>${formatDateHuman(today)}</strong></p>`;
 
   html += `<div class="card" style="padding:12px">
     <div class="field" style="margin:0">
@@ -1744,8 +1772,6 @@ function renderTime(){
 /* ==================== QUICK START ==================== */
 function renderQuickStartCard(){
   const today = todayStr();
-  const selDate = ui.timeDate || today;
-  if(selDate !== today) return '';
 
   const block = getBlockReason(today);
   const entries = state.timeEntries.filter(e => e.date === today);

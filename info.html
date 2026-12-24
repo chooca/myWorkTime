@@ -892,6 +892,8 @@
       function loadInitialPrefs() {
         var lang = 'de';
         var theme = 'light';
+        var appHasLang = false;
+        var appHasTheme = false;
 
         /* 1. Haupt-State der App (bevorzugt) */
         var stateKeys = [APP_STATE_KEY, 'myworktime_state', 'myworktime_data'];
@@ -901,8 +903,14 @@
             if (raw) {
               var obj = JSON.parse(raw);
               var s = (obj && obj.settings) ? obj.settings : obj;
-              if (s && (s.lang === 'de' || s.lang === 'en')) lang = s.lang;
-              if (s && (s.theme === 'light' || s.theme === 'dark')) theme = s.theme;
+              if (s && (s.lang === 'de' || s.lang === 'en')) {
+                lang = s.lang;
+                appHasLang = true;
+              }
+              if (s && (s.theme === 'light' || s.theme === 'dark')) {
+                theme = s.theme;
+                appHasTheme = true;
+              }
               if (i === 0) break; /* nur beim ersten Treffer aussteigen */
             }
           } catch (e) {}
@@ -915,8 +923,8 @@
             var pRaw = safeGet(prefKeys[j]);
             if (pRaw) {
               var p = JSON.parse(pRaw);
-              if (p && (p.lang === 'de' || p.lang === 'en')) lang = p.lang;
-              if (p && (p.theme === 'light' || p.theme === 'dark')) theme = p.theme;
+              if (!appHasLang && p && (p.lang === 'de' || p.lang === 'en')) lang = p.lang;
+              if (!appHasTheme && p && (p.theme === 'light' || p.theme === 'dark')) theme = p.theme;
               break;
             }
           } catch (e) {}
