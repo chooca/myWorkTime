@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="myWorkTime Info" />
-  <meta name="theme-color" content="#3b82f6" id="meta-theme-color" />
+  <meta name="theme-color" content="#4a587a" id="meta-theme-color" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link id="app-apple-icon" rel="apple-touch-icon" sizes="180x180" href="icon.png" />
@@ -17,20 +17,20 @@
        1. DESIGN TOKENS & THEME (MATCHING MYWORKTIME, ZERO EXTERNAL DEPENDENCIES)
        ========================================================================== */
     :root {
-      --bg: #f4f6f9;
+      --bg: #eff3f8;
       --surface: #ffffff;
       --surface-2: #f1f5f9;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
+      --border: #c7d2e4;
+      --border-strong: #c7d2e4;
       --text: #161a22;
       --text-muted: #64748b;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-soft: rgba(37, 99, 235, 0.10);
-      --primary-border: rgba(37, 99, 235, 0.28);
-      --emerald: #059669;
-      --emerald-soft: rgba(5, 150, 105, 0.12);
-      --emerald-border: rgba(5, 150, 105, 0.30);
+      --primary: #4a587a;
+      --primary-hover: #7b8fb3;
+      --primary-soft: rgba(74, 88, 122, 0.10);
+      --primary-border: rgba(74, 88, 122, 0.28);
+      --emerald: #7b8fb3;
+      --emerald-soft: rgba(123, 143, 179, 0.12);
+      --emerald-border: rgba(123, 143, 179, 0.30);
       --radius-sm: 8px;
       --radius-md: 10px;
       --radius-lg: 14px;
@@ -42,6 +42,7 @@
 
     html[data-theme="dark"],
     html.dark {
+      color-scheme: dark;
       --bg: #0b0e14;
       --surface: #151a22;
       --surface-2: #1a202b;
@@ -49,13 +50,13 @@
       --border-strong: #334155;
       --text: #e6e9ef;
       --text-muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #60a5fa;
-      --primary-soft: rgba(59, 130, 246, 0.16);
-      --primary-border: rgba(59, 130, 246, 0.38);
-      --emerald: #34d399;
-      --emerald-soft: rgba(52, 211, 153, 0.16);
-      --emerald-border: rgba(52, 211, 153, 0.35);
+      --primary: #7b8fb3;
+      --primary-hover: #c7d2e4;
+      --primary-soft: rgba(123, 143, 179, 0.16);
+      --primary-border: rgba(123, 143, 179, 0.38);
+      --emerald: #7b8fb3;
+      --emerald-soft: rgba(123, 143, 179, 0.16);
+      --emerald-border: rgba(123, 143, 179, 0.35);
       --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
       --shadow-hdr: 0 2px 10px rgba(0, 0, 0, 0.35);
     }
@@ -677,25 +678,25 @@
           <svg class="brand-clock" viewBox="0 0 64 64" width="24" height="24" aria-hidden="true">
             <defs>
               <linearGradient id="infoBrandBg" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#3b82f6"/>
-                <stop offset="1" stop-color="#1d4ed8"/>
+                <stop offset="0" stop-color="#7b8fb3"/>
+                <stop offset="1" stop-color="#4a587a"/>
               </linearGradient>
             </defs>
             <rect width="64" height="64" rx="14" fill="url(#infoBrandBg)"/>
-            <circle cx="32" cy="32" r="22" fill="#fff"/>
-            <g fill="#2563eb">
+            <circle cx="32" cy="32" r="22" fill="#eff3f8"/>
+            <g fill="#4a587a">
               <rect x="30.5" y="14" width="3" height="5" rx="1.5"/>
               <rect x="45" y="30.5" width="5" height="3" rx="1.5"/>
               <rect x="30.5" y="45" width="3" height="5" rx="1.5"/>
               <rect x="14" y="30.5" width="5" height="3" rx="1.5"/>
             </g>
-            <g stroke="#2563eb" stroke-width="3.6" stroke-linecap="round">
+            <g stroke="#4a587a" stroke-width="3.6" stroke-linecap="round">
               <line x1="32" y1="32" x2="22.5" y2="26.5"/>
               <line x1="32" y1="32" x2="42.5" y2="24.5"/>
             </g>
-            <circle cx="32" cy="32" r="3.6" fill="#2563eb"/>
-            <path d="M 32 10 A 22 22 0 0 1 51 21" fill="none" stroke="#10b981" stroke-width="2.8" stroke-linecap="round"/>
-            <circle cx="51" cy="21" r="4.5" fill="#10b981"/>
+            <circle cx="32" cy="32" r="3.6" fill="#4a587a"/>
+            <path d="M 32 10 A 22 22 0 0 1 51 21" fill="none" stroke="#7b8fb3" stroke-width="2.8" stroke-linecap="round"/>
+            <circle cx="51" cy="21" r="4.5" fill="#7b8fb3"/>
             <path d="M 49 21 L 50.5 22.5 L 53 20" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
           <span>myWorkTime</span>
@@ -1008,8 +1009,8 @@
 
           /* Blauer Verlauf (voller Quadrat – iOS maskiert selbst) */
           var bg = ctx.createLinearGradient(0, 0, size, size);
-          bg.addColorStop(0, '#3b82f6');
-          bg.addColorStop(1, '#1d4ed8');
+          bg.addColorStop(0, '#7b8fb3');
+          bg.addColorStop(1, '#4a587a');
           ctx.fillStyle = bg;
           ctx.fillRect(0, 0, size, size);
 
@@ -1026,7 +1027,7 @@
           ctx.restore();
 
           /* Ticks */
-          ctx.fillStyle = '#2563eb';
+          ctx.fillStyle = '#4a587a';
           var tw = size * 0.038, th = size * 0.065;
           rr(ctx, cx - tw / 2, cy - rad + size * 0.06, tw, th, tw / 2); ctx.fill();
           rr(ctx, cx + rad - size * 0.125, cy - tw / 2, th, tw, tw / 2); ctx.fill();
@@ -1034,7 +1035,7 @@
           rr(ctx, cx - rad + size * 0.06, cy - tw / 2, th, tw, tw / 2); ctx.fill();
 
           /* Zeiger (10:10) */
-          ctx.strokeStyle = '#2563eb';
+          ctx.strokeStyle = '#4a587a';
           ctx.lineWidth = size * 0.052;
           ctx.lineCap = 'round';
           var a1 = -Math.PI * 0.75;
@@ -1051,11 +1052,11 @@
           /* Mittelpunkt */
           ctx.beginPath();
           ctx.arc(cx, cy, size * 0.052, 0, Math.PI * 2);
-          ctx.fillStyle = '#2563eb';
+          ctx.fillStyle = '#4a587a';
           ctx.fill();
 
           /* Grüner Fortschrittsbogen (12 → 2 Uhr) */
-          ctx.strokeStyle = '#10b981';
+          ctx.strokeStyle = '#7b8fb3';
           ctx.lineWidth = size * 0.032;
           ctx.lineCap = 'round';
           ctx.beginPath();
@@ -1068,7 +1069,7 @@
           var by = cy + Math.sin(ang) * rad;
           ctx.beginPath();
           ctx.arc(bx, by, size * 0.06, 0, Math.PI * 2);
-          ctx.fillStyle = '#10b981';
+          ctx.fillStyle = '#7b8fb3';
           ctx.fill();
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = size * 0.022;
@@ -1108,7 +1109,17 @@
         return out;
       }
 
-      function copyToClipboard(text) {
+      async function copyToClipboard(text) {
+        var clipboardError = null;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(text);
+            return;
+          } catch (e) {
+            clipboardError = e;
+          }
+        }
+
         var ta = document.createElement('textarea');
         ta.value = text;
         ta.setAttribute('readonly', '');
@@ -1118,8 +1129,11 @@
         document.body.appendChild(ta);
         ta.focus();
         ta.select();
-        try { document.execCommand('copy'); } catch (e) {}
-        document.body.removeChild(ta);
+        try {
+          if (!document.execCommand('copy')) throw clipboardError || new Error('Clipboard copy was rejected');
+        } finally {
+          document.body.removeChild(ta);
+        }
       }
 
       /* ========================================================================
@@ -1162,6 +1176,7 @@
           sendEmailBtn: 'E-Mail schreiben',
           copyBtn: 'Kopieren',
           copiedBtn: 'Kopiert!',
+          copyFail: 'Kopieren fehlgeschlagen',
           hideBtn: 'Ausblenden',
           footerNote: 'myWorkTime · Lokal & ohne Tracking · 2026'
         },
@@ -1201,6 +1216,7 @@
           sendEmailBtn: 'Send Email',
           copyBtn: 'Copy',
           copiedBtn: 'Copied!',
+          copyFail: 'Copy failed',
           hideBtn: 'Hide',
           footerNote: 'myWorkTime · Local & No Tracking · 2026'
         }
@@ -1218,7 +1234,7 @@
         document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
         document.documentElement.classList.toggle('dark', isDark);
         var meta = document.getElementById('meta-theme-color');
-        if (meta) meta.setAttribute('content', isDark ? '#151a22' : '#3b82f6');
+        if (meta) meta.setAttribute('content', isDark ? '#151a22' : '#4a587a');
         var btn = document.getElementById('btn-theme');
         if (btn) btn.innerHTML = isDark ? ICO_SUN : ICO_MOON;
       }
@@ -1333,15 +1349,18 @@
         }
 
         if (action === 'copy-email') {
-          copyToClipboard(decodeContactAddress());
           var btn = document.getElementById('btn-copy-email');
-          if (btn) {
-            btn.textContent = t('copiedBtn');
+          copyToClipboard(decodeContactAddress()).then(function () {
+            if (btn) btn.textContent = t('copiedBtn');
+          }).catch(function (error) {
+            console.error('Clipboard copy failed:', error);
+            if (btn) btn.textContent = t('copyFail');
+          }).then(function () {
             if (copyResetTimer) clearTimeout(copyResetTimer);
             copyResetTimer = setTimeout(function () {
-              btn.textContent = t('copyBtn');
+              if (btn) btn.textContent = t('copyBtn');
             }, 2000);
-          }
+          });
           return;
         }
       });
