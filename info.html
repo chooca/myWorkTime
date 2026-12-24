@@ -37,7 +37,7 @@
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
       --shadow-hdr: 0 1px 6px rgba(15, 23, 42, 0.06);
       --side: 248px;
-      --header-h: 60px;
+      --header-h: 56px;
     }
 
     html[data-theme="dark"],
@@ -143,57 +143,10 @@
       display: flex;
       flex-direction: column;
       position: fixed;
-      top: 0;
+      top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
       bottom: 0;
       left: 0;
       z-index: 30;
-    }
-
-    .sidebar-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 16px 16px 14px;
-      border-bottom: 1px solid var(--border);
-      min-width: 0;
-    }
-
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      flex-shrink: 0;
-      display: inline-flex;
-      border-radius: 9px;
-      overflow: hidden;
-    }
-
-    .brand-icon svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .brand-text {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .brand-name {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      line-height: 1.2;
-    }
-
-    .brand-sub {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .sidebar-nav {
@@ -296,97 +249,68 @@
     .top-header {
       position: fixed;
       top: 0;
-      left: var(--side);
+      left: 0;
       right: 0;
       z-index: 1000;
-      min-height: calc(var(--header-h) + env(safe-area-inset-top));
+      height: calc(var(--header-h) + env(safe-area-inset-top, 0px));
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      box-shadow: var(--shadow-hdr);
-      padding: 10px 20px;
-      padding-top: calc(10px + env(safe-area-inset-top));
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+      padding: env(safe-area-inset-top, 0px) 12px 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .header-left {
+    .header-brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       min-width: 0;
-      flex: 1;
-      overflow: hidden;
-    }
-
-    .mobile-brand {
-      display: none;
-      align-items: center;
-      gap: 6px;
       flex-shrink: 0;
-    }
-
-    .mobile-brand .brand-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-    }
-
-    .mobile-brand-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-weight: 800;
-      font-size: 12px;
-      white-space: nowrap;
-    }
-
-    .header-title {
+      color: inherit;
+      text-decoration: none;
       font-size: 17px;
-      font-weight: 700;
-      margin: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 0;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .header-brand .brand-clock {
+      display: block;
+      flex-shrink: 0;
+      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.14));
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
     .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: var(--radius-md);
-      background: var(--surface-2);
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: transparent;
       color: var(--text);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
       flex-shrink: 0;
       transition: background-color 0.15s ease;
     }
 
     .icon-btn:hover {
-      background: var(--border);
+      background: var(--surface-2);
     }
 
-    .mobile-back-btn {
-      display: none;
-    }
-
-    .desktop-back-btn {
-      display: inline-flex;
+    .top-header .icon-btn svg.ico {
+      width: 20px;
+      height: 20px;
     }
 
     /* ==========================================================================
@@ -681,29 +605,6 @@
         margin-left: 0;
       }
 
-      .top-header {
-        left: 0;
-        right: 0;
-        padding: 8px 12px;
-        padding-top: calc(8px + env(safe-area-inset-top));
-      }
-
-      .mobile-brand {
-        display: inline-flex;
-      }
-
-      .header-title {
-        font-size: 15px;
-      }
-
-      .mobile-back-btn {
-        display: inline-flex;
-      }
-
-      .desktop-back-btn {
-        display: none;
-      }
-
       .bottom-nav {
         display: grid;
       }
@@ -726,11 +627,6 @@
       }
     }
 
-    @media (max-width: 370px) {
-      .mobile-brand-pill {
-        display: none;
-      }
-    }
   </style>
 </head>
 <body>
@@ -738,40 +634,6 @@
 
     <!-- ==================== DESKTOP LEFT SIDEBAR ==================== -->
     <aside class="sidebar" aria-label="Navigation">
-      <div class="sidebar-brand">
-        <span class="brand-icon" aria-hidden="true">
-          <!-- Neues App-Icon (blaues Badge, weiße Uhr, grüne Arc + Check) -->
-          <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="mwtGradSide" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#3b82f6"/>
-                <stop offset="100%" stop-color="#1d4ed8"/>
-              </linearGradient>
-            </defs>
-            <rect width="64" height="64" rx="14" fill="url(#mwtGradSide)"/>
-            <circle cx="32" cy="32" r="22" fill="#ffffff"/>
-            <g fill="#2563eb">
-              <rect x="30.5" y="14" width="3" height="5" rx="1.5"/>
-              <rect x="45" y="30.5" width="5" height="3" rx="1.5"/>
-              <rect x="30.5" y="45" width="3" height="5" rx="1.5"/>
-              <rect x="14" y="30.5" width="5" height="3" rx="1.5"/>
-            </g>
-            <g stroke="#2563eb" stroke-width="3.6" stroke-linecap="round">
-              <line x1="32" y1="32" x2="22.5" y2="26.5"/>
-              <line x1="32" y1="32" x2="42.5" y2="24.5"/>
-            </g>
-            <circle cx="32" cy="32" r="3.6" fill="#2563eb"/>
-            <path d="M 32 10 A 22 22 0 0 1 51 21" fill="none" stroke="#10b981" stroke-width="2.8" stroke-linecap="round"/>
-            <circle cx="51" cy="21" r="4.5" fill="#10b981"/>
-            <path d="M 49 21 L 50.5 22.5 L 53 20" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </span>
-        <div class="brand-text">
-          <div class="brand-name">myWorkTime</div>
-          <div class="brand-sub" data-i18n="brandSub">Lokal &amp; Privat</div>
-        </div>
-      </div>
-
       <nav class="sidebar-nav" aria-label="Info Navigation">
         <a href="index.html" class="sidebar-back-btn">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
@@ -811,50 +673,41 @@
 
       <!-- FIXED TOP HEADER -->
       <header class="top-header">
-        <div class="header-left">
-          <div class="mobile-brand" aria-label="myWorkTime">
-            <span class="brand-icon" aria-hidden="true">
-              <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="mwtGradMob" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#3b82f6"/>
-                    <stop offset="100%" stop-color="#1d4ed8"/>
-                  </linearGradient>
-                </defs>
-                <rect width="64" height="64" rx="14" fill="url(#mwtGradMob)"/>
-                <circle cx="32" cy="32" r="22" fill="#ffffff"/>
-                <g fill="#2563eb">
-                  <rect x="30.5" y="14" width="3" height="5" rx="1.5"/>
-                  <rect x="45" y="30.5" width="5" height="3" rx="1.5"/>
-                  <rect x="30.5" y="45" width="3" height="5" rx="1.5"/>
-                  <rect x="14" y="30.5" width="5" height="3" rx="1.5"/>
-                </g>
-                <g stroke="#2563eb" stroke-width="3.6" stroke-linecap="round">
-                  <line x1="32" y1="32" x2="22.5" y2="26.5"/>
-                  <line x1="32" y1="32" x2="42.5" y2="24.5"/>
-                </g>
-                <circle cx="32" cy="32" r="3.6" fill="#2563eb"/>
-                <path d="M 32 10 A 22 22 0 0 1 51 21" fill="none" stroke="#10b981" stroke-width="2.8" stroke-linecap="round"/>
-                <circle cx="51" cy="21" r="4.5" fill="#10b981"/>
-                <path d="M 49 21 L 50.5 22.5 L 53 20" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </span>
-            <span class="mobile-brand-pill">myWorkTime</span>
-          </div>
-          <h1 class="header-title" data-i18n="pageTitle">Info</h1>
-        </div>
+        <a class="header-brand" href="index.html" aria-label="myWorkTime – Dashboard">
+          <svg class="brand-clock" viewBox="0 0 64 64" width="24" height="24" aria-hidden="true">
+            <defs>
+              <linearGradient id="infoBrandBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#3b82f6"/>
+                <stop offset="1" stop-color="#1d4ed8"/>
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="14" fill="url(#infoBrandBg)"/>
+            <circle cx="32" cy="32" r="22" fill="#fff"/>
+            <g fill="#2563eb">
+              <rect x="30.5" y="14" width="3" height="5" rx="1.5"/>
+              <rect x="45" y="30.5" width="5" height="3" rx="1.5"/>
+              <rect x="30.5" y="45" width="3" height="5" rx="1.5"/>
+              <rect x="14" y="30.5" width="5" height="3" rx="1.5"/>
+            </g>
+            <g stroke="#2563eb" stroke-width="3.6" stroke-linecap="round">
+              <line x1="32" y1="32" x2="22.5" y2="26.5"/>
+              <line x1="32" y1="32" x2="42.5" y2="24.5"/>
+            </g>
+            <circle cx="32" cy="32" r="3.6" fill="#2563eb"/>
+            <path d="M 32 10 A 22 22 0 0 1 51 21" fill="none" stroke="#10b981" stroke-width="2.8" stroke-linecap="round"/>
+            <circle cx="51" cy="21" r="4.5" fill="#10b981"/>
+            <path d="M 49 21 L 50.5 22.5 L 53 20" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>myWorkTime</span>
+        </a>
 
         <div class="header-actions">
-          <a href="index.html" class="icon-btn mobile-back-btn" aria-label="Zurück zur App" title="Zurück zur App">
-            <svg class="ico" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-          </a>
-          <button type="button" class="icon-btn" id="btn-lang" data-action="toggle-lang" aria-label="Sprache / Language" title="Sprache / Language">DE</button>
           <button type="button" class="icon-btn" id="btn-theme" data-action="toggle-theme" aria-label="Design / Theme" title="Design / Theme">
             <svg class="ico" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           </button>
-          <a href="index.html" class="btn btn-soft desktop-back-btn">
+          <button type="button" class="icon-btn" id="btn-lang" data-action="toggle-lang" aria-label="Sprache / Language" title="Sprache / Language">DE</button>
+          <a href="index.html" class="icon-btn" aria-label="Zurück zur App" title="Zurück zur App">
             <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-            <span data-i18n="backToApp">Zurück zur App</span>
           </a>
         </div>
       </header>
