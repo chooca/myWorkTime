@@ -636,6 +636,7 @@ const I18N = {
     'tasks.priority':'Priorität','tasks.due':'Fällig','tasks.noTasks':'Keine Aufgaben',
     'tasks.search':'Suchen…','tasks.notePlaceholder':'Mehrzeilige Notiz…',
     'tasks.p1':'Hoch','tasks.p2':'Mittel','tasks.p3':'Niedrig',
+    'tasks.createMemo':'Auch als Memo anlegen','tasks.memoTime':'Memo-Zeit',
     'rem.title':'Memo','rem.add':'Erinnerung hinzufügen','rem.edit':'Erinnerung bearbeiten',
     'rem.snooze':'Schlummern','rem.snooze5':'5 Min','rem.snooze15':'15 Min','rem.snooze60':'1 Std',
     'rem.markDone':'Erledigt','rem.noReminders':'Keine Erinnerungen',
@@ -792,6 +793,7 @@ const I18N = {
     'tasks.priority':'Priority','tasks.due':'Due','tasks.noTasks':'No tasks',
     'tasks.search':'Search…','tasks.notePlaceholder':'Multi-line note…',
     'tasks.p1':'High','tasks.p2':'Medium','tasks.p3':'Low',
+    'tasks.createMemo':'Also create as reminder','tasks.memoTime':'Reminder time',
     'rem.title':'Reminders','rem.add':'Add reminder','rem.edit':'Edit reminder',
     'rem.snooze':'Snooze','rem.snooze5':'5 min','rem.snooze15':'15 min','rem.snooze60':'1 hr',
     'rem.markDone':'Done','rem.noReminders':'No reminders',
@@ -1708,9 +1710,10 @@ function renderDayEventsList(dateYmd){
   const {y} = parseYMD(dateYmd);
   const holidays = getHolidaysForYear(y).filter(h => h.date === dateYmd);
   const events = state.events.filter(e=>e.date===dateYmd).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
-  const rems = state.reminders.filter(r=>r.date===dateYmd && !r.done);
+  const rems = state.reminders.filter(r=>r.date===dateYmd && !r.done && !r.taskId);
   const abs = state.absences.filter(a => (a.date===dateYmd || (a.dateTo && dateYmd>=a.date && dateYmd<=a.dateTo)));
   const entries = state.timeEntries.filter(e=>e.date===dateYmd);
+  const tasks = state.tasks.filter(tk=>tk.due===dateYmd && tk.status!=='done');
   let html = '';
   if(holidays.length){
     html += holidays.map(h => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13px">
@@ -1722,6 +1725,12 @@ function renderDayEventsList(dateYmd){
     html += abs.map(a => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13px">
       <span class="cal-dot" style="width:8px;height:8px;background:var(--${a.type==='sick'?'sick':a.type==='holiday'?'vacation':'vacation'})"></span>
       <span>${a.type==='holiday'?t('abs.holiday'):t('abs.'+a.type)}${a.note?' – '+escapeHtml(a.note):''}</span>
+    </div>`).join('');
+  }
+  if(tasks.length){
+    html += tasks.map(tk => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13px;cursor:pointer;border-radius:4px;padding:6px 8px;margin:0 -8px;transition:background .2s" data-action="edit-task" data-id="${tk.id}" onmouseover="this.style.background='var(--primary-soft)'" onmouseout="this.style.background='transparent'">
+      <span class="cal-dot" style="width:8px;height:8px;background:var(--event)"></span>
+      <span><strong>${escapeHtml(tk.title)}</strong> ${renderHashtagChips(tk.hashtags)}</span>
     </div>`).join('');
   }
   if(entries.length){
@@ -2424,6 +2433,7 @@ function renderCalendarMonth(){
     }
     if(state.events.some(e=>e.date===curD)) dots.push('var(--event)');
     if(state.reminders.some(r=>r.date===curD && !r.done)) dots.push('var(--reminder)');
+    if(state.tasks.some(tk=>tk.due===curD && tk.status!=='done')) dots.push('var(--event)');
     if(getAbsenceTypeOn(curD) === 'vacation') dots.push('var(--vacation)');
     if(getAbsenceTypeOn(curD) === 'sick') dots.push('var(--sick)');
     if(getAbsenceTypeOn(curD) === 'holiday') dots.push('var(--vacation)');
@@ -2472,6 +2482,7 @@ function renderCalendarWeek(){
     }
     if(state.events.some(e=>e.date===d)) dots.push('var(--event)');
     if(state.reminders.some(r=>r.date===d && !r.done)) dots.push('var(--reminder)');
+    if(state.tasks.some(tk=>tk.due===d && tk.status!=='done')) dots.push('var(--event)');
     if(getAbsenceTypeOn(d) === 'vacation') dots.push('var(--vacation)');
     if(getAbsenceTypeOn(d) === 'sick') dots.push('var(--sick)');
     if(getAbsenceTypeOn(d) === 'holiday') dots.push('var(--vacation)');
@@ -2517,19 +2528,46 @@ function renderCalendarAgenda(){
   const events = state.events.slice()
     .filter(e => e.date >= startYmd)
     .sort((a,b)=> a.date.localeCompare(b.date) || (a.time||'').localeCompare(b.time||''));
-  if(!events.length) return `<div class="empty"><div class="em">${ico('calendar')}</div>${t('cal.noEvents')}</div>`;
+  const tasks = state.tasks.slice()
+    .filter(tk => tk.due && tk.due >= startYmd && tk.status !== 'done')
+    .sort((a,b) => a.due.localeCompare(b.due));
+  
+  const combined = [
+    ...events.map(e => ({type:'event', ...e})),
+    ...tasks.map(tk => ({type:'task', ...tk}))
+  ].sort((a,b) => {
+    const dateA = a.type === 'event' ? a.date : a.due;
+    const dateB = b.type === 'event' ? b.date : b.due;
+    if(dateA !== dateB) return dateA.localeCompare(dateB);
+    const timeA = a.type === 'event' ? (a.time || '') : '';
+    const timeB = b.type === 'event' ? (b.time || '') : '';
+    return timeA.localeCompare(timeB);
+  });
+  
+  if(!combined.length) return `<div class="empty"><div class="em">${ico('calendar')}</div>${t('cal.noEvents')}</div>`;
   let html = '';
-  events.slice(0,30).forEach(e => {
-    html += `<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px">
-      <div style="min-width:92px;font-weight:600">${formatDateHuman(e.date)}</div>
-      <div style="min-width:52px;color:var(--text-muted)">${e.time||'–'}</div>
-      <div style="flex:1;min-width:0">
-        <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis">${escapeHtml(e.title)}</div>
-        <div>${renderHashtagChips(e.hashtags)}${renderEventLink(e.link)}</div>
-      </div>
-      <button class="btn btn-sm" data-action="edit-event" data-id="${e.id}" aria-label="${t('common.edit')}">${ico('edit')}</button>
-      <button class="btn btn-sm" data-action="delete-event" data-id="${e.id}" aria-label="${t('common.delete')}">${ico('trash')}</button>
-    </div>`;
+  combined.slice(0,30).forEach(item => {
+    if(item.type === 'event'){
+      html += `<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px">
+        <div style="min-width:92px;font-weight:600">${formatDateHuman(item.date)}</div>
+        <div style="min-width:52px;color:var(--text-muted)">${item.time||'–'}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis">${escapeHtml(item.title)}</div>
+          <div>${renderHashtagChips(item.hashtags)}${renderEventLink(item.link)}</div>
+        </div>
+        <button class="btn btn-sm" data-action="edit-event" data-id="${item.id}" aria-label="${t('common.edit')}">${ico('edit')}</button>
+        <button class="btn btn-sm" data-action="delete-event" data-id="${item.id}" aria-label="${t('common.delete')}">${ico('trash')}</button>
+      </div>`;
+    } else {
+      html += `<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer" data-action="edit-task" data-id="${item.id}" onmouseover="this.style.background='var(--primary-soft);border-radius:4px;padding:8px 4px'" onmouseout="this.style.background='transparent';border-radius:0;padding:8px 0'">
+        <div style="min-width:92px;font-weight:600">${formatDateHuman(item.due)}</div>
+        <div style="min-width:52px;color:var(--text-muted)">📋</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis">${escapeHtml(item.title)}</div>
+          <div>${renderHashtagChips(item.hashtags)}</div>
+        </div>
+      </div>`;
+    }
   });
   return html;
 }
@@ -2923,8 +2961,11 @@ function renderHashtagPicker(selectedIds){
 
 function openTaskModal(editId){
   const tk = editId ? state.tasks.find(x=>x.id===editId) : null;
+  const linkedMemo = tk ? state.reminders.find(r => r.taskId === tk.id) : null;
   const title = tk ? t('tasks.edit') : t('tasks.add');
-  const html = `<form data-action="save-task" data-id="${tk?tk.id:''}">
+  const hasMemo = !!linkedMemo;
+  const memoTime = linkedMemo ? linkedMemo.time : '09:00';
+  const html = `<form data-action="save-task" data-id="${tk?tk.id:''}" data-task-id="${tk?tk.id:''}">
     <div class="field"><label>${t('common.title')}</label>
       <input type="text" name="title" value="${tk?escapeHtml(tk.title):''}" required></div>
     <div class="field-row">
@@ -2947,6 +2988,16 @@ function openTaskModal(editId){
       <textarea name="note" placeholder="${t('tasks.notePlaceholder')}" style="min-height:110px">${tk?escapeHtml(tk.note||''):''}</textarea></div>
     <div class="field"><label>${t('set.hashtags')}</label>
       <div class="gap-8">${renderHashtagPicker(tk?tk.hashtags:[])}</div></div>
+    <div class="field" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+        <input type="checkbox" name="createMemo" ${hasMemo?'checked':''} data-action="toggle-task-memo">
+        ${t('tasks.createMemo')}
+      </label>
+    </div>
+    <div class="field" id="memoTimeField" style="display:${hasMemo?'block':'none'}">
+      <label>${t('tasks.memoTime')}</label>
+      <input type="time" name="memoTime" value="${memoTime}">
+    </div>
     <div class="btn-row" style="justify-content:space-between">
       ${tk ? `<button type="button" class="btn btn-danger" data-action="delete-task" data-id="${tk.id}">${ico('trash')} ${t('common.delete')}</button>` : `<span></span>`}
       <div class="gap-8">
@@ -3748,10 +3799,19 @@ function handleAction(action, el, e){
       if(!confirm(t('tasks.deleteConfirm'))) break;
       const id = el.dataset.id;
       state.tasks = state.tasks.filter(x => x.id !== id);
+      state.reminders = state.reminders.filter(x => x.taskId !== id);
       saveState();
       closeModal();
       toast(t('msg.deleted'));
       renderView();
+      break;
+    }
+    case 'toggle-task-memo': {
+      const checkbox = el;
+      const memoTimeField = checkbox.closest('form').querySelector('#memoTimeField');
+      if(memoTimeField){
+        memoTimeField.style.display = checkbox.checked ? 'block' : 'none';
+      }
       break;
     }
     case 'tasks-mode':
@@ -4022,12 +4082,49 @@ function saveTaskForm(form){
   const due = form.querySelector('[name=due]').value;
   const note = form.querySelector('[name=note]').value;
   const hashtags = Array.from(form.querySelectorAll('.chip-selected[data-action=toggle-hashtag-picker]')).map(x=>x.dataset.id);
+  const createMemo = form.querySelector('[name=createMemo]').checked;
+  const memoTime = form.querySelector('[name=memoTime]').value || '09:00';
+  
   if(!title){ showError(t('msg.error')); return; }
+  
+  const taskId = editId || uid('tk');
+  
   if(editId){
     state.tasks = state.tasks.map(tk => tk.id===editId ? Object.assign({}, tk, {title, priority, status, due, note, hashtags}) : tk);
+    
+    // Handle memo sync for existing task
+    const linkedMemo = state.reminders.find(r => r.taskId === editId);
+    if(createMemo && !linkedMemo){
+      // Create new memo
+      if(due){
+        state.reminders.push({id:uid('rm'), taskId: editId, title, date: due, time: memoTime, note, hashtags, done:false, notified:false});
+      }
+    } else if(createMemo && linkedMemo){
+      // Update existing memo (strict sync)
+      state.reminders = state.reminders.map(r => 
+        r.id === linkedMemo.id 
+          ? Object.assign({}, r, {title, date: due || r.date, time: memoTime, note, hashtags, notified:false, done: status==='done'})
+          : r
+      );
+    } else if(!createMemo && linkedMemo){
+      // Remove memo
+      state.reminders = state.reminders.filter(r => r.id !== linkedMemo.id);
+    } else if(createMemo && !due){
+      showError(t('msg.error') + ': ' + t('tasks.due')); 
+      return;
+    }
   } else {
-    state.tasks.push({id:uid('tk'), title, priority, status, due, note, hashtags});
+    state.tasks.push({id: taskId, title, priority, status, due, note, hashtags});
+    
+    // Create linked memo if requested
+    if(createMemo && due){
+      state.reminders.push({id:uid('rm'), taskId, title, date: due, time: memoTime, note, hashtags, done:false, notified:false});
+    } else if(createMemo && !due){
+      showError(t('msg.error') + ': ' + t('tasks.due'));
+      return;
+    }
   }
+  
   saveState();
   closeModal();
   toast(t('msg.saved'));
