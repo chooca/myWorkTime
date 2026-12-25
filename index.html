@@ -621,6 +621,7 @@ const I18N = {
     'time.hoOverflow':'Homeoffice-Obergrenze überschritten',
     'time.todayIs':'Heutiges Datum','time.workDate':'Arbeitsdatum',
     'time.pastDate':'Nachträgliche Buchung für vergangenes Datum',
+    'time.futureDate':'Buchung für zukünftiges Datum',
     'time.loadedFromDay':'Bestehende Buchung geladen – Speichern aktualisiert sie.',
     'time.multipleOnDay':'%s Buchungen vorhanden – Speichern fügt eine neue hinzu.',
     'time.addNewEntry':'Neue Buchung hinzufügen',
@@ -793,6 +794,7 @@ const I18N = {
     'time.hoOverflow':'Home office limit exceeded',
     'time.todayIs':"Today's date",'time.workDate':'Work date',
     'time.pastDate':'Retroactive booking for a past date',
+    'time.futureDate':'Booking for a future date',
     'time.loadedFromDay':'Existing entry loaded – saving updates it.',
     'time.multipleOnDay':'%s entries present – saving adds a new one.',
     'time.addNewEntry':'Add new entry',
@@ -1862,6 +1864,8 @@ function renderTime(){
   const today = todayStr();
   const selDate = ui.timeDate || today;
   const isToday = selDate === today;
+  const isPast = selDate < today;
+  const isFuture = selDate > today;
   const block = getBlockReason(selDate);
 
   let html = `<h1 class="page-title">${t('time.title')}</h1>
@@ -1872,10 +1876,11 @@ function renderTime(){
       <label for="time-date">${t('time.workDate')}</label>
       <div class="gap-8">
         <input type="date" id="time-date" data-input="time-date" value="${selDate}"
-          max="${today}" style="flex:1;min-width:150px">
+          style="flex:1;min-width:150px">
         <button class="btn btn-sm ${isToday?'btn-primary':''}" data-action="time-date-today">${t('common.today')}</button>
       </div>
-      ${!isToday ? `<div class="field-hint" style="color:var(--warning);font-weight:600">↩ ${t('time.pastDate')}</div>` : ''}
+      ${isPast ? `<div class="field-hint" style="color:var(--warning);font-weight:600;display:flex;align-items:center;gap:4px">${ico('chevronLeft', 'ico-sm')} ${t('time.pastDate')}</div>` : ''}
+      ${isFuture ? `<div class="field-hint" style="color:var(--primary);font-weight:600;display:flex;align-items:center;gap:4px">${ico('chevronRight', 'ico-sm')} ${t('time.futureDate')}</div>` : ''}
     </div>
   </div>`;
 
