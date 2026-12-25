@@ -496,12 +496,10 @@ const STATES_DE = [
 ];
 
 const DEFAULT_PROJECTS = [
-  {id:'p_general',key:'general',color:'#64748b',custom:false},
-  {id:'p_client',key:'client',color:'#4a587a',custom:false},
-  {id:'p_dev',key:'development',color:'#7c3aed',custom:false},
-  {id:'p_design',key:'design',color:'#db2777',custom:false},
-  {id:'p_meetings',key:'meetings',color:'#ea580c',custom:false},
-  {id:'p_admin',key:'administration',color:'#0891b2',custom:false}
+  {id:'p_general',key:'general',color:'#4a587a',custom:false},
+  {id:'p_training',key:'training',color:'#0e7490',custom:false},
+  {id:'p_retreat',key:'retreat',color:'#7c3aed',custom:false},
+  {id:'p_special',key:'special',color:'#c2410c',custom:false}
 ];
 
 const DEFAULT_SETTINGS = {
@@ -517,9 +515,11 @@ const DEFAULT_SETTINGS = {
   lastBackupAt:null,
   projects:JSON.parse(JSON.stringify(DEFAULT_PROJECTS)),
   hashtags:[
-    {id:'h1',tag:'#Wichtig',color:'#dc2626'},
-    {id:'h2',tag:'#Projekt',color:'#4a587a'},
-    {id:'h3',tag:'#Privat',color:'#059669'}
+    {id:'h1',key:'important',tag:'#wichtig',color:'#dc2626',custom:false},
+    {id:'h2',key:'allday',tag:'#ganztag',color:'#0e7490',custom:false},
+    {id:'h3',key:'but',tag:'#but',color:'#7c3aed',custom:false},
+    {id:'h4',key:'school',tag:'#schule',color:'#4a587a',custom:false},
+    {id:'h5',key:'private',tag:'#privat',color:'#047857',custom:false}
   ]
 };
 
@@ -580,9 +580,12 @@ const I18N = {
     'nav.short.calendar':'Kalender','nav.short.tasks':'Aufgaben','nav.short.reminders':'Memo',
     'header.brand':'myWorkTime – Start','header.theme':'Design wechseln','header.lang':'Sprache wechseln',
     'header.info':'Info','header.settings':'Einstellungen',
-    'project.general':'Allgemein','project.client':'Kundenarbeit',
-    'project.development':'Entwicklung','project.design':'Konzept & Design',
-    'project.meetings':'Besprechungen','project.administration':'Verwaltung',
+    'project.general':'Tagesgeschäft','project.training':'Schulung',
+    'project.retreat':'Klausurtag','project.special':'Sonderaufgaben',
+    'project.client':'Kundenarbeit','project.development':'Entwicklung',
+    'project.design':'Konzept & Design','project.meetings':'Besprechungen','project.administration':'Verwaltung',
+    'hashtag.important':'#wichtig','hashtag.allday':'#ganztag',
+    'hashtag.but':'#but','hashtag.school':'#schule','hashtag.private':'#privat',
     'common.save':'Speichern','common.cancel':'Abbrechen','common.delete':'Löschen',
     'common.edit':'Bearbeiten','common.add':'Hinzufügen','common.close':'Schließen',
     'common.confirm':'Bestätigen','common.today':'Heute','common.yes':'Ja','common.no':'Nein',
@@ -764,9 +767,12 @@ const I18N = {
     'nav.short.calendar':'Calendar','nav.short.tasks':'Tasks','nav.short.reminders':'Memo',
     'header.brand':'myWorkTime – Dashboard','header.theme':'Toggle theme','header.lang':'Switch language',
     'header.info':'Info','header.settings':'Settings',
-    'project.general':'General','project.client':'Client Work',
-    'project.development':'Development','project.design':'Concept & Design',
-    'project.meetings':'Meetings','project.administration':'Administration',
+    'project.general':'Daily Operations','project.training':'Training',
+    'project.retreat':'Team Retreat','project.special':'Special Tasks',
+    'project.client':'Client Work','project.development':'Development',
+    'project.design':'Concept & Design','project.meetings':'Meetings','project.administration':'Administration',
+    'hashtag.important':'#important','hashtag.allday':'#ganztag',
+    'hashtag.but':'#but','hashtag.school':'#school','hashtag.private':'#private',
     'common.save':'Save','common.cancel':'Cancel','common.delete':'Delete',
     'common.edit':'Edit','common.add':'Add','common.close':'Close',
     'common.confirm':'Confirm','common.today':'Today','common.yes':'Yes','common.no':'No',
@@ -1378,12 +1384,17 @@ function getProjectDisplayById(id){
 
 /* ==================== HASHTAG HELPERS ==================== */
 function getHashtag(id){ return state.settings.hashtags.find(h=>h.id===id) || null; }
+function hashtagLabel(h){
+  if(!h) return '';
+  if(h.custom || !h.key) return h.tag || '';
+  return t('hashtag.' + h.key);
+}
 function renderHashtagChips(ids){
   if(!ids || !ids.length) return '';
   return ids.map(id => {
     const h = getHashtag(id);
     if(!h) return '';
-    return `<span class="chip" style="background:${sanitizeColor(h.color)};color:#fff">${escapeHtml(h.tag)}</span>`;
+    return `<span class="chip" style="background:${sanitizeColor(h.color)};color:#fff">${escapeHtml(hashtagLabel(h))}</span>`;
   }).join(' ');
 }
 
@@ -2861,7 +2872,7 @@ function renderTasks(){
       <div class="field" style="margin:0">
         <select id="tasks-filter-tag" data-input="tasks-filter-tag" aria-label="${t('set.hashtags')}">
           <option value="all">${t('common.all')} ${t('set.hashtags')}</option>
-          ${state.settings.hashtags.map(h=>`<option value="${h.id}" ${ui.tasksFilterTag===h.id?'selected':''}>${escapeHtml(h.tag)}</option>`).join('')}
+          ${state.settings.hashtags.map(h=>`<option value="${h.id}" ${ui.tasksFilterTag===h.id?'selected':''}>${escapeHtml(hashtagLabel(h))}</option>`).join('')}
         </select>
       </div>
     </div>
@@ -2925,7 +2936,7 @@ function renderReminders(){
       <div class="gap-8">
         <select id="rem-filter-tag" data-input="rem-filter-tag" aria-label="${t('set.hashtags')}" style="min-width:180px;min-height:36px;padding:6px 10px;font-size:13px">
           <option value="all">${t('common.all')} ${t('set.hashtags')}</option>
-          ${state.settings.hashtags.map(h=>`<option value="${h.id}" ${ui.remFilterTag===h.id?'selected':''}>${escapeHtml(h.tag)}</option>`).join('')}
+          ${state.settings.hashtags.map(h=>`<option value="${h.id}" ${ui.remFilterTag===h.id?'selected':''}>${escapeHtml(hashtagLabel(h))}</option>`).join('')}
         </select>
       </div>
       <button class="btn btn-sm btn-primary" data-action="open-reminder">${ico('plus')} ${t('rem.add')}</button>
@@ -3070,7 +3081,7 @@ function renderSettings(){
         <button class="btn btn-sm btn-primary" data-action="add-hashtag">${ico('plus')} ${t('set.addHashtag')}</button>
       </div>
       ${s.hashtags.length ? s.hashtags.map(h => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
-        <span class="chip" style="background:${sanitizeColor(h.color)};color:#fff">${escapeHtml(h.tag)}</span>
+        <span class="chip" style="background:${sanitizeColor(h.color)};color:#fff">${escapeHtml(hashtagLabel(h))}</span>
         <span style="flex:1"></span>
         <button class="btn btn-sm" data-action="edit-hashtag" data-id="${h.id}" aria-label="${t('common.edit')}">${ico('edit')}</button>
         <button class="btn btn-sm" data-action="delete-hashtag" data-id="${h.id}" aria-label="${t('common.delete')}">${ico('trash')}</button>
@@ -3248,7 +3259,7 @@ function renderHashtagPicker(selectedIds){
     return `<button type="button" class="chip ${sel?'chip-selected':''}" 
       data-action="toggle-hashtag-picker" data-id="${h.id}" aria-pressed="${sel}"
       style="background:${sanitizeColor(h.color)};color:#fff;cursor:pointer;font-size:12px;padding:5px 10px;min-height:32px">
-      ${escapeHtml(h.tag)}</button>`;
+      ${escapeHtml(hashtagLabel(h))}</button>`;
   }).join('');
 }
 
@@ -3352,7 +3363,7 @@ function openProjectModal(editId){
 function openHashtagModal(editId){
   const h = editId ? state.settings.hashtags.find(x=>x.id===editId) : null;
   const title = h ? t('set.hashtags') + ' – ' + t('common.edit') : t('set.addHashtag');
-  const tagVal = h ? h.tag : '#';
+  const tagVal = h ? hashtagLabel(h) : '#';
   const html = `<form data-action="save-hashtag" data-id="${h?h.id:''}">
     <div class="field"><label for="ht-tag">${t('set.hashtagName')}</label>
       <input id="ht-tag" type="text" name="tag" value="${escapeHtml(tagVal)}" required>
@@ -4619,9 +4630,13 @@ function saveHashtagForm(form){
   if(!tag){ showError(t('msg.error')); return; }
   if(tag.charAt(0) !== '#') tag = '#' + tag;
   if(editId){
-    state.settings.hashtags = state.settings.hashtags.map(h => h.id===editId ? Object.assign({},h,{tag,color}) : h);
+    state.settings.hashtags = state.settings.hashtags.map(h => {
+      if(h.id !== editId) return h;
+      const renamed = tag !== hashtagLabel(h);
+      return Object.assign({}, h, {tag, color, custom: h.custom || !h.key || renamed});
+    });
   } else {
-    state.settings.hashtags.push({id:uid('ht'), tag, color});
+    state.settings.hashtags.push({id:uid('ht'), tag, color, custom:true});
   }
   saveState();
   closeModal();
