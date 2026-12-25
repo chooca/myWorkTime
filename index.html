@@ -1798,6 +1798,11 @@ function renderWeekChart(ws){
   </div>`;
 }
 
+function isLinkedTaskVisibleOn(r, dateYmd){
+  if(!r || !r.taskId) return false;
+  return state.tasks.some(tk => tk.id === r.taskId && tk.status !== 'done' && tk.due === dateYmd);
+}
+
 function renderDayEventsList(dateYmd){
   const {y} = parseYMD(dateYmd);
   const autoHolidays = getHolidaysForYear(y).filter(h => h.date === dateYmd);
@@ -1806,7 +1811,7 @@ function renderDayEventsList(dateYmd){
   }));
   const holidays = [...autoHolidays, ...customHolidays];
   const events = state.events.filter(e=>e.date===dateYmd).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
-  const rems = state.reminders.filter(r=>r.date===dateYmd && !r.done && !r.taskId);
+  const rems = state.reminders.filter(r=>r.date===dateYmd && !r.done && !isLinkedTaskVisibleOn(r, dateYmd));
   const abs = state.absences.filter(a =>
     a.type !== 'holiday' &&
     absenceMatchesDate(a, dateYmd) &&
@@ -1828,10 +1833,15 @@ function renderDayEventsList(dateYmd){
     </div>`).join('');
   }
   if(tasks.length){
-    html += tasks.map(tk => `<div class="cal-task-row" data-action="edit-task" data-id="${tk.id}">
-      <span class="cal-dot" style="width:8px;height:8px;background:var(--event)"></span>
-      <span><strong>${escapeHtml(tk.title)}</strong> ${renderHashtagChips(tk.hashtags)}</span>
-    </div>`).join('');
+    html += tasks.map(tk => {
+      const linkedMemo = state.reminders.find(r => r.taskId === tk.id && !r.done && r.date === dateYmd);
+      const timeHtml = linkedMemo && linkedMemo.time ? `<strong>${escapeHtml(linkedMemo.time)}</strong> ` : '';
+      const bellHtml = linkedMemo ? ` <span class="muted" title="${escapeHtml(t('rem.title'))}" style="display:inline-flex;align-items:center;vertical-align:middle">${ico('bell', 'ico-sm')}</span>` : '';
+      return `<div class="cal-task-row" data-action="edit-task" data-id="${tk.id}">
+        <span class="cal-dot" style="width:8px;height:8px;background:var(--event)"></span>
+        <span>${timeHtml}<strong>${escapeHtml(tk.title)}</strong>${bellHtml} ${renderHashtagChips(tk.hashtags)}</span>
+      </div>`;
+    }).join('');
   }
   if(entries.length){
     html += entries.map(e => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13px">
@@ -2473,7 +2483,7 @@ function getCalendarDots(dateYmd){
     if(entries.some(e=>e.mode==='ho')) dots.push('var(--ho)');
   }
   if(state.events.some(e=>e.date===dateYmd) || state.tasks.some(tk=>tk.due===dateYmd && tk.status!=='done')) dots.push('var(--event)');
-  if(state.reminders.some(r=>r.date===dateYmd && !r.done)) dots.push('var(--reminder)');
+  if(state.reminders.some(r=>r.date===dateYmd && !r.done && !isLinkedTaskVisibleOn(r, dateYmd))) dots.push('var(--reminder)');
   if(isVacationOn(dateYmd)) dots.push('var(--vacation)');
   if(hasAbsenceTypeOn(dateYmd, 'sick')) dots.push('var(--sick)');
   const isCustomHol = hasAbsenceTypeOn(dateYmd, 'holiday');
@@ -2668,11 +2678,16 @@ function renderCalendarAgenda(){
         <button class="btn btn-sm" data-action="delete-event" data-id="${item.id}" aria-label="${t('common.delete')}">${ico('trash')}</button>
       </div>`;
     } else {
+      const linkedMemo = state.reminders.find(r => r.taskId === item.id && !r.done && r.date === item.due);
+      const timeSlot = linkedMemo && linkedMemo.time
+        ? `<span style="color:var(--text-muted)">${escapeHtml(linkedMemo.time)}</span>`
+        : `<span style="color:var(--event);display:inline-flex;align-items:center" title="${t('tasks.title')}">${ico('tasks', 'ico-sm')}</span>`;
+      const bellHtml = linkedMemo ? ` <span class="muted" title="${escapeHtml(t('rem.title'))}" style="display:inline-flex;align-items:center;vertical-align:middle">${ico('bell', 'ico-sm')}</span>` : '';
       html += `<div class="agenda-task-row" data-action="edit-task" data-id="${item.id}">
         <div style="min-width:92px;font-weight:600">${formatDateHuman(item.due)}</div>
-        <div style="min-width:52px;color:var(--event);display:flex;align-items:center" title="${t('tasks.title')}">${ico('tasks', 'ico-sm')}</div>
+        <div style="min-width:52px;display:flex;align-items:center">${timeSlot}</div>
         <div style="flex:1;min-width:0">
-          <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis">${escapeHtml(item.title)}</div>
+          <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis">${escapeHtml(item.title)}${bellHtml}</div>
           <div>${renderHashtagChips(item.hashtags)}</div>
         </div>
       </div>`;
