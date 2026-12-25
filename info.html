@@ -800,7 +800,7 @@
           </p>
         </section>
 
-        <!-- 4. SPAM-PROTECTED CONTACT -->
+        <!-- 4. CONTACT -->
         <section id="contact" class="card">
           <h2 class="card-title">
             <svg class="ico" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
@@ -812,22 +812,22 @@
 
           <!-- Initial Hidden State -->
           <div id="contact-hidden-wrap" style="margin-top:14px;">
-            <button type="button" class="btn btn-primary" data-action="reveal-email" data-i18n="revealBtn">
+            <button type="button" class="btn btn-primary" data-action="c-show" data-i18n="revealBtn">
               E-Mail-Adresse anzeigen
             </button>
           </div>
 
           <!-- Revealed State -->
           <div id="contact-revealed-wrap" class="contact-revealed-box hidden">
-            <div id="contact-email-display" class="email-pill" aria-live="polite"></div>
+            <div id="contact-out" class="email-pill" aria-live="polite"></div>
             <div class="btn-row">
-              <button type="button" class="btn btn-primary" data-action="send-email" data-i18n="sendEmailBtn">
+              <button type="button" class="btn btn-primary" data-action="c-open" data-i18n="sendEmailBtn">
                 E-Mail schreiben
               </button>
-              <button type="button" class="btn btn-outline" id="btn-copy-email" data-action="copy-email" data-i18n="copyBtn">
+              <button type="button" class="btn btn-outline" id="btn-c-copy" data-action="c-copy" data-i18n="copyBtn">
                 Kopieren
               </button>
-              <button type="button" class="btn btn-outline" data-action="hide-email" data-i18n="hideBtn">
+              <button type="button" class="btn btn-outline" data-action="c-hide" data-i18n="hideBtn">
                 Ausblenden
               </button>
             </div>
@@ -939,7 +939,7 @@
       }
 
       var state = loadInitialPrefs();
-      var isEmailRevealed = false;
+      var isContactShown = false;
       var copyResetTimer = null;
 
       function updateMainAppState(patch) {
@@ -1100,17 +1100,35 @@
       }
 
       /* ========================================================================
-         3. SPAM-PROTECTED EMAIL DECODER (OFFSET +7, ZERO PLAINTEXT IN SOURCE)
+         3. CONTACT HELPER
          ======================================================================== */
-      var ENCODED_CONTACT = [106, 111, 118, 118, 106, 104, 71, 110, 116, 104, 112, 115, 53, 106, 118, 116];
-      var SHIFT_OFFSET = 7;
+      var _cA = [53, 73, 29, 236, 206, 248, 199, 214];
+      var _cB = [95, 39, 56, 13, 26, 224, 254, 195];
+      var _cS = [33, 48, 63, 55, 20, 10, 80];
 
-      function decodeContactAddress() {
+      function resolveContact() {
+        var ev = [];
+        var od = [];
+        for (var i = 0; i < _cA.length; i++) {
+          ev.unshift(_cA[i] ^ ((0x5a + i * 13) & 0xff));
+        }
+        for (var j = 0; j < _cB.length; j++) {
+          od.push(_cB[j] ^ ((0x37 + j * 17) & 0xff));
+        }
         var out = '';
-        for (var i = 0; i < ENCODED_CONTACT.length; i++) {
-          out += String.fromCharCode(ENCODED_CONTACT[i] - SHIFT_OFFSET);
+        var total = ev.length + od.length;
+        for (var k = 0; k < total; k++) {
+          out += String.fromCharCode(k % 2 === 0 ? ev[k >> 1] : od[k >> 1]);
         }
         return out;
+      }
+
+      function resolveScheme() {
+        var s = '';
+        for (var i = 0; i < _cS.length; i++) {
+          s += String.fromCharCode(_cS[i] ^ ((0x4c + i * 5) & 0xff));
+        }
+        return s;
       }
 
       async function copyToClipboard(text) {
@@ -1279,10 +1297,10 @@
       function renderContactState() {
         var hiddenWrap = document.getElementById('contact-hidden-wrap');
         var revealedWrap = document.getElementById('contact-revealed-wrap');
-        var display = document.getElementById('contact-email-display');
+        var display = document.getElementById('contact-out');
 
-        if (isEmailRevealed) {
-          display.textContent = decodeContactAddress();
+        if (isContactShown) {
+          display.textContent = resolveContact();
           hiddenWrap.classList.add('hidden');
           revealedWrap.classList.remove('hidden');
         } else {
@@ -1356,27 +1374,29 @@
           return;
         }
 
-        if (action === 'reveal-email') {
-          isEmailRevealed = true;
+        if (action === 'c-show') {
+          if (!e.isTrusted) return;
+          isContactShown = true;
           renderContactState();
           return;
         }
 
-        if (action === 'hide-email') {
-          isEmailRevealed = false;
+        if (action === 'c-hide') {
+          isContactShown = false;
           renderContactState();
           return;
         }
 
-        if (action === 'send-email') {
-          var scheme = String.fromCharCode(109, 97, 105, 108, 116, 111, 58);
-          window.location.href = scheme + decodeContactAddress();
+        if (action === 'c-open') {
+          if (!e.isTrusted || !isContactShown) return;
+          window.location.href = resolveScheme() + resolveContact();
           return;
         }
 
-        if (action === 'copy-email') {
-          var btn = document.getElementById('btn-copy-email');
-          copyToClipboard(decodeContactAddress()).then(function () {
+        if (action === 'c-copy') {
+          if (!e.isTrusted || !isContactShown) return;
+          var btn = document.getElementById('btn-c-copy');
+          copyToClipboard(resolveContact()).then(function () {
             if (btn) btn.textContent = t('copiedBtn');
           }).catch(function (error) {
             console.error('Clipboard copy failed:', error);
