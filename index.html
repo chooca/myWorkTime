@@ -707,6 +707,7 @@ const I18N = {
     'selftest.break':'Pausen-/Gleitzeitmathematik',
     'selftest.project':'Projekt- & Hashtag-Verwaltung',
     'selftest.absence':'Urlaubs-DOM-Trennung (ID-Präfixe)',
+    'selftest.vacationDays':'Urlaub an Feiertagen und Wochenenden',
     'selftest.csv':'CSV-Parser',
     'selftest.header':'Fixierte Kopfzeile',
     'selftest.ok':'OK','selftest.fail':'FEHLER'
@@ -864,6 +865,7 @@ const I18N = {
     'selftest.break':'Break/flex math',
     'selftest.project':'Project & hashtag management',
     'selftest.absence':'Vacation DOM separation (ID prefixes)',
+    'selftest.vacationDays':'Vacation on holidays and weekends',
     'selftest.csv':'CSV parser',
     'selftest.header':'Fixed header',
     'selftest.ok':'OK','selftest.fail':'FAIL'
@@ -1220,6 +1222,9 @@ function isNonWorkingDay(dateYmd){
   if(getHolidaysForYear(y).some(h => h.date === dateYmd)) return true;
   if(state.absences.some(a => a.type==='holiday' && (a.date===dateYmd || (a.dateTo && dateYmd>=a.date && dateYmd<=a.dateTo)))) return true;
   return false;
+}
+function isVacationOn(dateYmd){
+  return getAbsenceTypeOn(dateYmd) === 'vacation' && !isNonWorkingDay(dateYmd);
 }
 
 /* ==================== PROJECT HELPERS ==================== */
@@ -1711,19 +1716,22 @@ function renderDayEventsList(dateYmd){
   const holidays = getHolidaysForYear(y).filter(h => h.date === dateYmd);
   const events = state.events.filter(e=>e.date===dateYmd).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
   const rems = state.reminders.filter(r=>r.date===dateYmd && !r.done && !r.taskId);
-  const abs = state.absences.filter(a => (a.date===dateYmd || (a.dateTo && dateYmd>=a.date && dateYmd<=a.dateTo)));
+  const abs = state.absences.filter(a =>
+    (a.date===dateYmd || (a.dateTo && dateYmd>=a.date && dateYmd<=a.dateTo)) &&
+    (a.type !== 'vacation' || !isNonWorkingDay(dateYmd))
+  );
   const entries = state.timeEntries.filter(e=>e.date===dateYmd);
   const tasks = state.tasks.filter(tk=>tk.due===dateYmd && tk.status!=='done');
   let html = '';
   if(holidays.length){
     html += holidays.map(h => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13px">
-      <span class="cal-dot" style="width:8px;height:8px;background:var(--vacation)"></span>
+      <span class="cal-dot" style="width:8px;height:8px;background:var(--warning)"></span>
       <span><strong>${escapeHtml(h.name)}</strong></span>
     </div>`).join('');
   }
   if(abs.length){
     html += abs.map(a => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13px">
-      <span class="cal-dot" style="width:8px;height:8px;background:var(--${a.type==='sick'?'sick':a.type==='holiday'?'vacation':'vacation'})"></span>
+      <span class="cal-dot" style="width:8px;height:8px;background:var(--${a.type==='sick'?'sick':a.type==='holiday'?'warning':'vacation'})"></span>
       <span>${a.type==='holiday'?t('abs.holiday'):t('abs.'+a.type)}${a.note?' – '+escapeHtml(a.note):''}</span>
     </div>`).join('');
   }
@@ -2356,6 +2364,7 @@ function renderCalendar(){
   const upcomingCount = state.events.filter(e=>e.date >= todayStr()).length;
 
   let html = `<h1 class="page-title">${t('cal.title')}</h1>
+  <p class="page-sub">${weekdayName(todayStr())} · ${formatDateHuman(todayStr())}</p>
   <div class="tabs">
     <button data-action="cal-mode" data-mode="day" class="${ui.calendarMode==='day'?'active':''}">${t('cal.day')}</button>
     <button data-action="cal-mode" data-mode="week" class="${ui.calendarMode==='week'?'active':''}">${t('cal.week')}</button>
@@ -2434,11 +2443,11 @@ function renderCalendarMonth(){
     if(state.events.some(e=>e.date===curD)) dots.push('var(--event)');
     if(state.reminders.some(r=>r.date===curD && !r.done)) dots.push('var(--reminder)');
     if(state.tasks.some(tk=>tk.due===curD && tk.status!=='done')) dots.push('var(--event)');
-    if(getAbsenceTypeOn(curD) === 'vacation') dots.push('var(--vacation)');
+    if(isVacationOn(curD)) dots.push('var(--vacation)');
     if(getAbsenceTypeOn(curD) === 'sick') dots.push('var(--sick)');
-    if(getAbsenceTypeOn(curD) === 'holiday') dots.push('var(--vacation)');
+    if(getAbsenceTypeOn(curD) === 'holiday') dots.push('var(--warning)');
     const hol = getHolidaysForYear(parseYMD(curD).y).find(h=>h.date===curD);
-    if(hol) dots.push('var(--vacation)');
+    if(hol) dots.push('var(--warning)');
 
     html += `<div class="cal-cell ${inMonth?'':'other-month'} ${we?'we':''} ${isToday?'today':''} ${isSel?'selected':''}"
       data-action="cal-select" data-date="${curD}">
@@ -2483,11 +2492,11 @@ function renderCalendarWeek(){
     if(state.events.some(e=>e.date===d)) dots.push('var(--event)');
     if(state.reminders.some(r=>r.date===d && !r.done)) dots.push('var(--reminder)');
     if(state.tasks.some(tk=>tk.due===d && tk.status!=='done')) dots.push('var(--event)');
-    if(getAbsenceTypeOn(d) === 'vacation') dots.push('var(--vacation)');
+    if(isVacationOn(d)) dots.push('var(--vacation)');
     if(getAbsenceTypeOn(d) === 'sick') dots.push('var(--sick)');
-    if(getAbsenceTypeOn(d) === 'holiday') dots.push('var(--vacation)');
+    if(getAbsenceTypeOn(d) === 'holiday') dots.push('var(--warning)');
     const hol = getHolidaysForYear(parseYMD(d).y).find(h=>h.date===d);
-    if(hol) dots.push('var(--vacation)');
+    if(hol) dots.push('var(--warning)');
     html += `<div class="cal-cell ${we?'we':''} ${isToday?'today':''} ${d===ui.calendarSelected?'selected':''}"
       data-action="cal-select" data-date="${d}">
       <span class="num">${parseYMD(d).d}</span>
@@ -2519,6 +2528,7 @@ function renderCalendarLegend(){
     <div class="legend-item"><div class="legend-dot" style="background:var(--event)"></div>${t('cal.event')}</div>
     <div class="legend-item"><div class="legend-dot" style="background:var(--reminder)"></div>${t('rem.title')}</div>
     <div class="legend-item"><div class="legend-dot" style="background:var(--vacation)"></div>${t('abs.vacation')}</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--warning)"></div>${t('abs.holiday')}</div>
     <div class="legend-item"><div class="legend-dot" style="background:var(--sick)"></div>${t('abs.sick')}</div>
   </div>`;
 }
@@ -3601,6 +3611,21 @@ function runSelfTest(){
 
   test(t('selftest.weekend'), ()=>{
     return isWeekend('2024-01-06') && isWeekend('2024-01-07') && !isWeekend('2024-01-08');
+  });
+
+  test(t('selftest.vacationDays'), ()=>{
+    const originalAbsences = state.absences;
+    const originalLocation = state.settings.workLocation;
+    try{
+      state.settings.workLocation = 'BE';
+      state.absences = [{type:'vacation', date:'2024-01-01', dateTo:'2024-01-08'}];
+      return !isVacationOn('2024-01-01') &&
+        !isVacationOn('2024-01-06') &&
+        isVacationOn('2024-01-08');
+    } finally {
+      state.absences = originalAbsences;
+      state.settings.workLocation = originalLocation;
+    }
   });
 
   test(t('selftest.break'), ()=>{
