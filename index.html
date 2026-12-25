@@ -509,6 +509,7 @@ const DEFAULT_SETTINGS = {
   workLocation:'BE',city:'',
   disabledHolidays:[],
   vacationDays:30,
+  vacationCarryByYear:{},
   netDailyMinutes:480,
   hoMaxNetMinutes:480,
   minBreakMinutes:20,
@@ -630,15 +631,23 @@ const I18N = {
     'quick.remaining':'Rest','quick.addRemaining':'Rest buchen',
     'quick.done':'Tag vollständig','quick.started':'Tag gestartet',
     'quick.alreadyFull':'Tag bereits voll',
-    'abs.title':'Abwesend','abs.sub':'Urlaub, Krankheit und zusätzliche Feiertage',
-    'abs.vacation':'Urlaub','abs.sick':'Krankheit','abs.holiday':'Feiertag',
+    'abs.title':'Abwesend','abs.sub':'Urlaub, Resturlaub, Krankheit und zusätzliche Feiertage',
+    'abs.vacation':'Urlaub','abs.vacation_carry':'Resturlaub (Vorjahr)','abs.sick':'Krankheit','abs.holiday':'Feiertag',
     'abs.addVacation':'Urlaub erfassen','abs.addSick':'Krankheit erfassen',
     'abs.addHoliday':'Zusätzlichen Feiertag',
+    'abs.vacationType':'Urlaubsart',
+    'abs.vacationCurrent':'Urlaub (aktuelles Jahr)',
+    'abs.vacationCarry':'Resturlaub (Vorjahr)',
+    'abs.carryHint':'Resturlaub aus dem Vorjahr wird getrennt gezählt und nicht vom Jahresurlaub abgezogen.',
+    'abs.carryShort':'Rest VJ',
+    'abs.carryFromPrev':'Resturlaub aus %s (Tage)',
+    'abs.sickNote':'Krankheitstage im Urlaub werden automatisch nicht als Urlaubstag gezählt.',
+    'abs.currentYear':'Aktuelles Jahr',
     'abs.from':'Von','abs.to':'Bis','abs.singleDay':'Einzelner Tag',
-    'abs.range':'Zeitraum','abs.workdays':'Arbeitstage',
+    'abs.range':'Zeitraum','abs.workdays':'Arbeitstage','abs.dayShort':'T.',
     'abs.invalidRange':'Enddatum darf nicht vor dem Startdatum liegen.',
     'abs.used':'Verbraucht','abs.remaining':'Verbleibend','abs.entitlement':'Anspruch',
-    'abs.noAbsences':'Keine Abwesenheiten erfasst',
+    'abs.noAbsences':'Keine Abwesenheiten für %s erfasst',
     'abs.autoHolidays':'Automatische gesetzliche Feiertage',
     'abs.changeLocation':'Arbeitsort ändern',
     'cal.title':'Kalender','cal.day':'Tag','cal.week':'Woche','cal.month':'Monat',
@@ -669,7 +678,7 @@ const I18N = {
     'set.cityHint':'z. B. „Augsburg" für Friedensfest oder „Sorben" für Fronleichnam in Sachsen/Thüringen',
     'set.holidays':'Individuelle Feiertage (Checkboxen)',
     'set.holidaysHint':'Regionaltypische Feiertage können hier ab-/anwählt werden.',
-    'set.vacation':'Jahresurlaub (Tage)','set.netDaily':'Netto-Tagessoll (Min.)',
+    'set.vacation':'Jahresurlaub (Tage)','set.vacationCarry':'Resturlaub Vorjahr %s (Tage)','set.netDaily':'Netto-Tagessoll (Min.)',
     'set.hoMax':'Homeoffice-Obergrenze (Min.)',
     'set.hoMaxHint':'Harte Obergrenze für manuelle HO-Buchungen pro Tag.',
     'set.minBreak':'Mindestpause (Min.)','set.carry':'Übertrag Vorjahr (Min.)',
@@ -720,6 +729,7 @@ const I18N = {
     'warn.weekend':'Wochenende – nicht buchbar',
     'warn.holiday':'Feiertag – nicht buchbar',
     'warn.vacation':'Urlaubstag – nicht buchbar',
+    'warn.vacationCarry':'Resturlaub (Vorjahr) – nicht buchbar',
     'warn.sick':'Krankheitstag – nicht buchbar',
     'msg.saved':'Gespeichert','msg.deleted':'Gelöscht','msg.added':'Hinzugefügt',
     'msg.error':'Fehler','msg.noFile':'Keine Datei ausgewählt',
@@ -737,6 +747,8 @@ const I18N = {
     'selftest.absence':'Urlaubs-DOM-Trennung (ID-Präfixe)',
     'selftest.vacationDays':'Urlaub an Feiertagen und Wochenenden',
     'selftest.vacationDedup':'Urlaubs-Deduplizierung bei Überschneidung',
+    'selftest.sickInVacation':'Krankheit im Urlaub (kein Urlaubsabzug)',
+    'selftest.vacationCarry':'Resturlaub (Vorjahr) & Jahreswechsel',
     'selftest.dynamicTarget':'Dynamisches Tagessoll & Wochenziel',
     'selftest.tRaw':'Platzhalter-Ersetzung (%s)',
     'selftest.csv':'CSV-Parser',
@@ -803,15 +815,23 @@ const I18N = {
     'quick.remaining':'Remaining','quick.addRemaining':'Book remaining',
     'quick.done':'Day complete','quick.started':'Day started',
     'quick.alreadyFull':'Day already full',
-    'abs.title':'Absences','abs.sub':'Vacation, sick leave and additional holidays',
-    'abs.vacation':'Vacation','abs.sick':'Sick','abs.holiday':'Holiday',
+    'abs.title':'Absences','abs.sub':'Vacation, carry-over, sick leave and additional holidays',
+    'abs.vacation':'Vacation','abs.vacation_carry':'Carry-over vacation','abs.sick':'Sick','abs.holiday':'Holiday',
     'abs.addVacation':'Add vacation','abs.addSick':'Add sick day',
     'abs.addHoliday':'Add custom holiday',
+    'abs.vacationType':'Vacation type',
+    'abs.vacationCurrent':'Vacation (current year)',
+    'abs.vacationCarry':'Carry-over vacation (previous year)',
+    'abs.carryHint':'Carry-over vacation from the previous year is tracked separately and not deducted from the current year allowance.',
+    'abs.carryShort':'Carry',
+    'abs.carryFromPrev':'Carry-over from %s (days)',
+    'abs.sickNote':'Sick days during vacation are automatically not deducted as vacation days.',
+    'abs.currentYear':'Current year',
     'abs.from':'From','abs.to':'To','abs.singleDay':'Single day',
-    'abs.range':'Range','abs.workdays':'Workdays',
+    'abs.range':'Range','abs.workdays':'Workdays','abs.dayShort':'d',
     'abs.invalidRange':'End date cannot be earlier than start date.',
     'abs.used':'Used','abs.remaining':'Remaining','abs.entitlement':'Entitlement',
-    'abs.noAbsences':'No absences recorded',
+    'abs.noAbsences':'No absences recorded for %s',
     'abs.autoHolidays':'Automatic public holidays',
     'abs.changeLocation':'Change location',
     'cal.title':'Calendar','cal.day':'Day','cal.week':'Week','cal.month':'Month',
@@ -842,7 +862,7 @@ const I18N = {
     'set.cityHint':'e.g. "Augsburg" for Peace Festival or "Sorbs" for Corpus Christi in Saxony/Thuringia',
     'set.holidays':'Custom holidays (checkboxes)',
     'set.holidaysHint':'Region-specific holidays can be toggled here.',
-    'set.vacation':'Annual vacation (days)','set.netDaily':'Net daily target (min)',
+    'set.vacation':'Annual vacation (days)','set.vacationCarry':'Carry-over vacation %s (days)','set.netDaily':'Net daily target (min)',
     'set.hoMax':'Home office max (min)',
     'set.hoMaxHint':'Hard cap for manual HO bookings per day.',
     'set.minBreak':'Minimum break (min)','set.carry':'Carry-over (min)',
@@ -893,6 +913,7 @@ const I18N = {
     'warn.weekend':'Weekend – not bookable',
     'warn.holiday':'Holiday – not bookable',
     'warn.vacation':'Vacation day – not bookable',
+    'warn.vacationCarry':'Carry-over vacation – not bookable',
     'warn.sick':'Sick day – not bookable',
     'msg.saved':'Saved','msg.deleted':'Deleted','msg.added':'Added',
     'msg.error':'Error','msg.noFile':'No file selected',
@@ -910,6 +931,8 @@ const I18N = {
     'selftest.absence':'Vacation DOM separation (ID prefixes)',
     'selftest.vacationDays':'Vacation on holidays and weekends',
     'selftest.vacationDedup':'Vacation deduplication on overlap',
+    'selftest.sickInVacation':'Sick leave during vacation (no deduction)',
+    'selftest.vacationCarry':'Carry-over vacation & year boundary',
     'selftest.dynamicTarget':'Dynamic daily & weekly targets',
     'selftest.tRaw':'Placeholder interpolation (%s)',
     'selftest.csv':'CSV parser',
@@ -1079,6 +1102,7 @@ function rawRemove(k){ try{ if(storageOK) localStorage.removeItem(k); else delet
 let state = null;
 let ui = {
   view:'dashboard', timeTab:'office', timeDate: todayStr(),
+  absencesYear: new Date().getFullYear(),
   calendarMode:'month', calendarCursor: todayStr(), calendarSelected: todayStr(),
   showWork:true, filterProject:'all',
   tasksMode:'list', tasksSearch:'', tasksFilterTag:'all',
@@ -1102,6 +1126,8 @@ function normalizeBackupObj(obj){
   const base = defaultState();
   const merged = Object.assign(base, obj);
   merged.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), obj.settings||{});
+  if(!merged.settings.vacationCarryByYear || typeof merged.settings.vacationCarryByYear !== 'object' || Array.isArray(merged.settings.vacationCarryByYear))
+    merged.settings.vacationCarryByYear = {};
   if(!Array.isArray(merged.settings.projects) || merged.settings.projects.length===0)
     merged.settings.projects = JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
   merged.settings.projects = merged.settings.projects.map(p => Object.assign({}, p, {color: sanitizeColor(p && p.color, '#64748b')}));
@@ -1283,9 +1309,14 @@ function getCustomHolidaysOn(dateYmd){
   return state.absences.filter(a => a.type === 'holiday' && absenceMatchesDate(a, dateYmd));
 }
 
+function isVacationType(type){
+  return type === 'vacation' || type === 'vacation_carry';
+}
+
 function getAbsenceTypeOn(dateYmd){
   if(hasAbsenceTypeOn(dateYmd, 'holiday')) return 'holiday';
   if(hasAbsenceTypeOn(dateYmd, 'sick')) return 'sick';
+  if(hasAbsenceTypeOn(dateYmd, 'vacation_carry')) return 'vacation_carry';
   if(hasAbsenceTypeOn(dateYmd, 'vacation')) return 'vacation';
   return null;
 }
@@ -1298,6 +1329,7 @@ function getBlockReason(dateYmd){
   const customHol = getCustomHolidaysOn(dateYmd)[0];
   if(customHol) return {type:'holiday', key:'warn.holiday', name:(customHol.note || '').trim()};
   if(hasAbsenceTypeOn(dateYmd, 'sick')) return {type:'sick', key:'warn.sick'};
+  if(hasAbsenceTypeOn(dateYmd, 'vacation_carry')) return {type:'vacation_carry', key:'warn.vacationCarry'};
   if(hasAbsenceTypeOn(dateYmd, 'vacation')) return {type:'vacation', key:'warn.vacation'};
   return null;
 }
@@ -1316,7 +1348,8 @@ function isNonWorkingDay(dateYmd){
   return false;
 }
 function isVacationOn(dateYmd){
-  return hasAbsenceTypeOn(dateYmd, 'vacation') && !isNonWorkingDay(dateYmd);
+  return (hasAbsenceTypeOn(dateYmd, 'vacation') || hasAbsenceTypeOn(dateYmd, 'vacation_carry')) &&
+    !isNonWorkingDay(dateYmd) && !hasAbsenceTypeOn(dateYmd, 'sick');
 }
 
 /* ==================== PROJECT HELPERS ==================== */
@@ -1403,6 +1436,45 @@ function hoNetOnDate(date){
 }
 function hoNetToday(){ return hoNetOnDate(todayStr()); }
 
+function vacationCarryEntitlement(year){
+  const y = String(year || new Date().getFullYear());
+  const map = (state && state.settings && state.settings.vacationCarryByYear) || {};
+  return Math.max(0, parseInt(map[y], 10) || 0);
+}
+function setVacationCarryEntitlement(year, days){
+  const y = String(year || new Date().getFullYear());
+  if(!state.settings.vacationCarryByYear || typeof state.settings.vacationCarryByYear !== 'object'){
+    state.settings.vacationCarryByYear = {};
+  }
+  const n = Math.max(0, parseInt(days, 10) || 0);
+  if(n > 0) state.settings.vacationCarryByYear[y] = n;
+  else delete state.settings.vacationCarryByYear[y];
+  saveState();
+}
+function absenceOverlapsYear(a, year){
+  if(!a || !a.date) return false;
+  const fromY = parseYMD(a.date).y;
+  const toY = (a.dateTo && a.dateTo >= a.date) ? parseYMD(a.dateTo).y : fromY;
+  return year >= fromY && year <= toY;
+}
+function absenceCountsDate(type, dt){
+  if(isNonWorkingDay(dt)) return false;
+  if(isVacationType(type) && hasAbsenceTypeOn(dt, 'sick')) return false;
+  if(type === 'vacation' && hasAbsenceTypeOn(dt, 'vacation_carry')) return false;
+  return true;
+}
+function absenceEffectiveDaysInYear(a, year){
+  if(!a || !a.date) return 0;
+  const from = a.date;
+  const to = (a.dateTo && a.dateTo !== a.date) ? a.dateTo : a.date;
+  if(to < from) return 0;
+  let count = 0;
+  expandDateRange(from, to).forEach(dt => {
+    if(parseYMD(dt).y !== year) return;
+    if(absenceCountsDate(a.type, dt)) count++;
+  });
+  return count;
+}
 function absenceDaysUsed(type, year){
   const y = year || new Date().getFullYear();
   const dates = new Set();
@@ -1413,13 +1485,14 @@ function absenceDaysUsed(type, year){
     if(!from || to < from) return;
     expandDateRange(from, to).forEach(dt => {
       if(parseYMD(dt).y !== y) return;
-      if(isNonWorkingDay(dt)) return;
+      if(!absenceCountsDate(type, dt)) return;
       dates.add(dt);
     });
   });
   return dates.size;
 }
 function vacationUsed(year){ return absenceDaysUsed('vacation', year); }
+function vacationCarryUsed(year){ return absenceDaysUsed('vacation_carry', year); }
 function sickUsed(year){ return absenceDaysUsed('sick', year); }
 
 /* ==================== TOAST / ERROR ==================== */
@@ -1624,10 +1697,17 @@ function renderDashboard(){
   const weekStart = startOfWeek(today);
   const ws = weekSummary(weekStart);
   const weekTarget = dailyTargetMinutes() * 5;
+  const curYear = parseYMD(today).y;
   const glz = totalGleitzeit();
-  const vUsed = vacationUsed();
+  const vUsed = vacationUsed(curYear);
   const vEnt = state.settings.vacationDays;
   const vLeft = vEnt - vUsed;
+  const cEnt = vacationCarryEntitlement(curYear);
+  const cUsed = vacationCarryUsed(curYear);
+  const cLeft = cEnt - cUsed;
+  const carrySub = cEnt > 0
+    ? ` · ${t('abs.carryShort')}: ${cLeft}/${cEnt}`
+    : (cUsed > 0 ? ` · ${t('abs.carryShort')}: ${cUsed}` : '');
   const block = getBlockReason(today);
   const isWE = isWeekend(today);
 
@@ -1668,9 +1748,9 @@ function renderDashboard(){
       <div class="kpi-sub">${fmtHM(ws.weekNet)} / ${fmtHM(weekTarget)}</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">${t('dash.vacation')}</div>
-      <div class="kpi-value">${vLeft}</div>
-      <div class="kpi-sub">${t('dash.days')} · ${vUsed}/${vEnt}</div>
+      <div class="kpi-label">${t('dash.vacation')} ${curYear}</div>
+      <div class="kpi-value ${vLeft<0?'neg':''}">${vLeft}</div>
+      <div class="kpi-sub">${t('dash.days')} · ${vUsed}/${vEnt}${carrySub}</div>
     </div>
   </div>`;
 
@@ -1812,10 +1892,13 @@ function renderDayEventsList(dateYmd){
   const holidays = [...autoHolidays, ...customHolidays];
   const events = state.events.filter(e=>e.date===dateYmd).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
   const rems = state.reminders.filter(r=>r.date===dateYmd && !r.done && !isLinkedTaskVisibleOn(r, dateYmd));
+  const hasSick = hasAbsenceTypeOn(dateYmd, 'sick');
+  const hasCarry = hasAbsenceTypeOn(dateYmd, 'vacation_carry');
   const abs = state.absences.filter(a =>
     a.type !== 'holiday' &&
     absenceMatchesDate(a, dateYmd) &&
-    (a.type !== 'vacation' || !isNonWorkingDay(dateYmd))
+    (!isVacationType(a.type) || (!isNonWorkingDay(dateYmd) && !hasSick)) &&
+    (a.type !== 'vacation' || !hasCarry)
   );
   const entries = state.timeEntries.filter(e=>e.date===dateYmd);
   const tasks = state.tasks.filter(tk=>tk.due===dateYmd && tk.status!=='done');
@@ -2358,57 +2441,107 @@ function playTone(){
 }
 
 /* ==================== ABSENCES ==================== */
-function renderAbsences(){
-  const vUsed = vacationUsed();
+function renderAbsencesKpis(selYear){
+  const vUsed = vacationUsed(selYear);
   const vEnt = state.settings.vacationDays;
   const vLeft = vEnt - vUsed;
-  const usedSick = sickUsed();
+  const cEnt = vacationCarryEntitlement(selYear);
+  const cUsed = vacationCarryUsed(selYear);
+  const cLeft = cEnt - cUsed;
+  const usedSick = sickUsed(selYear);
+
+  const vCls = vLeft > 0 ? 'pos' : (vLeft < 0 ? 'neg' : '');
+  const cCls = cEnt > 0 ? (cLeft > 0 ? 'pos' : (cLeft < 0 ? 'neg' : '')) : '';
+  const cVal = cEnt > 0 ? cLeft : cUsed;
+  const cSub = cEnt > 0
+    ? `${cUsed}/${cEnt} ${t('abs.used')}`
+    : (cUsed > 0 ? t('abs.used') : `${t('abs.entitlement')}: 0`);
+
+  return `<div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">${t('abs.vacation')} ${selYear}</div>
+      <div class="kpi-value ${vCls}">${vLeft}</div>
+      <div class="kpi-sub">${vUsed}/${vEnt} ${t('abs.used')}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">${t('abs.vacation_carry')}</div>
+      <div class="kpi-value ${cCls}">${cVal}</div>
+      <div class="kpi-sub">${cSub}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">${t('abs.used')} ${selYear}</div>
+      <div class="kpi-value">${vUsed}</div>
+      <div class="kpi-sub">${cUsed > 0 ? `+ ${cUsed} ${t('abs.carryShort')}` : `${t('abs.entitlement')}: ${vEnt}`}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">${t('abs.sick')} ${selYear}</div>
+      <div class="kpi-value">${usedSick}</div>
+      <div class="kpi-sub">${t('abs.workdays')}</div>
+    </div>
+  </div>`;
+}
+
+function renderAbsences(){
+  const curYear = new Date().getFullYear();
+  const selYear = ui.absencesYear || curYear;
+  const cEnt = vacationCarryEntitlement(selYear);
 
   let html = `<h1 class="page-title">${t('abs.title')}</h1>
   <p class="page-sub">${t('abs.sub')}</p>`;
 
-  html += `<div class="kpi-grid">
-    <div class="kpi"><div class="kpi-label">${t('abs.entitlement')}</div>
-      <div class="kpi-value">${vEnt}</div></div>
-    <div class="kpi"><div class="kpi-label">${t('abs.used')}</div>
-      <div class="kpi-value">${vUsed}</div></div>
-    <div class="kpi"><div class="kpi-label">${t('abs.remaining')}</div>
-      <div class="kpi-value ${vLeft>0?'pos':'neg'}">${vLeft}</div></div>
-    <div class="kpi"><div class="kpi-label">${t('abs.sick')}</div>
-      <div class="kpi-value">${usedSick}</div></div>
+  html += `<div class="card" style="padding:10px 14px">
+    <div class="row-flex" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div class="gap-8" style="align-items:center">
+        <button class="btn btn-sm" data-action="abs-year-prev" aria-label="${t('cal.prev')}">${ico('chevronLeft')}</button>
+        <strong style="font-size:16px;min-width:52px;text-align:center">${selYear}</strong>
+        <button class="btn btn-sm" data-action="abs-year-next" aria-label="${t('cal.next')}">${ico('chevronRight')}</button>
+        ${selYear !== curYear ? `<button class="btn btn-sm" data-action="abs-year-current">${curYear}</button>` : ''}
+      </div>
+      <div class="gap-8" style="align-items:center">
+        <label for="abs-carry-days" class="muted" style="font-size:12px;font-weight:600;white-space:nowrap">${tRaw('abs.carryFromPrev', selYear - 1)}</label>
+        <input type="number" id="abs-carry-days" data-input="abs-carry-days" data-year="${selYear}" value="${cEnt}" min="0" step="1" style="width:74px;min-height:36px;padding:6px 10px;text-align:center">
+      </div>
+    </div>
+    <div class="muted" style="font-size:11px;margin-top:6px">${t('abs.carryHint')} ${t('abs.sickNote')}</div>
   </div>`;
+
+  html += `<div id="abs-kpi-wrap">${renderAbsencesKpis(selYear)}</div>`;
 
   html += `<div class="card">
     <div class="section-hd">
-      <h2>${t('abs.vacation')} / ${t('abs.sick')}</h2>
+      <h2>${t('abs.vacation')} / ${t('abs.sick')} (${selYear})</h2>
       <div class="gap-8">
         <button class="btn btn-sm btn-primary" data-action="open-absence" data-abs="vacation">${ico('plus')} ${t('abs.addVacation')}</button>
         <button class="btn btn-sm" data-action="open-absence" data-abs="sick">${ico('plus')} ${t('abs.addSick')}</button>
       </div>
     </div>
-    ${renderAbsencesList()}
+    ${renderAbsencesList(selYear)}
   </div>`;
 
-  html += renderAutoHolidaysCard();
+  html += renderAutoHolidaysCard(selYear);
   return html;
 }
 
-function renderAbsencesList(){
-  const items = state.absences.filter(a=>a.type!=='holiday')
+function renderAbsencesList(selYear){
+  const y = selYear || new Date().getFullYear();
+  const items = state.absences.filter(a=>a.type!=='holiday' && absenceOverlapsYear(a, y))
     .sort((a,b)=> b.date.localeCompare(a.date));
-  if(!items.length) return `<div class="empty"><div class="em">${ico('plane')}</div>${t('abs.noAbsences')}</div>`;
+  if(!items.length) return `<div class="empty"><div class="em">${ico('plane')}</div>${tRaw('abs.noAbsences', y)}</div>`;
   let html = `<div class="table-wrap"><table><thead><tr>
     <th>${t('common.date')}</th><th>${t('common.title')}</th><th>${t('common.note')}</th><th>${t('common.actions')}</th>
   </tr></thead><tbody>`;
   items.forEach(a => {
     const typeChip = a.type==='sick'
       ? `<span class="chip" style="background:#be123c;color:#fff">${t('abs.sick')}</span>`
-      : `<span class="chip" style="background:#047857;color:#fff">${t('abs.vacation')}</span>`;
+      : (a.type==='vacation_carry'
+        ? `<span class="chip" style="background:#b45309;color:#fff">${t('abs.vacation_carry')}</span>`
+        : `<span class="chip" style="background:#047857;color:#fff">${t('abs.vacation')}</span>`);
     const range = a.dateTo && a.dateTo !== a.date
       ? `${formatDateHuman(a.date)} – ${formatDateHuman(a.dateTo)}`
       : formatDateHuman(a.date);
+    const effDays = absenceEffectiveDaysInYear(a, y);
     html += `<tr>
-      <td data-label="${t('common.date')}">${range}</td>
+      <td data-label="${t('common.date')}">${range} <span class="muted" style="font-size:12px">(${effDays} ${t('abs.dayShort')})</span></td>
       <td data-label="${t('common.title')}">${typeChip}</td>
       <td data-label="${t('common.note')}">${escapeHtml(a.note||'')}</td>
       <td data-label="${t('common.actions')}" class="acts">
@@ -2420,8 +2553,8 @@ function renderAbsencesList(){
   return html;
 }
 
-function renderAutoHolidaysCard(){
-  const y = new Date().getFullYear();
+function renderAutoHolidaysCard(selYear){
+  const y = selYear || new Date().getFullYear();
   const hol = getHolidaysForYear(y).sort((a,b)=>a.date.localeCompare(b.date));
   const stMatch = STATES_DE.find(s=>s.code===state.settings.workLocation);
   const locName = state.settings.workLocation === 'AT' ? t('set.locationAT') :
@@ -2445,10 +2578,10 @@ function renderAutoHolidaysCard(){
   }
   html += `</div>`;
 
-  const custom = state.absences.filter(a=>a.type==='holiday').sort((a,b)=>a.date.localeCompare(b.date));
+  const custom = state.absences.filter(a=>a.type==='holiday' && absenceOverlapsYear(a, y)).sort((a,b)=>a.date.localeCompare(b.date));
   html += `<div class="card">
     <div class="section-hd">
-      <h2>${t('abs.addHoliday')}</h2>
+      <h2>${t('abs.addHoliday')} (${y})</h2>
       <button class="btn btn-sm btn-primary" data-action="open-absence" data-abs="holiday">${ico('plus')} ${t('common.add')}</button>
     </div>`;
   if(!custom.length){
@@ -2882,24 +3015,29 @@ function renderSettings(){
   }
   html += `</div>`;
 
+  const curYear = new Date().getFullYear();
   html += `<div class="card">
     <div class="settings-section">
       <div class="field-row">
         <div class="field"><label for="settings-vacation">${t('set.vacation')}</label>
           <input type="number" id="settings-vacation" data-input="settings-vacation" value="${s.vacationDays}" min="0" step="1"></div>
-        <div class="field"><label for="settings-netDaily">${t('set.netDaily')}</label>
-          <input type="number" id="settings-netDaily" data-input="settings-netDaily" value="${s.netDailyMinutes}" min="60" step="15"></div>
+        <div class="field"><label for="settings-vacation-carry">${tRaw('set.vacationCarry', curYear - 1)}</label>
+          <input type="number" id="settings-vacation-carry" data-input="settings-vacation-carry" data-year="${curYear}" value="${vacationCarryEntitlement(curYear)}" min="0" step="1"></div>
       </div>
       <div class="field-row">
+        <div class="field"><label for="settings-netDaily">${t('set.netDaily')}</label>
+          <input type="number" id="settings-netDaily" data-input="settings-netDaily" value="${s.netDailyMinutes}" min="60" step="15"></div>
         <div class="field"><label for="settings-minBreak">${t('set.minBreak')}</label>
           <input type="number" id="settings-minBreak" data-input="settings-minBreak" value="${s.minBreakMinutes}" min="0" step="5"></div>
+      </div>
+      <div class="field-row">
         <div class="field"><label for="settings-carry">${t('set.carry')}</label>
           <input type="number" id="settings-carry" data-input="settings-carry" value="${s.carryOverMinutes}" step="15"></div>
-      </div>
-      <div class="field" style="margin-bottom:0">
-        <label for="settings-hoMax">${t('set.hoMax')}</label>
-        <input type="number" id="settings-hoMax" data-input="settings-hoMax" value="${hoMaxMinutes()}" min="60" step="15">
-        <div class="field-hint">${t('set.hoMaxHint')}</div>
+        <div class="field" style="margin-bottom:0">
+          <label for="settings-hoMax">${t('set.hoMax')}</label>
+          <input type="number" id="settings-hoMax" data-input="settings-hoMax" value="${hoMaxMinutes()}" min="60" step="15">
+          <div class="field-hint">${t('set.hoMaxHint')}</div>
+        </div>
       </div>
     </div>
   </div>`;
@@ -3043,14 +3181,29 @@ function closeModal(){
 }
 
 function openAbsenceModal(type){
+  const isVac = isVacationType(type);
   const title = type==='sick' ? t('abs.addSick') : (type==='holiday' ? t('abs.addHoliday') : t('abs.addVacation'));
+  const curYear = new Date().getFullYear();
+  const selYear = ui.absencesYear || curYear;
+  const defaultDate = selYear === curYear ? todayStr() : `${selYear}-01-01`;
+  const vacTypeField = isVac ? `<div class="field">
+      <label for="abs-vac-type">${t('abs.vacationType')}</label>
+      <select id="abs-vac-type" name="vacType">
+        <option value="vacation" ${type!=='vacation_carry'?'selected':''}>${t('abs.vacationCurrent')}</option>
+        <option value="vacation_carry" ${type==='vacation_carry'?'selected':''}>${t('abs.vacationCarry')}</option>
+      </select>
+      <div class="field-hint">${t('abs.carryHint')}</div>
+    </div>` : '';
+  const sickHint = type==='sick' ? `<div class="field-hint" style="margin-bottom:10px">${t('abs.sickNote')}</div>` : '';
   const html = `<form data-action="save-absence" data-type="${type}">
+    ${vacTypeField}
     <div class="field-row">
       <div class="field"><label for="abs-date">${t('abs.from')}</label>
-        <input id="abs-date" type="date" name="date" value="${todayStr()}" required></div>
+        <input id="abs-date" type="date" name="date" value="${defaultDate}" required></div>
       <div class="field"><label for="abs-dateTo">${t('abs.to')} (${t('common.optional')})</label>
         <input id="abs-dateTo" type="date" name="dateTo"></div>
     </div>
+    ${sickHint}
     <div class="field"><label for="abs-note">${t('common.note')} (${t('common.optional')})</label>
       <input id="abs-note" type="text" name="note" placeholder="…"></div>
     <div class="btn-row" style="justify-content:flex-end">
@@ -3786,6 +3939,50 @@ function runSelfTest(){
     }
   });
 
+  test(t('selftest.sickInVacation'), ()=>{
+    const originalAbsences = state.absences;
+    const originalLocation = state.settings.workLocation;
+    try{
+      state.settings.workLocation = 'BE';
+      state.absences = [
+        {type:'vacation', date:'2024-01-08', dateTo:'2024-01-12'},
+        {type:'sick', date:'2024-01-10', dateTo:'2024-01-11'}
+      ];
+      const bSick = getBlockReason('2024-01-10');
+      const dotsSick = getCalendarDots('2024-01-10');
+      return vacationUsed(2024) === 3 &&
+        sickUsed(2024) === 2 &&
+        !isVacationOn('2024-01-10') &&
+        isVacationOn('2024-01-08') &&
+        bSick && bSick.type === 'sick' &&
+        dotsSick.includes('var(--sick)') && !dotsSick.includes('var(--vacation)');
+    } finally {
+      state.absences = originalAbsences;
+      state.settings.workLocation = originalLocation;
+    }
+  });
+
+  test(t('selftest.vacationCarry'), ()=>{
+    const originalAbsences = state.absences;
+    const originalLocation = state.settings.workLocation;
+    try{
+      state.settings.workLocation = 'BE';
+      state.absences = [
+        {type:'vacation_carry', date:'2026-01-05', dateTo:'2026-01-07'},
+        {type:'sick', date:'2026-01-06', dateTo:'2026-01-06'},
+        {type:'vacation', date:'2026-12-28', dateTo:'2027-01-04'}
+      ];
+      const bCarry = getBlockReason('2026-01-05');
+      return vacationCarryUsed(2026) === 2 &&
+        vacationUsed(2026) === 4 &&
+        vacationUsed(2027) === 1 &&
+        bCarry && bCarry.type === 'vacation_carry' && bCarry.key === 'warn.vacationCarry';
+    } finally {
+      state.absences = originalAbsences;
+      state.settings.workLocation = originalLocation;
+    }
+  });
+
   test(t('selftest.dynamicTarget'), ()=>{
     const origTarget = state.settings.netDailyMinutes;
     try{
@@ -3944,6 +4141,18 @@ function handleAction(action, el, e){
         state.timeEntries = state.timeEntries.filter(x=>x.id!==el.dataset.id);
         saveState(); toast(t('msg.deleted')); renderView();
       }
+      break;
+    case 'abs-year-prev':
+      ui.absencesYear = (ui.absencesYear || new Date().getFullYear()) - 1;
+      renderView();
+      break;
+    case 'abs-year-next':
+      ui.absencesYear = (ui.absencesYear || new Date().getFullYear()) + 1;
+      renderView();
+      break;
+    case 'abs-year-current':
+      ui.absencesYear = new Date().getFullYear();
+      renderView();
       break;
     case 'open-absence':
       openAbsenceModal(el.dataset.abs);
@@ -4191,10 +4400,22 @@ function handleInput(input, el, e){
       state.settings.city = el.value;
       saveState();
       break;
+    case 'abs-carry-days': {
+      const y = parseInt(el.dataset.year, 10) || ui.absencesYear || new Date().getFullYear();
+      setVacationCarryEntitlement(y, el.value);
+      const wrap = $('abs-kpi-wrap');
+      if(wrap) wrap.innerHTML = renderAbsencesKpis(y);
+      break;
+    }
     case 'settings-vacation':
-      state.settings.vacationDays = parseInt(el.value,10)||0;
+      state.settings.vacationDays = Math.max(0, parseInt(el.value,10)||0);
       saveState();
       break;
+    case 'settings-vacation-carry': {
+      const y = parseInt(el.dataset.year, 10) || new Date().getFullYear();
+      setVacationCarryEntitlement(y, el.value);
+      break;
+    }
     case 'settings-netDaily':
       state.settings.netDailyMinutes = parseInt(el.value,10)||480;
       saveState();
@@ -4264,13 +4485,15 @@ function handleSubmit(form, e){
 
 /* ==================== FORM SAVERS ==================== */
 function saveAbsenceForm(form){
-  const type = form.dataset.type;
+  const vacSel = form.querySelector('[name=vacType]');
+  const type = vacSel ? vacSel.value : form.dataset.type;
   const date = form.querySelector('[name=date]').value;
   const dateTo = form.querySelector('[name=dateTo]').value || null;
   const note = form.querySelector('[name=note]').value;
   if(!date){ showError(t('msg.error')); return; }
   if(dateTo && dateTo < date){ showError(t('abs.invalidRange')); return; }
   state.absences.push({id:uid('ab'), type, date, dateTo, note});
+  ui.absencesYear = parseYMD(date).y;
   saveState();
   closeModal();
   toast(t('msg.added'));
