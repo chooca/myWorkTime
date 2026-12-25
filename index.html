@@ -1267,40 +1267,54 @@ function expandDateRange(from, to){
   return out;
 }
 
+function absenceMatchesDate(a, dateYmd){
+  if(!a || !a.date) return false;
+  if(a.date === dateYmd) return true;
+  return !!(a.dateTo && a.dateTo >= a.date && dateYmd >= a.date && dateYmd <= a.dateTo);
+}
+
+function hasAbsenceTypeOn(dateYmd, type){
+  return state.absences.some(a => a.type === type && absenceMatchesDate(a, dateYmd));
+}
+
+function getCustomHolidaysOn(dateYmd){
+  return state.absences.filter(a => a.type === 'holiday' && absenceMatchesDate(a, dateYmd));
+}
+
 function getAbsenceTypeOn(dateYmd){
-  for(const a of state.absences){
-    if(a.type === 'holiday'){
-      if(a.date === dateYmd) return 'holiday';
-      if(a.dateTo && dateYmd >= a.date && dateYmd <= a.dateTo) return 'holiday';
-    } else {
-      if(a.date === dateYmd) return a.type;
-      if(a.dateTo && dateYmd >= a.date && dateYmd <= a.dateTo) return a.type;
-    }
-  }
+  if(hasAbsenceTypeOn(dateYmd, 'holiday')) return 'holiday';
+  if(hasAbsenceTypeOn(dateYmd, 'sick')) return 'sick';
+  if(hasAbsenceTypeOn(dateYmd, 'vacation')) return 'vacation';
   return null;
 }
 
 function getBlockReason(dateYmd){
   if(isWeekend(dateYmd)) return {type:'weekend', key:'warn.weekend'};
-  const abs = getAbsenceTypeOn(dateYmd);
-  if(abs) return {type:abs, key:'warn.'+abs};
   const year = parseYMD(dateYmd).y;
   const hol = getHolidaysForYear(year).find(h => h.date === dateYmd);
   if(hol) return {type:'holiday', key:'warn.holiday', name:hol.name};
-  const customHol = state.absences.find(a => a.type==='holiday' && a.date===dateYmd);
-  if(customHol) return {type:'holiday', key:'warn.holiday', name:customHol.note||t('abs.holiday')};
+  const customHol = getCustomHolidaysOn(dateYmd)[0];
+  if(customHol) return {type:'holiday', key:'warn.holiday', name:(customHol.note || '').trim()};
+  if(hasAbsenceTypeOn(dateYmd, 'sick')) return {type:'sick', key:'warn.sick'};
+  if(hasAbsenceTypeOn(dateYmd, 'vacation')) return {type:'vacation', key:'warn.vacation'};
   return null;
+}
+
+function formatBlockReason(block){
+  if(!block) return '';
+  const base = t(block.key);
+  return block.name ? `${base} (${block.name})` : base;
 }
 
 function isNonWorkingDay(dateYmd){
   if(isWeekend(dateYmd)) return true;
   const y = parseYMD(dateYmd).y;
   if(getHolidaysForYear(y).some(h => h.date === dateYmd)) return true;
-  if(state.absences.some(a => a.type==='holiday' && (a.date===dateYmd || (a.dateTo && dateYmd>=a.date && dateYmd<=a.dateTo)))) return true;
+  if(hasAbsenceTypeOn(dateYmd, 'holiday')) return true;
   return false;
 }
 function isVacationOn(dateYmd){
-  return getAbsenceTypeOn(dateYmd) === 'vacation' && !isNonWorkingDay(dateYmd);
+  return hasAbsenceTypeOn(dateYmd, 'vacation') && !isNonWorkingDay(dateYmd);
 }
 
 /* ==================== PROJECT HELPERS ==================== */
@@ -1631,7 +1645,7 @@ function renderDashboard(){
     html += `<div class="card" style="border-color:var(--text-muted);text-align:center;padding:20px">
       <div style="margin-bottom:6px;display:flex;justify-content:center;color:var(--text-muted)">${ico('moon')}</div>
       <div style="font-weight:600">${t('dash.noWork')}</div>
-      <div class="muted" style="font-size:12px;margin-top:4px">${escapeHtml(block.name || t(block.key))}</div>
+      <div class="muted" style="font-size:12px;margin-top:4px">${escapeHtml(formatBlockReason(block))}</div>
     </div>`;
   }
 
@@ -1784,11 +1798,16 @@ function renderWeekChart(ws){
 
 function renderDayEventsList(dateYmd){
   const {y} = parseYMD(dateYmd);
-  const holidays = getHolidaysForYear(y).filter(h => h.date === dateYmd);
+  const autoHolidays = getHolidaysForYear(y).filter(h => h.date === dateYmd);
+  const customHolidays = getCustomHolidaysOn(dateYmd).map(a => ({
+    name: (a.note || '').trim() || t('abs.holiday')
+  }));
+  const holidays = [...autoHolidays, ...customHolidays];
   const events = state.events.filter(e=>e.date===dateYmd).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
   const rems = state.reminders.filter(r=>r.date===dateYmd && !r.done && !r.taskId);
   const abs = state.absences.filter(a =>
-    (a.date===dateYmd || (a.dateTo && dateYmd>=a.date && dateYmd<=a.dateTo)) &&
+    a.type !== 'holiday' &&
+    absenceMatchesDate(a, dateYmd) &&
     (a.type !== 'vacation' || !isNonWorkingDay(dateYmd))
   );
   const entries = state.timeEntries.filter(e=>e.date===dateYmd);
@@ -1802,8 +1821,8 @@ function renderDayEventsList(dateYmd){
   }
   if(abs.length){
     html += abs.map(a => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13px">
-      <span class="cal-dot" style="width:8px;height:8px;background:var(--${a.type==='sick'?'sick':a.type==='holiday'?'holiday':'vacation'})"></span>
-      <span>${a.type==='holiday'?t('abs.holiday'):t('abs.'+a.type)}${a.note?' – '+escapeHtml(a.note):''}</span>
+      <span class="cal-dot" style="width:8px;height:8px;background:var(--${a.type==='sick'?'sick':'vacation'})"></span>
+      <span>${t('abs.'+a.type)}${a.note?' – '+escapeHtml(a.note):''}</span>
     </div>`).join('');
   }
   if(tasks.length){
@@ -1863,7 +1882,7 @@ function renderTime(){
   if(block){
     html += `<div class="card" style="text-align:center;padding:18px">
       <div style="display:flex;justify-content:center;color:var(--text-muted)">${ico('ban')}</div>
-      <div style="font-weight:600;margin-top:4px">${escapeHtml(block.name || t(block.key))}</div>
+      <div style="font-weight:600;margin-top:4px">${escapeHtml(formatBlockReason(block))}</div>
     </div>`;
   } else {
     html += `<div class="tabs">
@@ -2451,8 +2470,8 @@ function getCalendarDots(dateYmd){
   if(state.events.some(e=>e.date===dateYmd) || state.tasks.some(tk=>tk.due===dateYmd && tk.status!=='done')) dots.push('var(--event)');
   if(state.reminders.some(r=>r.date===dateYmd && !r.done)) dots.push('var(--reminder)');
   if(isVacationOn(dateYmd)) dots.push('var(--vacation)');
-  if(getAbsenceTypeOn(dateYmd) === 'sick') dots.push('var(--sick)');
-  const isCustomHol = getAbsenceTypeOn(dateYmd) === 'holiday';
+  if(hasAbsenceTypeOn(dateYmd, 'sick')) dots.push('var(--sick)');
+  const isCustomHol = hasAbsenceTypeOn(dateYmd, 'holiday');
   const isAutoHol = getHolidaysForYear(parseYMD(dateYmd).y).some(h=>h.date===dateYmd);
   if(isCustomHol || isAutoHol) dots.push('var(--holiday)');
   return dots;
@@ -3711,10 +3730,20 @@ function runSelfTest(){
     const originalLocation = state.settings.workLocation;
     try{
       state.settings.workLocation = 'BE';
-      state.absences = [{type:'vacation', date:'2024-01-01', dateTo:'2024-01-08'}];
+      state.absences = [
+        {type:'vacation', date:'2024-01-01', dateTo:'2024-01-08'},
+        {type:'holiday', date:'2024-01-02', note:'Zusatzfeiertag'}
+      ];
+      const bAuto = getBlockReason('2024-01-01');
+      const bCustom = getBlockReason('2024-01-02');
+      const dotsCustom = getCalendarDots('2024-01-02');
       return !isVacationOn('2024-01-01') &&
+        !isVacationOn('2024-01-02') &&
         !isVacationOn('2024-01-06') &&
-        isVacationOn('2024-01-08');
+        isVacationOn('2024-01-08') &&
+        bAuto && bAuto.type === 'holiday' && bAuto.key === 'warn.holiday' &&
+        bCustom && bCustom.type === 'holiday' && bCustom.key === 'warn.holiday' &&
+        dotsCustom.includes('var(--holiday)') && !dotsCustom.includes('var(--vacation)');
     } finally {
       state.absences = originalAbsences;
       state.settings.workLocation = originalLocation;
