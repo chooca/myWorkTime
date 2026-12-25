@@ -70,12 +70,17 @@ justify-content:space-between;padding:0 12px;max-width:1400px;margin:0 auto;gap:
 .brand-clock{flex-shrink:0;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.14))}
 .header-actions{display:flex;align-items:center;gap:4px}
 .icon-btn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;
-border-radius:10px;font-size:19px;color:var(--text);transition:background .15s}
+border-radius:10px;font-size:19px;color:var(--text);transition:background .15s,color .15s}
 .icon-btn:hover{background:var(--bg)}
 .icon-btn:active{background:var(--primary-soft)}
+.icon-btn.active{background:var(--primary-soft);color:var(--primary)}
 .lang-btn{width:44px;height:44px;font-weight:700;font-size:13px;border-radius:10px;
 display:flex;align-items:center;justify-content:center}
 .lang-btn:hover{background:var(--bg)}
+@media(max-width:420px){
+  .icon-btn,.lang-btn{width:38px;height:38px}
+  .header-actions{gap:2px}
+}
 
 /* Error banner */
 .error-banner{position:fixed;top:calc(var(--header-h) + var(--safe-top) + 6px);
@@ -413,6 +418,45 @@ border-bottom:1px solid var(--border)}
 .mini-main{flex:1;min-width:0}
 .mini-title{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mini-meta{font-size:11px;color:var(--text-muted);margin-top:2px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+
+/* Statistics View */
+.stats-grid-2{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:860px){.stats-grid-2{grid-template-columns:1fr 1fr}}
+.stats-grid-2 .card{margin-bottom:0}
+.stat-bar-group{display:flex;flex-direction:column;gap:10px}
+.stat-bar-row{display:flex;flex-direction:column;gap:4px}
+.stat-bar-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px}
+.stat-bar-track{height:10px;border-radius:999px;background:var(--bg);overflow:hidden;border:1px solid var(--border)}
+.stat-bar-fill{height:100%;border-radius:999px;transition:width .25s ease}
+.stat-split-track{height:14px;border-radius:999px;background:var(--bg);overflow:hidden;display:flex;border:1px solid var(--border)}
+.stat-split-seg{height:100%;transition:width .25s ease}
+.stat-svg-wrap{width:100%;overflow:hidden;margin-top:4px}
+.stat-svg{width:100%;height:auto;display:block}
+.stat-summary-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.stat-summary-cell{text-align:center;min-width:0}
+.stat-summary-cell .s-lbl{font-size:11px;color:var(--text-muted);font-weight:600}
+.stat-summary-cell .s-val{font-size:13.5px;font-weight:700;margin-top:2px;white-space:nowrap}
+.stat-week-list{display:flex;flex-direction:column;gap:9px}
+.stat-week-row{display:grid;grid-template-columns:62px 1fr 74px;align-items:center;gap:8px;font-size:12.5px}
+.stat-week-lbl{font-weight:700;color:var(--text);white-space:nowrap}
+.stat-week-lbl small{display:block;font-size:10px;font-weight:500;color:var(--text-muted)}
+.stat-diverge{display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;height:14px;background:var(--bg);border-radius:7px;overflow:hidden;border:1px solid var(--border)}
+.stat-diverge-neg{display:flex;justify-content:flex-end;height:100%}
+.stat-diverge-pos{display:flex;justify-content:flex-start;height:100%}
+.stat-diverge-zero{background:var(--border);height:100%;width:1px}
+.stat-diverge-bar{height:100%;min-width:0}
+.stat-week-val{text-align:right;font-weight:700;white-space:nowrap}
+.stat-timeline-track{position:relative;height:16px;border-radius:999px;background:var(--bg);border:1px solid var(--border);margin:10px 0 6px;overflow:hidden}
+.stat-timeline-span{position:absolute;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,var(--primary-btn),var(--ho-btn))}
+.stat-timeline-axis{display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-muted)}
+.stat-clock-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.stat-clock-box{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;text-align:center}
+.stat-clock-box .c-lbl{font-size:11px;color:var(--text-muted);font-weight:600}
+.stat-clock-box .c-val{font-size:20px;font-weight:800;margin-top:2px;letter-spacing:-.02em}
+.stat-abs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.stat-abs-box{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 8px;text-align:center}
+.stat-abs-box .a-val{font-size:20px;font-weight:800;line-height:1.1}
+.stat-abs-box .a-lbl{font-size:11px;color:var(--text-muted);font-weight:600;margin-top:3px}
 </style>
 </head>
 <body data-theme="light">
@@ -447,6 +491,7 @@ border-bottom:1px solid var(--border)}
       <span data-i18n="appName">myWorkTime</span>
     </a>
     <div class="header-actions">
+      <button class="icon-btn" id="statsBtn" data-action="nav" data-view="stats" title="Statistik" aria-label="Statistik" data-icon="chart"></button>
       <button class="icon-btn" id="themeBtn" data-action="toggle-theme" title="Design wechseln" aria-label="Design wechseln"><span id="themeIcon"></span></button>
       <button class="lang-btn" id="langBtn" data-action="toggle-lang" title="Sprache wechseln" aria-label="Sprache wechseln"><span id="langLabel">DE</span></button>
       <a href="info.html" class="icon-btn" id="infoLink" title="Info" aria-label="Info" data-icon="info"></a>
@@ -554,7 +599,8 @@ const ICONS = {
   chevronLeft:'<polyline points="15 18 9 12 15 6"/>',
   chevronRight:'<polyline points="9 18 15 12 9 6"/>',
   document:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
-  inbox:'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>'
+  inbox:'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  chart:'<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>'
 };
 
 function ico(name, extra){
@@ -579,7 +625,7 @@ const I18N = {
     'nav.short.dashboard':'Start','nav.short.time':'Zeiten','nav.short.absences':'Abwesend',
     'nav.short.calendar':'Kalender','nav.short.tasks':'Aufgaben','nav.short.reminders':'Memo',
     'header.brand':'myWorkTime – Start','header.theme':'Design wechseln','header.lang':'Sprache wechseln',
-    'header.info':'Info','header.settings':'Einstellungen',
+    'header.info':'Info','header.settings':'Einstellungen','header.stats':'Arbeitszeitstatistik',
     'project.general':'Tagesgeschäft','project.training':'Schulung',
     'project.retreat':'Klausurtag','project.special':'Sonderaufgaben',
     'project.client':'Kundenarbeit','project.development':'Entwicklung',
@@ -752,11 +798,46 @@ const I18N = {
     'selftest.vacationDedup':'Urlaubs-Deduplizierung bei Überschneidung',
     'selftest.sickInVacation':'Krankheit im Urlaub (kein Urlaubsabzug)',
     'selftest.vacationCarry':'Resturlaub (Vorjahr) & Jahreswechsel',
+    'selftest.stats':'Arbeitszeitstatistik (Soll/Ist, Ø Zeiten, HO)',
     'selftest.dynamicTarget':'Dynamisches Tagessoll & Wochenziel',
     'selftest.tRaw':'Platzhalter-Ersetzung (%s)',
     'selftest.csv':'CSV-Parser',
     'selftest.header':'Fixierte Kopfzeile',
-    'selftest.ok':'OK','selftest.fail':'FEHLER'
+    'selftest.ok':'OK','selftest.fail':'FEHLER',
+    'stats.title':'Arbeitszeitstatistik','stats.sub':'Auswertung von Arbeitszeit, Gleitzeit, Homeoffice und Abwesenheiten',
+    'stats.openBtn':'Statistik',
+    'stats.period':'Auswertungszeitraum',
+    'stats.month':'Monat','stats.year':'Jahr','stats.all':'Gesamt',
+    'stats.allTime':'Alle erfassten Daten',
+    'stats.flexBalance':'Gleitzeitsaldo',
+    'stats.totalFlexHint':'Gesamtsaldo: %s',
+    'stats.workTime':'Arbeitszeit',
+    'stats.workDays':'%s Arbeitstage','stats.workDay':'1 Arbeitstag',
+    'stats.avgDay':'Durchschnitt pro Tag',
+    'stats.targetPerDay':'Soll: %s/Tag',
+    'stats.breaksTotal':'Pausen gesamt',
+    'stats.avgBreak':'Ø %s Min./Tag',
+    'stats.targetVsActual':'Sollzeit gegenüber Istzeit',
+    'stats.actual':'Istzeit','stats.target':'Sollzeit (gebuchte Tage)',
+    'stats.diff':'Differenz','stats.fulfillment':'Erfüllung',
+    'stats.periodWorkdaysHint':'Kalender-Arbeitstage im Zeitraum (ohne Feiertage/Abwesenheiten): %s (%s Soll)',
+    'stats.flexTrendMonth':'Gleitzeitentwicklung im Monatsverlauf',
+    'stats.flexTrendYear':'Gleitzeitentwicklung im Jahresverlauf',
+    'stats.flexTrendAll':'Gleitzeitentwicklung im Gesamtverlauf',
+    'stats.trendMin':'Minimum','stats.trendMax':'Maximum','stats.trendEnd':'Stand am Ende',
+    'stats.weeklyOvertime':'Überstunden pro Woche',
+    'stats.weekPrefix':'KW',
+    'stats.avgTimes':'Durchschnittlicher Arbeitsbeginn & Feierabend',
+    'stats.avgStart':'Ø Arbeitsbeginn','stats.avgEnd':'Ø Feierabend',
+    'stats.avgSpan':'Ø Anwesenheit: %s','stats.earliest':'Frühester Start: %s','stats.latest':'Spätester Feierabend: %s',
+    'stats.hoShare':'Homeoffice-Anteil',
+    'stats.hoDaysSummary':'%s Büro-Tage · %s HO-Tage · %s Mischtage',
+    'stats.absencesTitle':'Urlaub und Krankheitstage',
+    'stats.absCarry':'Resturlaub VJ','stats.absHolidays':'Feiertage',
+    'stats.absYearQuota':'Jahresurlaub %s: %s von %s Tagen verbraucht (%s übrig)',
+    'stats.byProject':'Arbeitszeit nach Projektthema',
+    'stats.noData':'Keine Arbeitszeiten im gewählten Zeitraum',
+    'stats.noDataHint':'Erfasse Arbeitszeiten unter „Zeiten“ oder wähle einen anderen Auswertungszeitraum.'
   },
   en:{
     appName:'myWorkTime',
@@ -766,7 +847,7 @@ const I18N = {
     'nav.short.dashboard':'Home','nav.short.time':'Time','nav.short.absences':'Leave',
     'nav.short.calendar':'Calendar','nav.short.tasks':'Tasks','nav.short.reminders':'Memo',
     'header.brand':'myWorkTime – Dashboard','header.theme':'Toggle theme','header.lang':'Switch language',
-    'header.info':'Info','header.settings':'Settings',
+    'header.info':'Info','header.settings':'Settings','header.stats':'Work Time Statistics',
     'project.general':'Daily Operations','project.training':'Training',
     'project.retreat':'Team Retreat','project.special':'Special Tasks',
     'project.client':'Client Work','project.development':'Development',
@@ -939,11 +1020,46 @@ const I18N = {
     'selftest.vacationDedup':'Vacation deduplication on overlap',
     'selftest.sickInVacation':'Sick leave during vacation (no deduction)',
     'selftest.vacationCarry':'Carry-over vacation & year boundary',
+    'selftest.stats':'Work time statistics (target/actual, avg times, HO)',
     'selftest.dynamicTarget':'Dynamic daily & weekly targets',
     'selftest.tRaw':'Placeholder interpolation (%s)',
     'selftest.csv':'CSV parser',
     'selftest.header':'Fixed header',
-    'selftest.ok':'OK','selftest.fail':'FAIL'
+    'selftest.ok':'OK','selftest.fail':'FAIL',
+    'stats.title':'Work Time Statistics','stats.sub':'Analysis of work hours, flextime, home office, and absences',
+    'stats.openBtn':'Statistics',
+    'stats.period':'Evaluation period',
+    'stats.month':'Month','stats.year':'Year','stats.all':'All time',
+    'stats.allTime':'All recorded data',
+    'stats.flexBalance':'Flextime balance',
+    'stats.totalFlexHint':'Total balance: %s',
+    'stats.workTime':'Work time',
+    'stats.workDays':'%s workdays','stats.workDay':'1 workday',
+    'stats.avgDay':'Average per day',
+    'stats.targetPerDay':'Target: %s/day',
+    'stats.breaksTotal':'Total breaks',
+    'stats.avgBreak':'Avg %s min/day',
+    'stats.targetVsActual':'Target vs. Actual Time',
+    'stats.actual':'Actual time','stats.target':'Target time (logged days)',
+    'stats.diff':'Difference','stats.fulfillment':'Completion',
+    'stats.periodWorkdaysHint':'Calendar workdays in period (excl. holidays/absences): %s (%s target)',
+    'stats.flexTrendMonth':'Flextime Trend Over the Month',
+    'stats.flexTrendYear':'Flextime Trend Over the Year',
+    'stats.flexTrendAll':'Cumulative Flextime Trend',
+    'stats.trendMin':'Minimum','stats.trendMax':'Maximum','stats.trendEnd':'End balance',
+    'stats.weeklyOvertime':'Overtime per Week',
+    'stats.weekPrefix':'W',
+    'stats.avgTimes':'Average Start & Finish Time',
+    'stats.avgStart':'Avg Start','stats.avgEnd':'Avg Finish',
+    'stats.avgSpan':'Avg presence: %s','stats.earliest':'Earliest start: %s','stats.latest':'Latest finish: %s',
+    'stats.hoShare':'Home Office Share',
+    'stats.hoDaysSummary':'%s office days · %s HO days · %s mixed days',
+    'stats.absencesTitle':'Vacation & Sick Days',
+    'stats.absCarry':'Carry-over','stats.absHolidays':'Holidays',
+    'stats.absYearQuota':'Annual vacation %s: %s of %s days used (%s left)',
+    'stats.byProject':'Work Time by Project Topic',
+    'stats.noData':'No work time logged in this period',
+    'stats.noDataHint':'Log work times under "Work Time" or select a different evaluation period.'
   }
 };
 
@@ -961,15 +1077,18 @@ function t(key, vars){
   if(vars && typeof vars === 'object') for(const k in vars) s = s.split('{'+k+'}').join(vars[k]);
   return s;
 }
-function tRaw(key, vars){
+function tRaw(key, ...args){
   const lang = (state && state.settings && state.settings.lang) || 'de';
   let s = (I18N[lang] && I18N[lang][key]) || I18N.de[key] || key;
-  if(vars != null){
+  if(args.length === 1 && args[0] != null){
+    const vars = args[0];
     if(typeof vars === 'object'){
       for(const k in vars) s = s.replace('%s', String(vars[k]));
     } else {
       s = s.split('%s').join(String(vars));
     }
+  } else if(args.length > 1){
+    args.forEach(v => { s = s.replace('%s', String(v == null ? '' : v)); });
   }
   return s;
 }
@@ -986,6 +1105,8 @@ function fmtEntryCount(n){
 function updateHeaderLabels(){
   const brand = $('brandLink');
   if(brand) brand.setAttribute('aria-label', t('header.brand'));
+  const stBtn = $('statsBtn');
+  if(stBtn){ stBtn.setAttribute('title', t('header.stats')); stBtn.setAttribute('aria-label', t('header.stats')); }
   const thBtn = $('themeBtn');
   if(thBtn){ thBtn.setAttribute('title', t('header.theme')); thBtn.setAttribute('aria-label', t('header.theme')); }
   const lBtn = $('langBtn');
@@ -1109,6 +1230,7 @@ let state = null;
 let ui = {
   view:'dashboard', timeTab:'office', timeDate: todayStr(),
   absencesYear: new Date().getFullYear(),
+  statsPeriod:'month', statsYear: new Date().getFullYear(), statsMonth: new Date().getMonth() + 1,
   calendarMode:'month', calendarCursor: todayStr(), calendarSelected: todayStr(),
   showWork:true, filterProject:'all',
   tasksMode:'list', tasksSearch:'', tasksFilterTag:'all',
@@ -1506,6 +1628,236 @@ function vacationUsed(year){ return absenceDaysUsed('vacation', year); }
 function vacationCarryUsed(year){ return absenceDaysUsed('vacation_carry', year); }
 function sickUsed(year){ return absenceDaysUsed('sick', year); }
 
+/* ==================== STATISTICS ENGINE ==================== */
+function fmtSignedHM(min){
+  if(min == null || isNaN(min)) return '–';
+  if(min > 0) return '+' + fmtHM(min);
+  return fmtHM(min);
+}
+function daysInMonth(year, month){
+  return new Date(year, month, 0).getDate();
+}
+function isoWeekInfo(dateYmd){
+  const {y, m, d} = parseYMD(dateYmd);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const dayNum = dt.getUTCDay() || 7;
+  dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+  const isoYear = dt.getUTCFullYear();
+  const yearStart = new Date(Date.UTC(isoYear, 0, 1));
+  const kw = Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+  return {kw, isoYear, weekStart: startOfWeek(dateYmd)};
+}
+function computeStatsForPeriod(period, year, month){
+  const targetPerDay = dailyTargetMinutes();
+  const y = year || new Date().getFullYear();
+  const m = month || (new Date().getMonth() + 1);
+  const prefix = period === 'month' ? `${y}-${pad2(m)}` : (period === 'year' ? `${y}-` : '');
+
+  const entries = state.timeEntries.filter(e => {
+    if(!e || !e.date) return false;
+    if(period === 'all') return true;
+    return e.date.startsWith(prefix);
+  });
+
+  const byDate = {};
+  const projMap = {};
+  let totalNetMin = 0;
+  let totalBreakMin = 0;
+  let officeMin = 0;
+  let hoMin = 0;
+
+  entries.forEach(e => {
+    const net = e.netMin || 0;
+    const br = e.breakMin || 0;
+    totalNetMin += net;
+    totalBreakMin += br;
+    if(e.mode === 'ho') hoMin += net;
+    else officeMin += net;
+
+    const pid = e.projectId || (getStandardProject() ? getStandardProject().id : 'p_general');
+    projMap[pid] = (projMap[pid] || 0) + net;
+
+    if(!byDate[e.date]){
+      byDate[e.date] = {date:e.date, netMin:0, breakMin:0, officeMin:0, hoMin:0, startMin:null, endMin:null};
+    }
+    const day = byDate[e.date];
+    day.netMin += net;
+    day.breakMin += br;
+    if(e.mode === 'ho') day.hoMin += net;
+    else day.officeMin += net;
+    const sm = toMin(e.start);
+    const em = toMin(e.end);
+    if(sm != null && (day.startMin == null || sm < day.startMin)) day.startMin = sm;
+    if(em != null && (day.endMin == null || em > day.endMin)) day.endMin = em;
+  });
+
+  const sortedDates = Object.keys(byDate).sort();
+  const workedDays = sortedDates.length;
+  const targetBookedMin = workedDays * targetPerDay;
+  const carryAll = period === 'all' ? (state.settings.carryOverMinutes || 0) : 0;
+  const flexMin = totalNetMin - targetBookedMin + carryAll;
+  const avgDayMin = workedDays ? Math.round(totalNetMin / workedDays) : 0;
+  const avgBreakMin = workedDays ? Math.round(totalBreakMin / workedDays) : 0;
+
+  let startSum = 0, startCnt = 0, earliestStart = null;
+  let endSum = 0, endCnt = 0, latestEnd = null;
+  let officeDays = 0, hoDays = 0, mixedDays = 0;
+  const weekMap = {};
+
+  sortedDates.forEach(dt => {
+    const d = byDate[dt];
+    if(d.startMin != null){
+      startSum += d.startMin; startCnt++;
+      if(earliestStart == null || d.startMin < earliestStart) earliestStart = d.startMin;
+    }
+    if(d.endMin != null){
+      endSum += d.endMin; endCnt++;
+      if(latestEnd == null || d.endMin > latestEnd) latestEnd = d.endMin;
+    }
+    if(d.officeMin > 0 && d.hoMin > 0) mixedDays++;
+    else if(d.hoMin > 0) hoDays++;
+    else if(d.officeMin > 0) officeDays++;
+
+    const wi = isoWeekInfo(dt);
+    const wKey = `${wi.isoYear}-W${pad2(wi.kw)}`;
+    if(!weekMap[wKey]){
+      weekMap[wKey] = {key:wKey, kw:wi.kw, isoYear:wi.isoYear, weekStart:wi.weekStart, days:0, netMin:0};
+    }
+    weekMap[wKey].days++;
+    weekMap[wKey].netMin += d.netMin;
+  });
+
+  const avgStartMin = startCnt ? Math.round(startSum / startCnt) : null;
+  const avgEndMin = endCnt ? Math.round(endSum / endCnt) : null;
+  const avgSpanMin = (avgStartMin != null && avgEndMin != null && avgEndMin > avgStartMin) ? (avgEndMin - avgStartMin) : null;
+  const hoPct = totalNetMin > 0 ? Math.round((hoMin / totalNetMin) * 100) : 0;
+  const officePct = totalNetMin > 0 ? (100 - hoPct) : 0;
+
+  const weeks = Object.values(weekMap)
+    .sort((a,b) => a.key.localeCompare(b.key))
+    .map(w => {
+      const targetMin = w.days * targetPerDay;
+      return Object.assign({}, w, {targetMin, deltaMin: w.netMin - targetMin});
+    });
+
+  /* Flextime cumulative trend */
+  const trendPoints = [];
+  if(period === 'month'){
+    let cum = 0;
+    if(sortedDates.length === 1){
+      trendPoints.push({label:'0', val:0});
+    }
+    sortedDates.forEach(dt => {
+      cum += byDate[dt].netMin - targetPerDay;
+      trendPoints.push({label:`${parseYMD(dt).d}.`, date:dt, val:cum});
+    });
+  } else if(period === 'year'){
+    const mNames = monthNames().map(n => n.slice(0, 3));
+    const byM = {};
+    sortedDates.forEach(dt => {
+      const mm = parseYMD(dt).m;
+      byM[mm] = (byM[mm] || 0) + (byDate[dt].netMin - targetPerDay);
+    });
+    const activeMonths = Object.keys(byM).map(Number).sort((a,b)=>a-b);
+    if(activeMonths.length){
+      const maxM = activeMonths[activeMonths.length - 1];
+      let cum = 0;
+      for(let mm = 1; mm <= maxM; mm++){
+        cum += byM[mm] || 0;
+        trendPoints.push({label:mNames[mm - 1], val:cum});
+      }
+      if(trendPoints.length === 1) trendPoints.unshift({label:'', val:0});
+    }
+  } else {
+    const byYM = {};
+    sortedDates.forEach(dt => {
+      const ym = dt.slice(0, 7);
+      byYM[ym] = (byYM[ym] || 0) + (byDate[dt].netMin - targetPerDay);
+    });
+    const yms = Object.keys(byYM).sort();
+    let cum = state.settings.carryOverMinutes || 0;
+    if(yms.length === 1) trendPoints.push({label:'', val:cum});
+    yms.forEach(ym => {
+      cum += byYM[ym];
+      const {y:yy, m:mm} = parseYMD(ym + '-01');
+      trendPoints.push({label:`${pad2(mm)}/${String(yy).slice(2)}`, val:cum});
+    });
+  }
+
+  /* Absences & calendar workdays in period */
+  let vacDays = 0, carryDays = 0, sickDays = 0, holidayDays = 0, periodWorkdays = 0;
+  if(period === 'month' || period === 'year'){
+    const startDt = period === 'month' ? `${y}-${pad2(m)}-01` : `${y}-01-01`;
+    const endDt = period === 'month' ? `${y}-${pad2(m)}-${pad2(daysInMonth(y, m))}` : `${y}-12-31`;
+    const holSet = new Set(getHolidaysForYear(y).map(h => h.date));
+    const customHolSet = new Set();
+    const sickSet = new Set();
+    const carrySet = new Set();
+    const vacSet = new Set();
+
+    state.absences.forEach(a => {
+      if(!a || !a.date) return;
+      const to = (a.dateTo && a.dateTo >= a.date) ? a.dateTo : a.date;
+      if(to < startDt || a.date > endDt) return;
+      const fromClamped = a.date < startDt ? startDt : a.date;
+      const toClamped = to > endDt ? endDt : to;
+      expandDateRange(fromClamped, toClamped).forEach(dt => {
+        if(a.type === 'holiday') customHolSet.add(dt);
+        else if(a.type === 'sick') sickSet.add(dt);
+        else if(a.type === 'vacation_carry') carrySet.add(dt);
+        else if(a.type === 'vacation') vacSet.add(dt);
+      });
+    });
+
+    expandDateRange(startDt, endDt).forEach(dt => {
+      if(isWeekend(dt)) return;
+      if(holSet.has(dt) || customHolSet.has(dt)){ holidayDays++; return; }
+      if(sickSet.has(dt)){ sickDays++; return; }
+      if(carrySet.has(dt)){ carryDays++; return; }
+      if(vacSet.has(dt)){ vacDays++; return; }
+      periodWorkdays++;
+    });
+  } else {
+    const years = new Set([new Date().getFullYear()]);
+    state.absences.forEach(a => {
+      if(!a || !a.date) return;
+      const fy = parseYMD(a.date).y;
+      const ty = (a.dateTo && a.dateTo >= a.date) ? parseYMD(a.dateTo).y : fy;
+      for(let yy = fy; yy <= ty; yy++) years.add(yy);
+    });
+    years.forEach(yy => {
+      vacDays += vacationUsed(yy);
+      carryDays += vacationCarryUsed(yy);
+      sickDays += sickUsed(yy);
+    });
+  }
+
+  const projects = Object.keys(projMap)
+    .map(pid => {
+      const p = getProject(pid);
+      const net = projMap[pid];
+      return {
+        id: pid,
+        name: p ? projectName(p) : t('project.general'),
+        color: sanitizeColor(p && p.color, '#4a587a'),
+        netMin: net,
+        pct: totalNetMin > 0 ? Math.round((net / totalNetMin) * 100) : 0
+      };
+    })
+    .sort((a,b) => b.netMin - a.netMin);
+
+  return {
+    period, year:y, month:m,
+    workedDays, totalNetMin, totalBreakMin, targetPerDay, targetBookedMin,
+    flexMin, avgDayMin, avgBreakMin,
+    officeMin, hoMin, officePct, hoPct, officeDays, hoDays, mixedDays,
+    avgStartMin, avgEndMin, earliestStart, latestEnd, avgSpanMin,
+    weeks, trendPoints,
+    vacDays, carryDays, sickDays, holidayDays, periodWorkdays,
+    projects
+  };
+}
+
 /* ==================== TOAST / ERROR ==================== */
 let toastTimer = null;
 function toast(msg, iconName){
@@ -1667,7 +2019,7 @@ const NAV_ITEMS = [
 ];
 
 function renderNav(){
-  const activeView = ui.view === 'settings' ? null : ui.view;
+  const activeView = (ui.view === 'settings' || ui.view === 'stats') ? null : ui.view;
   $('sidebarNav').innerHTML = NAV_ITEMS.map(n =>
     `<button data-action="nav" data-view="${n.view}" class="${activeView===n.view?'active':''}">
       ${ico(n.icon)}<span>${escapeHtml(t(n.key))}</span>
@@ -1678,12 +2030,17 @@ function renderNav(){
       ${ico(n.icon)}<span class="lbl">${escapeHtml(t(n.shortKey))}</span>
     </button>`
   ).join('');
+  const stBtn = $('statsBtn');
+  if(stBtn) stBtn.classList.toggle('active', ui.view === 'stats');
+  const setBtn = $('settingsBtn');
+  if(setBtn) setBtn.classList.toggle('active', ui.view === 'settings');
 }
 
 /* ==================== RENDER: VIEW ROUTER ==================== */
 const VIEWS = {
   dashboard: renderDashboard,
   time: renderTime,
+  stats: renderStats,
   absences: renderAbsences,
   calendar: renderCalendar,
   tasks: renderTasks,
@@ -1972,8 +2329,14 @@ function renderTime(){
   const isFuture = selDate > today;
   const block = getBlockReason(selDate);
 
-  let html = `<h1 class="page-title">${t('time.title')}</h1>
-  <p class="page-sub">${weekdayName(today)} · <strong>${formatDateHuman(today)}</strong></p>`;
+  let html = `<div class="section-hd" style="margin-bottom:4px">
+    <div>
+      <h1 class="page-title">${t('time.title')}</h1>
+      <p class="page-sub" style="margin-bottom:0">${weekdayName(today)} · <strong>${formatDateHuman(today)}</strong></p>
+    </div>
+    <button class="btn btn-sm" data-action="nav" data-view="stats">${ico('chart')} ${t('stats.openBtn')}</button>
+  </div>
+  <div style="height:10px"></div>`;
 
   html += `<div class="card" style="padding:12px">
     <div class="field" style="margin:0">
@@ -2449,6 +2812,336 @@ function playTone(){
     o.stop(ctx.currentTime + 0.35);
     setTimeout(()=>{ try{ ctx.close(); }catch(e){} }, 800);
   }catch(e){ /* ignore */ }
+}
+
+/* ==================== STATISTICS VIEW ==================== */
+function fmtAxisHours(min){
+  if(min === 0) return '0h';
+  const sign = min > 0 ? '+' : '-';
+  const h = Math.abs(min) / 60;
+  return sign + (Number.isInteger(h) ? String(h) : h.toFixed(1)) + 'h';
+}
+
+function renderFlexTrendSvg(points){
+  if(!points || !points.length){
+    return `<div class="empty" style="padding:18px 8px">${t('stats.noData')}</div>`;
+  }
+  const W = 520, H = 165, padL = 46, padR = 14, padT = 14, padB = 26;
+  const vals = points.map(p => p.val);
+  let minV = Math.min(0, ...vals);
+  let maxV = Math.max(0, ...vals);
+  if(minV === maxV){ minV = -60; maxV = 60; }
+  else {
+    const pad = Math.max(15, Math.round((maxV - minV) * 0.14));
+    minV -= pad; maxV += pad;
+  }
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const xOf = i => padL + (points.length > 1 ? (i / (points.length - 1)) * plotW : plotW / 2);
+  const yOf = v => padT + ((maxV - v) / (maxV - minV)) * plotH;
+  const y0 = yOf(0);
+
+  const coords = points.map((p, i) => ({x: xOf(i), y: yOf(p.val), p}));
+  const polyPts = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+  const areaPts = `${coords[0].x.toFixed(1)},${y0.toFixed(1)} ${polyPts} ${coords[coords.length - 1].x.toFixed(1)},${y0.toFixed(1)}`;
+
+  const maxTicks = 6;
+  const step = Math.max(1, Math.ceil((points.length - 1) / (maxTicks - 1)));
+  let xLabels = '';
+  for(let i = 0; i < points.length; i += step){
+    const c = coords[i];
+    if(c.p.label){
+      xLabels += `<text x="${c.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--text-muted)">${escapeHtml(c.p.label)}</text>`;
+    }
+  }
+  const lastIdx = points.length - 1;
+  if(lastIdx > 0 && lastIdx % step !== 0 && coords[lastIdx].p.label){
+    xLabels += `<text x="${coords[lastIdx].x.toFixed(1)}" y="${H - 6}" text-anchor="end" font-size="10" fill="var(--text-muted)">${escapeHtml(coords[lastIdx].p.label)}</text>`;
+  }
+
+  const dots = coords.length <= 32 ? coords.map(c => {
+    const col = c.p.val > 0 ? 'var(--success)' : (c.p.val < 0 ? 'var(--danger)' : 'var(--primary)');
+    return `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.4" fill="${col}" stroke="var(--bg-card)" stroke-width="1.3"><title>${escapeHtml(c.p.label)}: ${fmtSignedHM(c.p.val)}</title></circle>`;
+  }).join('') : '';
+
+  return `<div class="stat-svg-wrap">
+    <svg class="stat-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(t('stats.flexTrendMonth'))}">
+      <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 3"/>
+      <line x1="${padL}" y1="${y0.toFixed(1)}" x2="${W - padR}" y2="${y0.toFixed(1)}" stroke="var(--text-muted)" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="4 3"/>
+      <line x1="${padL}" y1="${(padT + plotH).toFixed(1)}" x2="${W - padR}" y2="${(padT + plotH).toFixed(1)}" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 3"/>
+      <polygon points="${areaPts}" fill="var(--primary)" fill-opacity="0.14"/>
+      <polyline points="${polyPts}" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      ${dots}
+      <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" font-size="10" fill="var(--text-muted)">${fmtAxisHours(maxV)}</text>
+      <text x="${padL - 6}" y="${(y0 + 3.5).toFixed(1)}" text-anchor="end" font-size="10" font-weight="600" fill="var(--text-muted)">0h</text>
+      <text x="${padL - 6}" y="${(padT + plotH + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-muted)">${fmtAxisHours(minV)}</text>
+      ${xLabels}
+    </svg>
+  </div>`;
+}
+
+function renderStats(){
+  const now = new Date();
+  const curY = now.getFullYear();
+  const curM = now.getMonth() + 1;
+  const period = ui.statsPeriod || 'month';
+  const selY = ui.statsYear || curY;
+  const selM = ui.statsMonth || curM;
+
+  const st = computeStatsForPeriod(period, selY, selM);
+  const totalGlz = totalGleitzeit();
+
+  const periodLabel = period === 'month'
+    ? `${monthNames()[selM - 1]} ${selY}`
+    : (period === 'year' ? String(selY) : t('stats.allTime'));
+  const isCurrentPeriod = (period === 'month' && selY === curY && selM === curM) ||
+                          (period === 'year' && selY === curY);
+
+  let html = `<h1 class="page-title">${t('stats.title')}</h1>
+  <p class="page-sub">${t('stats.sub')}</p>`;
+
+  /* Period selector bar */
+  html += `<div class="card" style="padding:12px 14px">
+    <div class="row-flex" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div class="tabs" style="margin:0;flex:1 1 260px;max-width:340px">
+        <button data-action="stats-period" data-period="month" class="${period==='month'?'active':''}">${t('stats.month')}</button>
+        <button data-action="stats-period" data-period="year" class="${period==='year'?'active':''}">${t('stats.year')}</button>
+        <button data-action="stats-period" data-period="all" class="${period==='all'?'active':''}">${t('stats.all')}</button>
+      </div>
+      ${period !== 'all' ? `<div class="gap-8" style="align-items:center">
+        <button class="btn btn-sm" data-action="stats-prev" aria-label="${t('cal.prev')}">${ico('chevronLeft')}</button>
+        <strong style="font-size:15px;min-width:124px;text-align:center">${escapeHtml(periodLabel)}</strong>
+        <button class="btn btn-sm" data-action="stats-next" aria-label="${t('cal.next')}">${ico('chevronRight')}</button>
+        ${!isCurrentPeriod ? `<button class="btn btn-sm" data-action="stats-current">${t('common.today')}</button>` : ''}
+      </div>` : `<strong style="font-size:14px;color:var(--text-muted)">${escapeHtml(periodLabel)}</strong>`}
+    </div>
+  </div>`;
+
+  /* Top 4 KPI Cards (matching example layout) */
+  const flexCls = st.flexMin > 0 ? 'pos' : (st.flexMin < 0 ? 'neg' : '');
+  const daysLbl = st.workedDays === 1 ? t('stats.workDay') : tRaw('stats.workDays', st.workedDays);
+
+  html += `<div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">${t('stats.flexBalance')}</div>
+      <div class="kpi-value ${flexCls}">${fmtSignedHM(st.flexMin)}</div>
+      <div class="kpi-sub">${tRaw('stats.totalFlexHint', fmtSignedHM(totalGlz))}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">${t('stats.workTime')}</div>
+      <div class="kpi-value">${fmtHM(st.totalNetMin)}</div>
+      <div class="kpi-sub">${escapeHtml(daysLbl)}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">${t('stats.avgDay')}</div>
+      <div class="kpi-value">${st.workedDays ? fmtHM(st.avgDayMin) : '–'}</div>
+      <div class="kpi-sub">${tRaw('stats.targetPerDay', fmtHM(st.targetPerDay))}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">${t('stats.breaksTotal')}</div>
+      <div class="kpi-value">${fmtHM(st.totalBreakMin)}</div>
+      <div class="kpi-sub">${st.workedDays ? tRaw('stats.avgBreak', st.avgBreakMin) : '–'}</div>
+    </div>
+  </div>`;
+
+  if(!st.workedDays){
+    html += `<div class="card">
+      <div class="empty">
+        <div class="em">${ico('chart')}</div>
+        <strong class="empty-title">${t('stats.noData')}</strong>
+        <span class="empty-copy">${t('stats.noDataHint')}</span>
+      </div>
+    </div>`;
+  } else {
+    /* 1. Sollzeit gegenüber Istzeit */
+    const maxTI = Math.max(st.totalNetMin, st.targetBookedMin, 1);
+    const actualBarPct = Math.round((st.totalNetMin / maxTI) * 100);
+    const targetBarPct = Math.round((st.targetBookedMin / maxTI) * 100);
+    const fulfillPct = st.targetBookedMin > 0 ? Math.round((st.totalNetMin / st.targetBookedMin) * 100) : 0;
+    const diffMin = st.totalNetMin - st.targetBookedMin;
+    const diffCol = diffMin > 0 ? 'var(--success)' : (diffMin < 0 ? 'var(--danger)' : 'var(--text)');
+
+    html += `<div class="card">
+      <div class="section-hd">
+        <h2>${ico('clock')} ${t('stats.targetVsActual')}</h2>
+        <span class="chip" style="background:var(--primary-soft);color:var(--primary)">${t('stats.fulfillment')}: ${fulfillPct}%</span>
+      </div>
+      <div class="stat-bar-group">
+        <div class="stat-bar-row">
+          <div class="stat-bar-head"><span>${t('stats.actual')}</span><strong>${fmtHM(st.totalNetMin)}</strong></div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${actualBarPct}%;background:var(--primary-btn)"></div></div>
+        </div>
+        <div class="stat-bar-row">
+          <div class="stat-bar-head"><span>${t('stats.target')}</span><strong>${fmtHM(st.targetBookedMin)}</strong></div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${targetBarPct}%;background:var(--text-muted);opacity:.55"></div></div>
+        </div>
+      </div>
+      <div class="row-flex" style="justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:13px">
+        <span class="muted">${t('stats.diff')}</span>
+        <strong style="color:${diffCol}">${fmtSignedHM(diffMin)}</strong>
+      </div>
+      ${period !== 'all' ? `<div class="muted" style="font-size:11.5px;margin-top:6px">${tRaw('stats.periodWorkdaysHint', st.periodWorkdays, fmtHM(st.periodWorkdays * st.targetPerDay))}</div>` : ''}
+    </div>`;
+
+    /* 2. Gleitzeitentwicklung im Verlauf */
+    const trendTitle = period === 'month' ? t('stats.flexTrendMonth') : (period === 'year' ? t('stats.flexTrendYear') : t('stats.flexTrendAll'));
+    const tVals = st.trendPoints.map(p => p.val);
+    const tMin = tVals.length ? Math.min(...tVals) : 0;
+    const tMax = tVals.length ? Math.max(...tVals) : 0;
+    const tEnd = tVals.length ? tVals[tVals.length - 1] : 0;
+
+    html += `<div class="card">
+      <h2>${ico('chart')} ${trendTitle}</h2>
+      ${renderFlexTrendSvg(st.trendPoints)}
+      <div class="stat-summary-strip">
+        <div class="stat-summary-cell">
+          <div class="s-lbl">${t('stats.trendMin')}</div>
+          <div class="s-val" style="color:${tMin<0?'var(--danger)':(tMin>0?'var(--success)':'')}">${fmtSignedHM(tMin)}</div>
+        </div>
+        <div class="stat-summary-cell">
+          <div class="s-lbl">${t('stats.trendMax')}</div>
+          <div class="s-val" style="color:${tMax>0?'var(--success)':(tMax<0?'var(--danger)':'')}">${fmtSignedHM(tMax)}</div>
+        </div>
+        <div class="stat-summary-cell">
+          <div class="s-lbl">${t('stats.trendEnd')}</div>
+          <div class="s-val" style="color:${tEnd>0?'var(--success)':(tEnd<0?'var(--danger)':'')}">${fmtSignedHM(tEnd)}</div>
+        </div>
+      </div>
+    </div>`;
+
+    /* Grid: 3. Überstunden pro Woche + 4. Durchschnittlicher Arbeitsbeginn & Feierabend */
+    const maxWeekAbs = Math.max(30, ...st.weeks.map(w => Math.abs(w.deltaMin)));
+    const weeksHtml = st.weeks.map(w => {
+      const pct = Math.min(100, Math.round((Math.abs(w.deltaMin) / maxWeekAbs) * 100));
+      const negPct = w.deltaMin < 0 ? pct : 0;
+      const posPct = w.deltaMin > 0 ? pct : 0;
+      const valCol = w.deltaMin > 0 ? 'var(--success)' : (w.deltaMin < 0 ? 'var(--danger)' : 'var(--text-muted)');
+      const yrTag = period === 'all' ? ` '${String(w.isoYear).slice(2)}` : '';
+      return `<div class="stat-week-row">
+        <div class="stat-week-lbl">${t('stats.weekPrefix')} ${pad2(w.kw)}${yrTag}<small>${fmtHM(w.netMin)}</small></div>
+        <div class="stat-diverge">
+          <div class="stat-diverge-neg"><div class="stat-diverge-bar" style="width:${negPct}%;background:var(--danger)"></div></div>
+          <div class="stat-diverge-zero"></div>
+          <div class="stat-diverge-pos"><div class="stat-diverge-bar" style="width:${posPct}%;background:var(--success)"></div></div>
+        </div>
+        <div class="stat-week-val" style="color:${valCol}">${fmtSignedHM(w.deltaMin)}</div>
+      </div>`;
+    }).join('');
+
+    /* Timeline span between 06:00 (360) and 20:00 (1200) */
+    const tlMin = 360, tlMax = 1200;
+    const clampPct = v => Math.max(0, Math.min(100, ((v - tlMin) / (tlMax - tlMin)) * 100));
+    const spanLeft = st.avgStartMin != null ? clampPct(st.avgStartMin) : 0;
+    const spanRight = st.avgEndMin != null ? clampPct(st.avgEndMin) : 0;
+    const spanW = Math.max(2, spanRight - spanLeft);
+
+    html += `<div class="stats-grid-2" style="margin-bottom:12px">
+      <div class="card">
+        <h2>${ico('calendar')} ${t('stats.weeklyOvertime')}</h2>
+        <div class="stat-week-list">${weeksHtml}</div>
+      </div>
+      <div class="card">
+        <h2>${ico('clock')} ${t('stats.avgTimes')}</h2>
+        <div class="stat-clock-pair">
+          <div class="stat-clock-box">
+            <div class="c-lbl">${t('stats.avgStart')}</div>
+            <div class="c-val">${st.avgStartMin != null ? fromMin(st.avgStartMin) : '–'}</div>
+          </div>
+          <div class="stat-clock-box">
+            <div class="c-lbl">${t('stats.avgEnd')}</div>
+            <div class="c-val">${st.avgEndMin != null ? fromMin(st.avgEndMin) : '–'}</div>
+          </div>
+        </div>
+        ${st.avgStartMin != null && st.avgEndMin != null ? `
+          <div class="stat-timeline-track">
+            <div class="stat-timeline-span" style="left:${spanLeft.toFixed(1)}%;width:${spanW.toFixed(1)}%"></div>
+          </div>
+          <div class="stat-timeline-axis"><span>06:00</span><span>10:00</span><span>14:00</span><span>18:00</span><span>20:00</span></div>
+        ` : ''}
+        <div class="muted" style="font-size:12px;margin-top:10px;display:flex;flex-direction:column;gap:3px">
+          ${st.avgSpanMin != null ? `<div>${tRaw('stats.avgSpan', fmtHM(st.avgSpanMin))}</div>` : ''}
+          ${st.earliestStart != null ? `<div>${tRaw('stats.earliest', fromMin(st.earliestStart))} · ${tRaw('stats.latest', fromMin(st.latestEnd))}</div>` : ''}
+        </div>
+      </div>
+    </div>`;
+
+    /* Grid: 5. Homeoffice-Anteil + Arbeitszeit nach Projektthema */
+    const projBars = st.projects.map(p => `<div class="stat-bar-row">
+      <div class="stat-bar-head">
+        <span style="display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+          <span class="legend-dot" style="background:${p.color};width:10px;height:10px;flex-shrink:0"></span>
+          ${escapeHtml(p.name)}
+        </span>
+        <strong style="white-space:nowrap">${fmtHM(p.netMin)} <span class="muted" style="font-weight:500">(${p.pct}%)</span></strong>
+      </div>
+      <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${p.pct}%;background:${p.color}"></div></div>
+    </div>`).join('');
+
+    html += `<div class="stats-grid-2" style="margin-bottom:12px">
+      <div class="card">
+        <h2>${ico('home')} ${t('stats.hoShare')}</h2>
+        <div class="stat-split-track" style="margin:8px 0 10px">
+          <div class="stat-split-seg" style="width:${st.officePct}%;background:var(--office)"></div>
+          <div class="stat-split-seg" style="width:${st.hoPct}%;background:var(--ho)"></div>
+        </div>
+        <div class="stat-clock-pair">
+          <div class="stat-clock-box">
+            <div class="c-lbl" style="color:var(--office)">${t('time.office')}</div>
+            <div class="c-val">${st.officePct}%</div>
+            <div class="muted" style="font-size:11.5px;margin-top:2px">${fmtHM(st.officeMin)}</div>
+          </div>
+          <div class="stat-clock-box">
+            <div class="c-lbl" style="color:var(--ho)">${t('time.ho')}</div>
+            <div class="c-val">${st.hoPct}%</div>
+            <div class="muted" style="font-size:11.5px;margin-top:2px">${fmtHM(st.hoMin)}</div>
+          </div>
+        </div>
+        <div class="muted" style="font-size:12px;text-align:center">${tRaw('stats.hoDaysSummary', st.officeDays, st.hoDays, st.mixedDays)}</div>
+      </div>
+      <div class="card">
+        <h2>${ico('tasks')} ${t('stats.byProject')}</h2>
+        <div class="stat-bar-group">${projBars}</div>
+      </div>
+    </div>`;
+  }
+
+  /* 6. Urlaub und Krankheitstage (always shown, even if no work entries yet!) */
+  const quotaYear = period === 'all' ? curY : selY;
+  const yVacUsed = vacationUsed(quotaYear);
+  const yVacEnt = state.settings.vacationDays;
+  const yVacLeft = yVacEnt - yVacUsed;
+  const yVacPct = yVacEnt > 0 ? Math.min(100, Math.round((yVacUsed / yVacEnt) * 100)) : 0;
+
+  html += `<div class="card">
+    <div class="section-hd">
+      <h2>${ico('plane')} ${t('stats.absencesTitle')}</h2>
+      <button class="btn btn-sm" data-action="nav" data-view="absences">${t('nav.absences')}</button>
+    </div>
+    <div class="stat-abs-grid">
+      <div class="stat-abs-box">
+        <div class="a-val" style="color:var(--vacation)">${st.vacDays}</div>
+        <div class="a-lbl">${t('abs.vacation')}</div>
+      </div>
+      <div class="stat-abs-box">
+        <div class="a-val" style="color:var(--warning)">${st.carryDays}</div>
+        <div class="a-lbl">${t('stats.absCarry')}</div>
+      </div>
+      <div class="stat-abs-box">
+        <div class="a-val" style="color:var(--sick)">${st.sickDays}</div>
+        <div class="a-lbl">${t('abs.sick')}</div>
+      </div>
+    </div>
+    <div class="stat-bar-row">
+      <div class="stat-bar-head">
+        <span class="muted" style="font-size:12px">${tRaw('stats.absYearQuota', quotaYear, yVacUsed, yVacEnt, yVacLeft)}</span>
+        <strong style="font-size:12px">${yVacPct}%</strong>
+      </div>
+      <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${yVacPct}%;background:var(--vacation)"></div></div>
+    </div>
+    ${period !== 'all' ? `<div class="muted" style="font-size:11.5px;margin-top:8px">${t('stats.absHolidays')}: <strong>${st.holidayDays}</strong></div>` : ''}
+  </div>`;
+
+  return html;
 }
 
 /* ==================== ABSENCES ==================== */
@@ -3994,6 +4687,32 @@ function runSelfTest(){
     }
   });
 
+  test(t('selftest.stats'), ()=>{
+    const origEntries = state.timeEntries;
+    const origTarget = state.settings.netDailyMinutes;
+    try{
+      state.settings.netDailyMinutes = 480;
+      state.timeEntries = [
+        {id:'t1', date:'2026-03-02', mode:'office', start:'08:00', end:'17:00', breakMin:30, netMin:510, projectId:'p_general'},
+        {id:'t2', date:'2026-03-03', mode:'ho', start:'08:30', end:'17:00', breakMin:30, netMin:480, projectId:'p_training'}
+      ];
+      const st = computeStatsForPeriod('month', 2026, 3);
+      return st.workedDays === 2 &&
+        st.totalNetMin === 990 &&
+        st.totalBreakMin === 60 &&
+        st.targetBookedMin === 960 &&
+        st.flexMin === 30 &&
+        st.avgStartMin === 495 &&
+        st.avgEndMin === 1020 &&
+        st.hoDays === 1 && st.officeDays === 1 &&
+        st.weeks.length === 1 && st.weeks[0].deltaMin === 30 &&
+        st.trendPoints.length === 2;
+    } finally {
+      state.timeEntries = origEntries;
+      state.settings.netDailyMinutes = origTarget;
+    }
+  });
+
   test(t('selftest.dynamicTarget'), ()=>{
     const origTarget = state.settings.netDailyMinutes;
     try{
@@ -4006,7 +4725,10 @@ function runSelfTest(){
   });
 
   test(t('selftest.tRaw'), ()=>{
-    return tRaw('time.minBreak', 30).includes('30') && !tRaw('time.minBreak', 30).includes('%s');
+    const single = tRaw('time.minBreak', 30);
+    const multi = tRaw('stats.hoDaysSummary', 3, 1, 0);
+    return single.includes('30') && !single.includes('%s') &&
+      multi.includes('3') && multi.includes('1') && multi.includes('0') && !multi.includes('%s');
   });
 
   test(t('selftest.break'), ()=>{
@@ -4153,6 +4875,39 @@ function handleAction(action, el, e){
         saveState(); toast(t('msg.deleted')); renderView();
       }
       break;
+    case 'stats-period':
+      ui.statsPeriod = el.dataset.period || 'month';
+      renderView();
+      break;
+    case 'stats-prev':
+      if(ui.statsPeriod === 'year'){
+        ui.statsYear = (ui.statsYear || new Date().getFullYear()) - 1;
+      } else {
+        let y = ui.statsYear || new Date().getFullYear();
+        let m = (ui.statsMonth || (new Date().getMonth() + 1)) - 1;
+        if(m < 1){ m = 12; y--; }
+        ui.statsYear = y; ui.statsMonth = m;
+      }
+      renderView();
+      break;
+    case 'stats-next':
+      if(ui.statsPeriod === 'year'){
+        ui.statsYear = (ui.statsYear || new Date().getFullYear()) + 1;
+      } else {
+        let y = ui.statsYear || new Date().getFullYear();
+        let m = (ui.statsMonth || (new Date().getMonth() + 1)) + 1;
+        if(m > 12){ m = 1; y++; }
+        ui.statsYear = y; ui.statsMonth = m;
+      }
+      renderView();
+      break;
+    case 'stats-current': {
+      const now = new Date();
+      ui.statsYear = now.getFullYear();
+      ui.statsMonth = now.getMonth() + 1;
+      renderView();
+      break;
+    }
     case 'abs-year-prev':
       ui.absencesYear = (ui.absencesYear || new Date().getFullYear()) - 1;
       renderView();
