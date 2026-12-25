@@ -11,15 +11,15 @@
 <title>myWorkTime</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="apple-touch-icon" sizes="180x180" id="appleIcon" href="icon.png">
+<link rel="apple-touch-icon" sizes="180x180" id="appleIcon" href="icon-180.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;overflow-x:hidden}
 :root{
 --bg:#eff3f8;--bg-card:#fff;--bg-elev:#fff;--text:#161a22;--text-muted:#64748b;
---border:#c7d2e4;--primary:#4a587a;--primary-soft:#eff3f8;
---office:#4a587a;--ho:#0d9488;--event:#6366f1;--reminder:#d97706;
---vacation:#059669;--sick:#e11d48;--success:#059669;--danger:#dc2626;--warning:#d97706;
+--border:#c7d2e4;--primary:#4a587a;--primary-btn:#4a587a;--primary-soft:#eff3f8;
+--office:#4a587a;--ho:#0d9488;--ho-btn:#0f766e;--event:#6366f1;--reminder:#d97706;--holiday:#0284c7;
+--vacation:#059669;--sick:#e11d48;--success:#059669;--danger:#dc2626;--danger-btn:#dc2626;--warning:#d97706;
 --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
 --header-h:56px;--nav-h:62px;
 --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
@@ -28,15 +28,17 @@ html,body{margin:0;padding:0;overflow-x:hidden}
 [data-theme="dark"]{
 color-scheme:dark;
 --bg:#0b0e14;--bg-card:#151a22;--bg-elev:#1a202b;--text:#e6e9ef;--text-muted:#94a3b8;
---border:#28303d;--primary:#7b8fb3;--primary-soft:rgba(123,143,179,.16);
---office:#7b8fb3;--ho:#14b8a6;--event:#818cf8;--reminder:#f59e0b;
---vacation:#7b8fb3;--sick:#fb7185;--success:#7b8fb3;--danger:#f87171;--warning:#f59e0b;
+--border:#28303d;--primary:#8fa6cc;--primary-btn:#4a608a;--primary-soft:rgba(143,166,204,.16);
+--office:#7b8fb3;--ho:#14b8a6;--ho-btn:#0f766e;--event:#818cf8;--reminder:#f59e0b;--holiday:#38bdf8;
+--vacation:#34d399;--sick:#fb7185;--success:#34d399;--danger:#f87171;--danger-btn:#dc2626;--warning:#f59e0b;
 --shadow:0 1px 3px rgba(0,0,0,.4);
 }
 body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
 font-size:15px;line-height:1.45;background:var(--bg);color:var(--text);
 -webkit-font-smoothing:antialiased;min-height:100dvh}
 button,input,select,textarea{font-family:inherit;font-size:16px;color:inherit}
+select{background-color:var(--bg-card);color:var(--text);border:1px solid var(--border);border-radius:10px}
+select option{background-color:var(--bg-card);color:var(--text)}
 button{cursor:pointer;touch-action:manipulation;border:none;background:none;padding:0}
 a{color:var(--primary);text-decoration:none}
 :focus-visible{outline:2px solid var(--primary);outline-offset:2px}
@@ -77,7 +79,7 @@ display:flex;align-items:center;justify-content:center}
 
 /* Error banner */
 .error-banner{position:fixed;top:calc(var(--header-h) + var(--safe-top) + 6px);
-left:50%;transform:translateX(-50%);z-index:200;background:var(--danger);color:#fff;
+left:50%;transform:translateX(-50%);z-index:200;background:var(--danger-btn);color:#fff;
 padding:10px 16px;border-radius:10px;font-size:13px;max-width:92vw;
 box-shadow:0 4px 12px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px}
 .error-banner[hidden]{display:none}
@@ -161,10 +163,12 @@ transition:all .15s;white-space:nowrap}
 .btn:hover{background:var(--border)}
 .btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
-.btn-primary:hover{filter:brightness(1.08)}
-.btn-danger{background:var(--danger);color:#fff;border-color:var(--danger)}
-.btn-danger:hover{filter:brightness(1.08)}
+.btn-primary{background:var(--primary-btn);color:#fff;border-color:var(--primary-btn)}
+.btn-primary:hover{background:var(--primary-btn);filter:brightness(1.1)}
+.btn-ho{background:var(--ho-btn);color:#fff;border-color:var(--ho-btn)}
+.btn-ho:hover{background:var(--ho-btn);filter:brightness(1.1)}
+.btn-danger{background:var(--danger-btn);color:#fff;border-color:var(--danger-btn)}
+.btn-danger:hover{background:var(--danger-btn);filter:brightness(1.1)}
 .btn-ghost{background:transparent}
 .btn-sm{min-height:36px;padding:0 10px;font-size:13px;gap:5px}
 .btn-sm svg.ico{width:16px;height:16px}
@@ -176,9 +180,9 @@ transition:all .15s;white-space:nowrap}
 .field{margin-bottom:12px}
 .field label{display:block;font-size:12px;font-weight:700;color:var(--text-muted);
 margin-bottom:5px;letter-spacing:.02em;line-height:1.25}
-.field input,.field select,.field textarea{width:100%;max-width:100%;min-width:0;
+.field input:not([type=checkbox]):not([type=radio]),.field select,.field textarea{width:100%;max-width:100%;min-width:0;
 padding:11px 12px;border-radius:10px;
-border:1px solid var(--border);background:var(--bg-card);color:var(--text);
+border:1px solid var(--border);background-color:var(--bg-card);color:var(--text);
 font-size:16px;line-height:1.2;min-height:44px;transition:border .15s;
 -webkit-appearance:none;appearance:none}
 .field input[type=time],.field input[type=date],.field input[type=month]{
@@ -201,7 +205,7 @@ align-items:end;margin-bottom:12px}
 gap:10px;align-items:end;margin-bottom:12px}
 .field-row-3 > .field{min-width:0;margin-bottom:0}
 .field-hint{font-size:11px;color:var(--text-muted);margin-top:4px}
-input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--primary);cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--primary-btn);cursor:pointer;flex-shrink:0}
 
 /* KPI cards */
 .kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
@@ -256,16 +260,16 @@ td.acts .btn:first-child{margin-left:0}
 /* Chips / badges */
 .chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;
 font-size:11px;font-weight:600;white-space:nowrap}
-.chip-mode-office{background:var(--office);color:#fff}
-.chip-mode-ho{background:var(--ho);color:#fff}
+.chip-mode-office{background:var(--primary-btn);color:#fff}
+.chip-mode-ho{background:var(--ho-btn);color:#fff}
 .chip-tag{background:var(--bg);color:var(--text);border:1px solid var(--border)}
 .chip-selected{outline:2px solid var(--primary);outline-offset:1px}
 .badge{display:inline-block;padding:2px 7px;border-radius:6px;font-size:10px;
 font-weight:700;text-transform:uppercase;letter-spacing:.03em}
-.badge-p1{background:var(--danger);color:#fff}
-.badge-p2{background:var(--warning);color:#fff}
-.badge-p3{background:var(--text-muted);color:#fff}
-.badge-done{background:var(--success);color:#fff}
+.badge-p1{background:var(--danger-btn);color:#fff}
+.badge-p2{background:#b45309;color:#fff}
+.badge-p3{background:#475569;color:#fff}
+.badge-done{background:#047857;color:#fff}
 
 /* Bars */
 .bars{display:flex;align-items:flex-end;gap:6px;height:130px;padding:10px 0 0;
@@ -295,17 +299,22 @@ font-weight:600}
 .cal-dow{text-align:center;font-size:10px;font-weight:700;color:var(--text-muted);
 padding:4px 0;text-transform:uppercase}
 .cal-cell{aspect-ratio:1;border-radius:8px;border:1px solid var(--border);
-background:var(--bg-card);padding:3px;display:flex;flex-direction:column;
-align-items:flex-start;justify-content:flex-start;gap:2px;font-size:11px;
-position:relative;overflow:hidden;min-height:46px;cursor:pointer}
+background:var(--bg-card);padding:4px 5px;display:flex;flex-direction:column;
+align-items:flex-start;justify-content:flex-start;gap:3px;font-size:11px;
+position:relative;overflow:hidden;min-height:46px;cursor:pointer;transition:border-color .15s,background .15s}
+.cal-cell:hover{border-color:var(--primary)}
 .cal-cell.other-month{opacity:.35}
 .cal-cell.today{border-color:var(--primary);border-width:2px}
 .cal-cell.selected{background:var(--primary-soft)}
-.cal-cell.we{background:var(--bg);opacity:.6}
+.cal-cell.we{background:var(--bg);opacity:.65}
 .cal-cell .num{font-weight:700;font-size:12px;line-height:1}
-.cal-dots{display:flex;gap:2px;flex-wrap:wrap}
-.cal-dot{width:5px;height:5px;border-radius:50%}
-@media(min-width:520px){.cal-cell{min-height:62px;font-size:12px}}
+.cal-dots{display:flex;gap:3px;flex-wrap:wrap}
+.cal-dot{width:6px;height:6px;border-radius:50%}
+@media(min-width:520px){.cal-cell{aspect-ratio:auto;min-height:60px;padding:6px 8px;font-size:12px}}
+.cal-task-row{display:flex;gap:8px;align-items:center;padding:6px 8px;margin:0 -8px;font-size:13px;cursor:pointer;border-radius:6px;transition:background .15s}
+.cal-task-row:hover{background:var(--primary-soft)}
+.agenda-task-row{display:flex;gap:8px;align-items:center;padding:8px 6px;margin:0 -6px;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer;border-radius:6px;transition:background .15s}
+.agenda-task-row:hover{background:var(--primary-soft)}
 
 /* Tasks / Kanban */
 .kanban{display:grid;grid-template-columns:1fr;gap:12px}
@@ -314,11 +323,18 @@ position:relative;overflow:hidden;min-height:46px;cursor:pointer}
 .kanban-col h3{margin:0 0 10px;font-size:12px;font-weight:700;
 text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted)}
 .task-item{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);
-padding:10px;margin-bottom:8px;cursor:pointer;transition:box-shadow .15s}
+padding:10px;margin-bottom:8px;cursor:pointer;transition:box-shadow .15s;display:flex;align-items:flex-start;gap:10px}
 .task-item:hover{box-shadow:var(--shadow)}
-.task-item.done{opacity:.6}
+.task-item.done{opacity:.62}
 .task-item.done .task-title{text-decoration:line-through}
-.task-title{font-weight:600;font-size:14px;margin-bottom:4px}
+.task-check-btn{width:24px;height:24px;border-radius:6px;border:1.5px solid var(--border);
+background:var(--bg-card);color:transparent;display:inline-flex;align-items:center;
+justify-content:center;flex-shrink:0;margin-top:1px;transition:all .15s}
+.task-check-btn:hover{border-color:var(--primary)}
+.task-check-btn.checked{background:#047857;border-color:#047857;color:#fff}
+.task-check-btn svg.ico{width:14px;height:14px}
+.task-body{flex:1;min-width:0}
+.task-title{font-weight:600;font-size:14px;margin-bottom:4px;overflow-wrap:anywhere}
 .task-meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11px;
 color:var(--text-muted)}
 .task-del-btn{min-height:28px!important;padding:0 6px!important;margin-left:auto;
@@ -344,7 +360,7 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0}
 background:rgba(220,38,38,.05)}
 .danger-zone h3{color:var(--danger)}
 .sample-zone{border:1px solid var(--primary);border-radius:var(--radius);padding:12px;
-background:rgba(37,99,235,.05)}
+background:var(--primary-soft)}
 
 /* Modal */
 .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;
@@ -386,8 +402,9 @@ border-bottom:1px solid var(--border)}
 input[type=file]{width:100%;padding:10px;border:1px dashed var(--border);
 border-radius:10px;background:var(--bg);font-size:13px}
 .dropzone{border:2px dashed var(--border);border-radius:var(--radius);padding:20px;
-text-align:center;color:var(--text-muted);font-size:13px;transition:all .15s}
-.dropzone.drag{border-color:var(--primary);background:var(--primary-soft)}
+text-align:center;color:var(--text-muted);font-size:13px;transition:all .15s;cursor:pointer;
+display:flex;flex-direction:column;align-items:center;gap:6px}
+.dropzone:hover,.dropzone.drag{border-color:var(--primary);background:var(--primary-soft);color:var(--text)}
 
 /* Dashboard mini-lists */
 .mini-row{display:flex;gap:10px;align-items:center;padding:8px 0;
@@ -402,7 +419,7 @@ border-bottom:1px solid var(--border)}
 
 <header class="app-header">
   <div class="header-inner">
-    <a class="brand" href="index.html" aria-label="myWorkTime – Dashboard">
+    <a class="brand" id="brandLink" href="index.html" aria-label="myWorkTime – Dashboard">
       <svg class="brand-clock" viewBox="0 0 64 64" width="24" height="24" aria-hidden="true">
         <defs>
           <linearGradient id="bcbg" x1="0" y1="0" x2="1" y2="1">
@@ -430,17 +447,17 @@ border-bottom:1px solid var(--border)}
       <span data-i18n="appName">myWorkTime</span>
     </a>
     <div class="header-actions">
-      <button class="icon-btn" data-action="toggle-theme" title="Theme" aria-label="Theme"><span id="themeIcon"></span></button>
-      <button class="lang-btn" data-action="toggle-lang" aria-label="Language"><span id="langLabel">DE</span></button>
-      <a href="info.html" class="icon-btn" title="Info" aria-label="Info" data-icon="info"></a>
-      <button class="icon-btn" data-action="nav" data-view="settings" title="Settings" aria-label="Settings" data-icon="settings"></button>
+      <button class="icon-btn" id="themeBtn" data-action="toggle-theme" title="Design wechseln" aria-label="Design wechseln"><span id="themeIcon"></span></button>
+      <button class="lang-btn" id="langBtn" data-action="toggle-lang" title="Sprache wechseln" aria-label="Sprache wechseln"><span id="langLabel">DE</span></button>
+      <a href="info.html" class="icon-btn" id="infoLink" title="Info" aria-label="Info" data-icon="info"></a>
+      <button class="icon-btn" id="settingsBtn" data-action="nav" data-view="settings" title="Einstellungen" aria-label="Einstellungen" data-icon="settings"></button>
     </div>
   </div>
 </header>
 
-<div class="error-banner" id="errorBanner" hidden>
+<div class="error-banner" id="errorBanner" role="alert" hidden>
   <span id="errorBannerText"></span>
-  <button data-action="dismiss-error" aria-label="Close" data-icon="close"></button>
+  <button id="dismissErrorBtn" data-action="dismiss-error" aria-label="Schließen" data-icon="close"></button>
 </div>
 
 <div class="app-shell">
@@ -458,7 +475,6 @@ border-bottom:1px solid var(--border)}
 
 /* ==================== CONSTANTS ==================== */
 const STORAGE_KEY = 'myworktime_v1';
-const YEAR_MIN = 2024, YEAR_MAX = 2035;
 
 const STATES_DE = [
   {code:'BW',de:'Baden-Württemberg',en:'Baden-Württemberg'},
@@ -560,7 +576,9 @@ const I18N = {
     'nav.calendar':'Kalender','nav.tasks':'Aufgaben','nav.reminders':'Memo',
     'nav.settings':'Einstellungen',
     'nav.short.dashboard':'Start','nav.short.time':'Zeiten','nav.short.absences':'Abwesend',
-    'nav.short.calendar':'Kalender','nav.short.tasks':'Tasks','nav.short.reminders':'Memo',
+    'nav.short.calendar':'Kalender','nav.short.tasks':'Aufgaben','nav.short.reminders':'Memo',
+    'header.brand':'myWorkTime – Start','header.theme':'Design wechseln','header.lang':'Sprache wechseln',
+    'header.info':'Info','header.settings':'Einstellungen',
     'project.general':'Allgemein','project.client':'Kundenarbeit',
     'project.development':'Entwicklung','project.design':'Konzept & Design',
     'project.meetings':'Besprechungen','project.administration':'Verwaltung',
@@ -585,6 +603,7 @@ const I18N = {
     'dash.toTasks':'Alle Aufgaben','dash.toReminders':'Alle Erinnerungen',
     'time.title':'Zeiten','time.office':'Büro','time.ho':'Homeoffice',
     'time.weeklyChart':'Wochenstunden','time.entries':'Zeiterfassung',
+    'time.entrySingular':'Eintrag','time.entryPlural':'Einträge',
     'time.last4Weeks':'Letzte 4 Wochen','time.olderHidden':'%s ältere ausgeblendet',
     'time.showAll':'Alle anzeigen','time.show4Weeks':'Nur 4 Wochen',
     'time.start':'Start','time.end':'Ende','time.pauseMin':'Pause (Min.)',
@@ -593,7 +612,6 @@ const I18N = {
     'time.noEntries':'Noch keine Zeiteinträge','time.hoursWorked':'Gearbeitet',
     'time.noEntriesHint':'Erfasse deine Arbeitszeit oben oder mit einer Schnellbuchung.',
     'time.remaining':'Restkontingent','time.capped':'Auf Restkontingent gekappt',
-    'time.warn745':'Warnung: 7h 45m erreicht.',
     'time.limitReached':'Netto-Obergrenze erreicht.',
     'time.locked':'Obergrenze erreicht – heute keine weitere HO-Buchung möglich.',
     'time.minBreak':'Pause unter Mindestpause (%s Min.) – bitte anpassen.',
@@ -617,6 +635,7 @@ const I18N = {
     'abs.addHoliday':'Zusätzlichen Feiertag',
     'abs.from':'Von','abs.to':'Bis','abs.singleDay':'Einzelner Tag',
     'abs.range':'Zeitraum','abs.workdays':'Arbeitstage',
+    'abs.invalidRange':'Enddatum darf nicht vor dem Startdatum liegen.',
     'abs.used':'Verbraucht','abs.remaining':'Verbleibend','abs.entitlement':'Anspruch',
     'abs.noAbsences':'Keine Abwesenheiten erfasst',
     'abs.autoHolidays':'Automatische gesetzliche Feiertage',
@@ -627,9 +646,10 @@ const I18N = {
     'cal.event':'Termin','cal.addEvent':'Termin hinzufügen','cal.editEvent':'Termin bearbeiten',
     'cal.link':'Meeting-Link','cal.legend':'Legende',
     'cal.today':'Heute','cal.prev':'Zurück','cal.next':'Weiter',
-    'cal.eventsSection':'Termine & Erinnerungen',
-    'cal.eventsSub':'Alle anstehenden Termine ab heute',
-    'tasks.title':'Aufgaben','tasks.list':'Liste','tasks.kanban':'Kanban',
+    'cal.eventsSection':'Termine & Aufgaben',
+    'cal.eventsSub':'Alle anstehenden Termine und offenen Aufgaben ab heute',
+    'tasks.title':'Aufgaben','tasks.sub':'Aufgaben organisieren, priorisieren und abhaken',
+    'tasks.list':'Liste','tasks.kanban':'Kanban',
     'tasks.todo':'Zu erledigen','tasks.doing':'In Arbeit','tasks.done':'Erledigt',
     'tasks.add':'Aufgabe hinzufügen','tasks.edit':'Aufgabe bearbeiten',
     'tasks.deleteConfirm':'Aufgabe löschen?',
@@ -637,12 +657,14 @@ const I18N = {
     'tasks.search':'Suchen…','tasks.notePlaceholder':'Mehrzeilige Notiz…',
     'tasks.p1':'Hoch','tasks.p2':'Mittel','tasks.p3':'Niedrig',
     'tasks.createMemo':'Auch als Memo anlegen','tasks.memoTime':'Memo-Zeit',
-    'rem.title':'Memo','rem.add':'Erinnerung hinzufügen','rem.edit':'Erinnerung bearbeiten',
-    'rem.snooze':'Schlummern','rem.snooze5':'5 Min','rem.snooze15':'15 Min','rem.snooze60':'1 Std',
+    'tasks.markDone':'Als erledigt markieren','tasks.markTodo':'Als offen markieren',
+    'rem.title':'Memo','rem.sub':'Erinnerungen und verknüpfte Aufgaben-Memos',
+    'rem.add':'Erinnerung hinzufügen','rem.edit':'Erinnerung bearbeiten',
     'rem.markDone':'Erledigt','rem.noReminders':'Keine Erinnerungen',
     'rem.notify':'Browser-Benachrichtigung erlauben','rem.notifyDenied':'Benachrichtigungen abgelehnt',
     'set.title':'Einstellungen','set.sub':'Arbeitsort, Zeiten, Projekte und Hashtags',
     'set.location':'Arbeitsort / Region','set.city':'Ort / Stadt (optional)',
+    'set.locationAT':'Österreich','set.locationCH':'Schweiz','set.locationNone':'Keine automatischen Feiertage',
     'set.cityHint':'z. B. „Augsburg" für Friedensfest oder „Sorben" für Fronleichnam in Sachsen/Thüringen',
     'set.holidays':'Individuelle Feiertage (Checkboxen)',
     'set.holidaysHint':'Regionaltypische Feiertage können hier ab-/anwählt werden.',
@@ -655,6 +677,7 @@ const I18N = {
     'set.standardProject':'Standard',
     'set.standardProjectHint':'Das Standard-Projekt kann umbenannt, aber nicht gelöscht werden.',
     'set.hashtags':'Hashtags (#)','set.addHashtag':'Hashtag hinzufügen','set.hashtagName':'Schlagwort',
+    'set.hashtagPrefixHint':'#Präfix wird automatisch ergänzt',
     'set.selftest':'Selbsttest','set.selftestBtn':'Selbsttest ausführen',
     'set.danger':'Gefahrenbereich','set.deleteAll':'Alle Daten löschen',
     'set.deleteAllConfirm':'Wirklich ALLE Daten löschen? Arbeitszeiten, Termine, Aufgaben, Erinnerungen, Abwesenheiten und Einstellungen werden unwiderruflich entfernt.',
@@ -669,12 +692,13 @@ const I18N = {
     'set.backupNudgeNever':'Noch kein Backup erstellt – iOS Safari löscht localStorage nach 7 Tagen Inaktivität.',
     'set.backupNudge':'Letztes Backup älter als 7 Tage – iOS Safari löscht localStorage nach 7 Tagen Inaktivität.',
     'set.backupNudgeShort':'Backup empfohlen (iOS: 7 Tage)',
-    'set.csvImportHint':'CSV-Datei hier ablegen oder auswählen. Erkannte Spalten: Datum, Start, Ende, Pause, Projekt, Notiz.',
+    'set.csvImportHint':'CSV-Datei hier ablegen oder klicken zum Auswählen. Erkannte Spalten: Datum, Start, Ende, Pause, Projekt, Notiz.',
     'set.importPreview':'Vorschau','set.importSave':'Importieren','set.importNetto':'Netto = Ende − Start − Pause',
     'set.importDuration':'Direkte Dauerübernahme','set.importCap':'Auf HO-Obergrenze kappen',
     'set.importOverwrite':'Bestehende überschreiben','set.imported':'%s Einträge importiert',
     'set.importSkipped':'%s Zeilen übersprungen (Wochenende/Feiertag/ungültig)',
     'set.validRows':'gültig','set.conflicts':'Konflikte','set.blockedRows':'blockiert','set.invalidRows':'ungültig',
+    'set.moreRows':'… %s weitere',
     'set.importMerge':'Zusammenführen','set.importReplace':'Ersetzen','set.newItems':'neu',
     'set.jsonImportPreviewTitle':'Backup-Import',
     'set.jsonImportPreviewHint':'Diese Daten werden geladen:',
@@ -682,7 +706,7 @@ const I18N = {
     'set.copyDone':'In Zwischenablage kopiert','set.copyFail':'Kopieren fehlgeschlagen',
     'set.monthExport':'Monatsexport',
     'set.monthExportMonth':'Monat auswählen',
-    'set.monthExportBtn':'CSV exportieren (Datum;Start;Ende;Mode)',
+    'set.monthExportBtn':'CSV exportieren (Datum;Start;Ende;Modus)',
     'set.monthExportDone':'%s Einträge exportiert',
     'set.monthExportEmpty':'Keine Einträge in diesem Monat',
     'set.sampleData':'Beispieldaten','set.sampleHint':'Zum Ausprobieren: erzeugt Zeiteinträge für die laufende Woche sowie Beispiel-Aufgaben, Termine und Erinnerungen. Alle Beispieldaten sind markiert und lassen sich gezielt wieder entfernen.',
@@ -698,6 +722,9 @@ const I18N = {
     'warn.sick':'Krankheitstag – nicht buchbar',
     'msg.saved':'Gespeichert','msg.deleted':'Gelöscht','msg.added':'Hinzugefügt',
     'msg.error':'Fehler','msg.noFile':'Keine Datei ausgewählt',
+    'msg.invalidTime':'Ungültige Zeit','msg.netPositive':'Nettozeit muss größer als 0 sein.',
+    'msg.exceedsMidnight':'Buchung würde über Mitternacht hinausgehen.',
+    'msg.invalidFormat':'Ungültiges Format','msg.noValidData':'Keine gültigen Daten gefunden',
     'msg.minOneProject':'Mindestens ein Projektthema erforderlich',
     'msg.standardNotDeletable':'Standard-Projekt kann nicht gelöscht werden',
     'msg.selftestDone':'Selbsttest abgeschlossen',
@@ -708,6 +735,9 @@ const I18N = {
     'selftest.project':'Projekt- & Hashtag-Verwaltung',
     'selftest.absence':'Urlaubs-DOM-Trennung (ID-Präfixe)',
     'selftest.vacationDays':'Urlaub an Feiertagen und Wochenenden',
+    'selftest.vacationDedup':'Urlaubs-Deduplizierung bei Überschneidung',
+    'selftest.dynamicTarget':'Dynamisches Tagessoll & Wochenziel',
+    'selftest.tRaw':'Platzhalter-Ersetzung (%s)',
     'selftest.csv':'CSV-Parser',
     'selftest.header':'Fixierte Kopfzeile',
     'selftest.ok':'OK','selftest.fail':'FEHLER'
@@ -719,6 +749,8 @@ const I18N = {
     'nav.settings':'Settings',
     'nav.short.dashboard':'Home','nav.short.time':'Time','nav.short.absences':'Leave',
     'nav.short.calendar':'Calendar','nav.short.tasks':'Tasks','nav.short.reminders':'Memo',
+    'header.brand':'myWorkTime – Dashboard','header.theme':'Toggle theme','header.lang':'Switch language',
+    'header.info':'Info','header.settings':'Settings',
     'project.general':'General','project.client':'Client Work',
     'project.development':'Development','project.design':'Concept & Design',
     'project.meetings':'Meetings','project.administration':'Administration',
@@ -743,6 +775,7 @@ const I18N = {
     'dash.toTasks':'All tasks','dash.toReminders':'All reminders',
     'time.title':'Work Time','time.office':'Office','time.ho':'Home office',
     'time.weeklyChart':'Weekly hours','time.entries':'Time entries',
+    'time.entrySingular':'entry','time.entryPlural':'entries',
     'time.last4Weeks':'Last 4 weeks','time.olderHidden':'%s older hidden',
     'time.showAll':'Show all','time.show4Weeks':'Last 4 weeks only',
     'time.start':'Start','time.end':'End','time.pauseMin':'Break (min)',
@@ -751,7 +784,6 @@ const I18N = {
     'time.noEntries':'No time entries yet','time.hoursWorked':'Worked',
     'time.noEntriesHint':'Add your work time above or use quick booking.',
     'time.remaining':'Remaining','time.capped':'Capped to remaining',
-    'time.warn745':'Warning: 7h 45m reached.',
     'time.limitReached':'Net limit reached.',
     'time.locked':'Limit reached – no further HO booking today.',
     'time.minBreak':'Break below minimum (%s min) – please adjust.',
@@ -775,6 +807,7 @@ const I18N = {
     'abs.addHoliday':'Add custom holiday',
     'abs.from':'From','abs.to':'To','abs.singleDay':'Single day',
     'abs.range':'Range','abs.workdays':'Workdays',
+    'abs.invalidRange':'End date cannot be earlier than start date.',
     'abs.used':'Used','abs.remaining':'Remaining','abs.entitlement':'Entitlement',
     'abs.noAbsences':'No absences recorded',
     'abs.autoHolidays':'Automatic public holidays',
@@ -785,9 +818,10 @@ const I18N = {
     'cal.event':'Event','cal.addEvent':'Add event','cal.editEvent':'Edit event',
     'cal.link':'Meeting link','cal.legend':'Legend',
     'cal.today':'Today','cal.prev':'Prev','cal.next':'Next',
-    'cal.eventsSection':'Events & reminders',
-    'cal.eventsSub':'All upcoming events from today',
-    'tasks.title':'Tasks','tasks.list':'List','tasks.kanban':'Kanban',
+    'cal.eventsSection':'Events & tasks',
+    'cal.eventsSub':'All upcoming events and open tasks from today',
+    'tasks.title':'Tasks','tasks.sub':'Organize, prioritize and check off your tasks',
+    'tasks.list':'List','tasks.kanban':'Kanban',
     'tasks.todo':'To do','tasks.doing':'Doing','tasks.done':'Done',
     'tasks.add':'Add task','tasks.edit':'Edit task',
     'tasks.deleteConfirm':'Delete task?',
@@ -795,12 +829,14 @@ const I18N = {
     'tasks.search':'Search…','tasks.notePlaceholder':'Multi-line note…',
     'tasks.p1':'High','tasks.p2':'Medium','tasks.p3':'Low',
     'tasks.createMemo':'Also create as reminder','tasks.memoTime':'Reminder time',
-    'rem.title':'Reminders','rem.add':'Add reminder','rem.edit':'Edit reminder',
-    'rem.snooze':'Snooze','rem.snooze5':'5 min','rem.snooze15':'15 min','rem.snooze60':'1 hr',
+    'tasks.markDone':'Mark as done','tasks.markTodo':'Mark as to do',
+    'rem.title':'Reminders','rem.sub':'Reminders and linked task memos',
+    'rem.add':'Add reminder','rem.edit':'Edit reminder',
     'rem.markDone':'Done','rem.noReminders':'No reminders',
     'rem.notify':'Allow browser notifications','rem.notifyDenied':'Notifications denied',
     'set.title':'Settings','set.sub':'Location, times, projects and hashtags',
     'set.location':'Work location / region','set.city':'City (optional)',
+    'set.locationAT':'Austria','set.locationCH':'Switzerland','set.locationNone':'No automatic holidays',
     'set.cityHint':'e.g. "Augsburg" for Peace Festival or "Sorbs" for Corpus Christi in Saxony/Thuringia',
     'set.holidays':'Custom holidays (checkboxes)',
     'set.holidaysHint':'Region-specific holidays can be toggled here.',
@@ -813,6 +849,7 @@ const I18N = {
     'set.standardProject':'Default',
     'set.standardProjectHint':'The default project can be renamed but not deleted.',
     'set.hashtags':'Hashtags (#)','set.addHashtag':'Add hashtag','set.hashtagName':'Tag',
+    'set.hashtagPrefixHint':'# prefix is added automatically',
     'set.selftest':'Self-test','set.selftestBtn':'Run self-test',
     'set.danger':'Danger zone','set.deleteAll':'Delete all data',
     'set.deleteAllConfirm':'Really delete ALL data? Work times, events, tasks, reminders, absences and settings will be removed irrevocably.',
@@ -827,12 +864,13 @@ const I18N = {
     'set.backupNudgeNever':'No backup yet – iOS Safari clears localStorage after 7 days of inactivity.',
     'set.backupNudge':'Last backup older than 7 days – iOS Safari clears localStorage after 7 days of inactivity.',
     'set.backupNudgeShort':'Backup recommended (iOS: 7 days)',
-    'set.csvImportHint':'Drop CSV file here or select. Recognised columns: Date, Start, End, Break, Project, Note.',
+    'set.csvImportHint':'Drop CSV file here or click to select. Recognised columns: Date, Start, End, Break, Project, Note.',
     'set.importPreview':'Preview','set.importSave':'Import','set.importNetto':'Net = End − Start − Break',
     'set.importDuration':'Direct duration','set.importCap':'Cap HO at limit',
     'set.importOverwrite':'Overwrite existing','set.imported':'%s entries imported',
     'set.importSkipped':'%s rows skipped (weekend/holiday/invalid)',
     'set.validRows':'valid','set.conflicts':'conflicts','set.blockedRows':'blocked','set.invalidRows':'invalid',
+    'set.moreRows':'… %s more',
     'set.importMerge':'Merge','set.importReplace':'Replace','set.newItems':'new',
     'set.jsonImportPreviewTitle':'Backup import',
     'set.jsonImportPreviewHint':'This data will be loaded:',
@@ -840,7 +878,7 @@ const I18N = {
     'set.copyDone':'Copied to clipboard','set.copyFail':'Copy failed',
     'set.monthExport':'Month export',
     'set.monthExportMonth':'Select month',
-    'set.monthExportBtn':'Export CSV (date;start;end;mode)',
+    'set.monthExportBtn':'Export CSV (Date;Start;End;Mode)',
     'set.monthExportDone':'%s entries exported',
     'set.monthExportEmpty':'No entries in this month',
     'set.sampleData':'Sample data','set.sampleHint':'Try it out: creates time entries for the current week plus sample tasks, events and reminders. All sample data is flagged and can be removed selectively.',
@@ -856,6 +894,9 @@ const I18N = {
     'warn.sick':'Sick day – not bookable',
     'msg.saved':'Saved','msg.deleted':'Deleted','msg.added':'Added',
     'msg.error':'Error','msg.noFile':'No file selected',
+    'msg.invalidTime':'Invalid time','msg.netPositive':'Net time must be greater than 0.',
+    'msg.exceedsMidnight':'Entry would extend past midnight.',
+    'msg.invalidFormat':'Invalid format','msg.noValidData':'No valid data found',
     'msg.minOneProject':'At least one project topic required',
     'msg.standardNotDeletable':'Default project cannot be deleted',
     'msg.selftestDone':'Self-test complete',
@@ -866,6 +907,9 @@ const I18N = {
     'selftest.project':'Project & hashtag management',
     'selftest.absence':'Vacation DOM separation (ID prefixes)',
     'selftest.vacationDays':'Vacation on holidays and weekends',
+    'selftest.vacationDedup':'Vacation deduplication on overlap',
+    'selftest.dynamicTarget':'Dynamic daily & weekly targets',
+    'selftest.tRaw':'Placeholder interpolation (%s)',
     'selftest.csv':'CSV parser',
     'selftest.header':'Fixed header',
     'selftest.ok':'OK','selftest.fail':'FAIL'
@@ -881,24 +925,55 @@ const qsa = (sel, root) => Array.from((root||document).querySelectorAll(sel));
 const pad2 = n => String(n).padStart(2,'0');
 
 function t(key, vars){
-  const lang = state.settings.lang || 'de';
+  const lang = (state && state.settings && state.settings.lang) || 'de';
   let s = (I18N[lang] && I18N[lang][key]) || I18N.de[key] || key;
-  if(vars) for(const k in vars) s = s.replace('{'+k+'}', vars[k]).replace('{'+k+'}', vars[k]);
+  if(vars && typeof vars === 'object') for(const k in vars) s = s.split('{'+k+'}').join(vars[k]);
   return s;
 }
 function tRaw(key, vars){
-  const lang = state.settings.lang || 'de';
+  const lang = (state && state.settings && state.settings.lang) || 'de';
   let s = (I18N[lang] && I18N[lang][key]) || I18N.de[key] || key;
-  if(vars) for(const k in vars) s = s.split('%s').join(vars[k]);
+  if(vars != null){
+    if(typeof vars === 'object'){
+      for(const k in vars) s = s.replace('%s', String(vars[k]));
+    } else {
+      s = s.split('%s').join(String(vars));
+    }
+  }
   return s;
 }
 function escapeHtml(s){
   return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+function sanitizeColor(c, fallback){
+  const s = String(c||'').trim();
+  return /^#[0-9a-fA-F]{3,8}$/.test(s) ? s : (fallback || '#4a587a');
+}
+function fmtEntryCount(n){
+  return `${n} ${t(n === 1 ? 'time.entrySingular' : 'time.entryPlural')}`;
+}
+function updateHeaderLabels(){
+  const brand = $('brandLink');
+  if(brand) brand.setAttribute('aria-label', t('header.brand'));
+  const thBtn = $('themeBtn');
+  if(thBtn){ thBtn.setAttribute('title', t('header.theme')); thBtn.setAttribute('aria-label', t('header.theme')); }
+  const lBtn = $('langBtn');
+  if(lBtn){ lBtn.setAttribute('title', t('header.lang')); lBtn.setAttribute('aria-label', t('header.lang')); }
+  const iLink = $('infoLink');
+  if(iLink){ iLink.setAttribute('title', t('header.info')); iLink.setAttribute('aria-label', t('header.info')); }
+  const sBtn = $('settingsBtn');
+  if(sBtn){ sBtn.setAttribute('title', t('header.settings')); sBtn.setAttribute('aria-label', t('header.settings')); }
+  const dBtn = $('dismissErrorBtn');
+  if(dBtn) dBtn.setAttribute('aria-label', t('common.close'));
+}
 
+function dailyTargetMinutes(){
+  const v = state && state.settings && state.settings.netDailyMinutes;
+  return (v != null && !isNaN(v) && v > 0) ? v : 480;
+}
 function hoMaxMinutes(){
   const v = state.settings.hoMaxNetMinutes;
-  return (v != null && !isNaN(v)) ? v : (state.settings.netDailyMinutes || 480);
+  return (v != null && !isNaN(v)) ? v : dailyTargetMinutes();
 }
 
 function formatDateTime(ts){
@@ -1005,7 +1080,7 @@ let ui = {
   calendarMode:'month', calendarCursor: todayStr(), calendarSelected: todayStr(),
   showWork:true, filterProject:'all',
   tasksMode:'list', tasksSearch:'', tasksFilterTag:'all',
-  calFilterTag:'all', remFilterTag:'all',
+  remFilterTag:'all',
   officeAddNewForDate: null,
   exportMonth: null,
   showAllEntries: false
@@ -1018,8 +1093,7 @@ function defaultState(){
     absences: [],
     events: [],
     tasks: [],
-    reminders: [],
-    activeTimer: null
+    reminders: []
   };
 }
 function normalizeBackupObj(obj){
@@ -1028,7 +1102,9 @@ function normalizeBackupObj(obj){
   merged.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), obj.settings||{});
   if(!Array.isArray(merged.settings.projects) || merged.settings.projects.length===0)
     merged.settings.projects = JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
+  merged.settings.projects = merged.settings.projects.map(p => Object.assign({}, p, {color: sanitizeColor(p && p.color, '#64748b')}));
   if(!Array.isArray(merged.settings.hashtags)) merged.settings.hashtags = [];
+  merged.settings.hashtags = merged.settings.hashtags.map(h => Object.assign({}, h, {color: sanitizeColor(h && h.color, '#4a587a')}));
   if(!Array.isArray(merged.settings.disabledHolidays)) merged.settings.disabledHolidays = [];
   if(!Array.isArray(merged.timeEntries)) merged.timeEntries = [];
   if(!Array.isArray(merged.absences)) merged.absences = [];
@@ -1258,7 +1334,7 @@ function renderHashtagChips(ids){
   return ids.map(id => {
     const h = getHashtag(id);
     if(!h) return '';
-    return `<span class="chip" style="background:${h.color};color:#fff">${escapeHtml(h.tag)}</span>`;
+    return `<span class="chip" style="background:${sanitizeColor(h.color)};color:#fff">${escapeHtml(h.tag)}</span>`;
   }).join(' ');
 }
 
@@ -1278,9 +1354,10 @@ function dailyNetByDate(){
 }
 function totalGleitzeit(){
   const map = dailyNetByDate();
+  const target = dailyTargetMinutes();
   let delta = state.settings.carryOverMinutes || 0;
   for(const date in map){
-    delta += map[date] - state.settings.netDailyMinutes;
+    delta += map[date] - target;
   }
   return delta;
 }
@@ -1310,36 +1387,24 @@ function hoNetOnDate(date){
 }
 function hoNetToday(){ return hoNetOnDate(todayStr()); }
 
-function vacationUsed(year){
+function absenceDaysUsed(type, year){
   const y = year || new Date().getFullYear();
-  let used = 0;
+  const dates = new Set();
   state.absences.forEach(a => {
-    if(a.type !== 'vacation') return;
+    if(a.type !== type) return;
     const from = a.date;
     const to = (a.dateTo && a.dateTo !== a.date) ? a.dateTo : a.date;
+    if(!from || to < from) return;
     expandDateRange(from, to).forEach(dt => {
       if(parseYMD(dt).y !== y) return;
       if(isNonWorkingDay(dt)) return;
-      used++;
+      dates.add(dt);
     });
   });
-  return used;
+  return dates.size;
 }
-function sickUsed(year){
-  const y = year || new Date().getFullYear();
-  let used = 0;
-  state.absences.forEach(a => {
-    if(a.type !== 'sick') return;
-    const from = a.date;
-    const to = (a.dateTo && a.dateTo !== a.date) ? a.dateTo : a.date;
-    expandDateRange(from, to).forEach(dt => {
-      if(parseYMD(dt).y !== y) return;
-      if(isNonWorkingDay(dt)) return;
-      used++;
-    });
-  });
-  return used;
-}
+function vacationUsed(year){ return absenceDaysUsed('vacation', year); }
+function sickUsed(year){ return absenceDaysUsed('sick', year); }
 
 /* ==================== TOAST / ERROR ==================== */
 let toastTimer = null;
@@ -1349,6 +1414,8 @@ function toast(msg, iconName){
   if(old) old.remove();
   const el = document.createElement('div');
   el.className = 'toast';
+  el.setAttribute('role', 'status');
+  el.setAttribute('aria-live', 'polite');
   if(iconName){
     el.innerHTML = `${ico(iconName)}<span>${escapeHtml(msg)}</span>`;
   } else {
@@ -1374,7 +1441,8 @@ window.addEventListener('error', function(e){
     if(!e.filename) return;
   }
   if(e.filename && (e.filename.indexOf('chrome-extension://') !== -1 || e.filename.indexOf('moz-extension://') !== -1)) return;
-  showError('Fehler: ' + msg + (e.lineno ? ' (Zeile ' + e.lineno + ')' : ''));
+  const lineLbl = (state && state.settings && state.settings.lang === 'en') ? 'line' : 'Zeile';
+  showError(t('msg.error') + ': ' + msg + (e.lineno ? ' (' + lineLbl + ' ' + e.lineno + ')' : ''));
 });
 window.addEventListener('unhandledrejection', function(e){
   const r = e && e.reason;
@@ -1409,6 +1477,7 @@ window.addEventListener('storage', function(e){
     if(langChanged){
       $('langLabel').textContent = state.settings.lang.toUpperCase();
       document.documentElement.lang = state.settings.lang;
+      updateHeaderLabels();
       renderView();
     }
   }catch(err){
@@ -1484,7 +1553,7 @@ function buildAppleTouchIcon(){
   };
   const probe = new Image();
   probe.onerror = renderFallback;
-  probe.src = 'icon.png';
+  probe.src = 'icon-180.png';
 }
 
 /* ==================== RENDER: NAV ==================== */
@@ -1538,6 +1607,7 @@ function renderDashboard(){
   const todayNet = todayEntries.reduce((s,e)=>s+e.netMin,0);
   const weekStart = startOfWeek(today);
   const ws = weekSummary(weekStart);
+  const weekTarget = dailyTargetMinutes() * 5;
   const glz = totalGleitzeit();
   const vUsed = vacationUsed();
   const vEnt = state.settings.vacationDays;
@@ -1569,17 +1639,17 @@ function renderDashboard(){
     <div class="kpi">
       <div class="kpi-label">${t('dash.gleitzeit')} ${isWE?'<span class="we-badge">WE</span>':''}</div>
       <div class="kpi-value ${glz>0?'pos':(glz<0?'neg':'')}">${fmtHM(glz)}</div>
-      <div class="kpi-sub">${t('time.carry')}: ${fmtHM(state.settings.carryOverMinutes||0)}</div>
+      <div class="kpi-sub">${t('time.carry')}: <span style="white-space:nowrap">${fmtHM(state.settings.carryOverMinutes||0)}</span></div>
     </div>
     <div class="kpi">
       <div class="kpi-label">${t('dash.today')}</div>
       <div class="kpi-value">${fmtHM(todayNet)}</div>
-      <div class="kpi-sub">${todayEntries.length} ${t('time.entries').toLowerCase()}</div>
+      <div class="kpi-sub">${fmtEntryCount(todayEntries.length)}</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">${t('dash.week')}</div>
       <div class="kpi-value">${fmtHM(ws.weekNet)}</div>
-      <div class="kpi-sub">${fmtHM(ws.weekNet)} / ${fmtHM(40*60)}</div>
+      <div class="kpi-sub">${fmtHM(ws.weekNet)} / ${fmtHM(weekTarget)}</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">${t('dash.vacation')}</div>
@@ -1648,7 +1718,7 @@ function renderDashboard(){
             ${renderHashtagChips(r.hashtags)}
           </div>
         </div>
-        <button class="btn btn-sm" data-action="rem-done" data-id="${r.id}" title="${t('rem.markDone')}">${ico('check')}</button>
+        <button class="btn btn-sm" data-action="rem-done" data-id="${r.id}" title="${t('rem.markDone')}" aria-label="${t('rem.markDone')}">${ico('check')}</button>
       </div>`;
     }).join('');
     if(upcomingRems.length > 5){
@@ -1676,9 +1746,10 @@ function renderEventLink(link){
 }
 
 function renderWeekChart(ws){
-  const max = Math.max(600, ...ws.days.map(d=>d.total), 480);
+  const target = dailyTargetMinutes();
+  const max = Math.max(Math.round(target * 1.25), ...ws.days.map(d=>d.total), target);
   const dowN = dowNames();
-  const linePos = (480/max)*100;
+  const linePos = (target/max)*100;
   let bars = '';
   ws.days.forEach((d,i) => {
     const totalH = d.total>0 ? Math.max(3,(d.total/max)*100) : 0;
@@ -1701,7 +1772,7 @@ function renderWeekChart(ws){
   return `<div class="card">
     <h2>${t('time.weeklyChart')}</h2>
     <div class="bars">
-      <div class="bars-line" style="bottom:${linePos}%"><span>${fmtHM(480)}</span></div>
+      <div class="bars-line" style="bottom:${linePos}%"><span>${fmtHM(target)}</span></div>
       ${bars}
     </div>
     <div class="legend">
@@ -1725,18 +1796,18 @@ function renderDayEventsList(dateYmd){
   let html = '';
   if(holidays.length){
     html += holidays.map(h => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13px">
-      <span class="cal-dot" style="width:8px;height:8px;background:var(--warning)"></span>
+      <span class="cal-dot" style="width:8px;height:8px;background:var(--holiday)"></span>
       <span><strong>${escapeHtml(h.name)}</strong></span>
     </div>`).join('');
   }
   if(abs.length){
     html += abs.map(a => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13px">
-      <span class="cal-dot" style="width:8px;height:8px;background:var(--${a.type==='sick'?'sick':a.type==='holiday'?'warning':'vacation'})"></span>
+      <span class="cal-dot" style="width:8px;height:8px;background:var(--${a.type==='sick'?'sick':a.type==='holiday'?'holiday':'vacation'})"></span>
       <span>${a.type==='holiday'?t('abs.holiday'):t('abs.'+a.type)}${a.note?' – '+escapeHtml(a.note):''}</span>
     </div>`).join('');
   }
   if(tasks.length){
-    html += tasks.map(tk => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13px;cursor:pointer;border-radius:4px;padding:6px 8px;margin:0 -8px;transition:background .2s" data-action="edit-task" data-id="${tk.id}" onmouseover="this.style.background='var(--primary-soft)'" onmouseout="this.style.background='transparent'">
+    html += tasks.map(tk => `<div class="cal-task-row" data-action="edit-task" data-id="${tk.id}">
       <span class="cal-dot" style="width:8px;height:8px;background:var(--event)"></span>
       <span><strong>${escapeHtml(tk.title)}</strong> ${renderHashtagChips(tk.hashtags)}</span>
     </div>`).join('');
@@ -1779,7 +1850,7 @@ function renderTime(){
 
   html += `<div class="card" style="padding:12px">
     <div class="field" style="margin:0">
-      <label>${t('time.workDate')}</label>
+      <label for="time-date">${t('time.workDate')}</label>
       <div class="gap-8">
         <input type="date" id="time-date" data-input="time-date" value="${selDate}"
           max="${today}" style="flex:1;min-width:150px">
@@ -1794,14 +1865,11 @@ function renderTime(){
       <div style="display:flex;justify-content:center;color:var(--text-muted)">${ico('ban')}</div>
       <div style="font-weight:600;margin-top:4px">${escapeHtml(block.name || t(block.key))}</div>
     </div>`;
-  }
-
-  html += `<div class="tabs">
-    <button data-action="time-tab" data-tab="office" class="${ui.timeTab==='office'?'active':''}">${t('time.office')}</button>
-    <button data-action="time-tab" data-tab="ho" class="${ui.timeTab==='ho'?'active':''}">${t('time.ho')}</button>
-  </div>`;
-
-  if(!block){
+  } else {
+    html += `<div class="tabs">
+      <button data-action="time-tab" data-tab="office" class="${ui.timeTab==='office'?'active':''}">${t('time.office')}</button>
+      <button data-action="time-tab" data-tab="ho" class="${ui.timeTab==='ho'?'active':''}">${t('time.ho')}</button>
+    </div>`;
     if(ui.timeTab === 'office'){
       html += renderOfficeTab(selDate);
     } else {
@@ -1820,7 +1888,7 @@ function renderQuickStartCard(){
   const block = getBlockReason(today);
   const entries = state.timeEntries.filter(e => e.date === today);
   const totalNet = entries.reduce((s,e) => s + e.netMin, 0);
-  const netTarget = state.settings.netDailyMinutes;
+  const netTarget = dailyTargetMinutes();
   const remaining = Math.max(0, netTarget - totalNet);
 
   if(block){
@@ -1835,7 +1903,7 @@ function renderQuickStartCard(){
       <h2>${ico('clock')} ${t('quick.title')}</h2>
       <p class="muted" style="font-size:12px;margin:0 0 10px">${t('quick.hint')}</p>
       <div class="field" style="margin-bottom:10px">
-        <label>${t('time.start')}</label>
+        <label for="quick-start-time">${t('time.start')}</label>
         <input type="time" id="quick-start-time" data-input="quick-preview" value="${startDefault}">
       </div>
       <div id="quick-target" class="muted" style="font-size:13px;margin-bottom:10px">
@@ -1843,7 +1911,7 @@ function renderQuickStartCard(){
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
         <button class="btn btn-primary" data-action="quick-start-day" data-mode="office">${ico('play')} ${t('time.office')}</button>
-        <button class="btn" style="background:var(--ho);color:#fff;border-color:var(--ho)" data-action="quick-start-day" data-mode="ho">${ico('play')} ${t('time.ho')}</button>
+        <button class="btn btn-ho" data-action="quick-start-day" data-mode="ho">${ico('play')} ${t('time.ho')}</button>
       </div>
     </div>`;
   }
@@ -1870,7 +1938,7 @@ function renderQuickStartCard(){
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
         <button class="btn btn-primary" data-action="quick-add-remaining" data-mode="office">${ico('plus')} ${t('time.office')} (${fmtHM(officeAdd)})</button>
-        <button class="btn" style="background:var(--ho);color:#fff;border-color:var(--ho)" data-action="quick-add-remaining" data-mode="ho" ${hoAdd<=0?'disabled':''}>${ico('plus')} ${t('time.ho')} (${fmtHM(hoAdd)})</button>
+        <button class="btn btn-ho" data-action="quick-add-remaining" data-mode="ho" ${hoAdd<=0?'disabled':''}>${ico('plus')} ${t('time.ho')} (${fmtHM(hoAdd)})</button>
       </div>
     </div>`;
   }
@@ -1881,7 +1949,7 @@ function renderQuickStartCard(){
       ${firstStart}–${lastEnd}${modeLabel?' · '+modeLabel:''} · <strong>${fmtHM(totalNet)}</strong> ${t('common.netto')}
     </div>
     <div class="muted" style="font-size:11px;margin-top:4px">
-      ${t('quick.doneAt')}: <strong>${lastEnd}</strong> · ${entries.length} ${t('time.entries').toLowerCase()}
+      ${t('quick.doneAt')}: <strong>${lastEnd}</strong> · ${fmtEntryCount(entries.length)}
     </div>
   </div>`;
 }
@@ -1891,11 +1959,17 @@ function updateQuickPreview(){
   if(!startStr) return;
   const startMin = toMin(startStr);
   if(startMin == null) return;
-  const netTarget = state.settings.netDailyMinutes;
+  const netTarget = dailyTargetMinutes();
   const breakMin = state.settings.minBreakMinutes;
-  const endStr = fromMin(startMin + netTarget + breakMin);
+  const endMin = startMin + netTarget + breakMin;
   const el = $('quick-target');
-  if(el) el.innerHTML = `${t('quick.doneAt')}: <strong style="color:var(--success)">${endStr}</strong> · ${fmtHM(netTarget)} ${t('common.netto')} · ${breakMin} ${t('common.min')} ${t('common.pause')}`;
+  if(!el) return;
+  if(endMin >= 1440){
+    el.innerHTML = `<span style="color:var(--warning);font-weight:600">${ico('alert')} ${escapeHtml(t('msg.exceedsMidnight'))}</span>`;
+    return;
+  }
+  const endStr = fromMin(endMin);
+  el.innerHTML = `${t('quick.doneAt')}: <strong style="color:var(--success)">${endStr}</strong> · ${fmtHM(netTarget)} ${t('common.netto')} · ${breakMin} ${t('common.min')} ${t('common.pause')}`;
 }
 
 function quickStartDay(mode){
@@ -1905,9 +1979,9 @@ function quickStartDay(mode){
 
   const startStr = getVal('quick-start-time', nowRoundedTo5());
   const startMin = toMin(startStr);
-  if(startMin == null){ showError(t('msg.error')); return; }
+  if(startMin == null){ showError(t('msg.invalidTime')); return; }
 
-  const netTarget = state.settings.netDailyMinutes;
+  const netTarget = dailyTargetMinutes();
   const breakMin = state.settings.minBreakMinutes;
 
   const existing = state.timeEntries.filter(e => e.date === today);
@@ -1922,6 +1996,7 @@ function quickStartDay(mode){
   if(net <= 0){ showError(t('quick.alreadyFull')); return; }
 
   const endMin = startMin + net + breakMin;
+  if(endMin >= 1440){ showError(t('msg.exceedsMidnight')); return; }
   const endStr = fromMin(endMin);
   const std = getStandardProject();
 
@@ -1948,7 +2023,7 @@ function quickAddRemaining(mode){
 
   const entries = state.timeEntries.filter(e => e.date === today);
   const totalUsed = entries.reduce((s,e) => s + e.netMin, 0);
-  const netTarget = state.settings.netDailyMinutes;
+  const netTarget = dailyTargetMinutes();
   const remaining = Math.max(0, netTarget - totalUsed);
   if(remaining <= 0){ showError(t('quick.alreadyFull')); return; }
 
@@ -1969,9 +2044,9 @@ function quickAddRemaining(mode){
     const em = toMin(e.end);
     if(em != null && em > startMin) startMin = em;
   });
-  if(startMin >= 24*60){ showError(t('msg.error')); return; }
-
   const endMin = startMin + net + breakMin;
+  if(startMin >= 1440 || endMin >= 1440){ showError(t('msg.exceedsMidnight')); return; }
+
   const startStr = fromMin(startMin);
   const endStr = fromMin(endMin);
   const std = getStandardProject();
@@ -1997,8 +2072,9 @@ function renderOfficeTab(selDate){
   const existing = (!skipPreFill && single) ? single : null;
   const editId = existing ? existing.id : '';
 
+  const defaultEndMin = Math.min(1439, 8 * 60 + dailyTargetMinutes() + (state.settings.minBreakMinutes || 0));
   const startVal = existing ? existing.start : '08:00';
-  const endVal = existing ? existing.end : '16:20';
+  const endVal = existing ? existing.end : fromMin(defaultEndMin);
   const breakVal = existing ? existing.breakMin : state.settings.minBreakMinutes;
   const projectVal = existing ? existing.projectId : null;
   const noteVal = existing ? (existing.note || '') : '';
@@ -2015,18 +2091,18 @@ function renderOfficeTab(selDate){
     ${hint}
     <input type="hidden" id="office-edit-id" value="${editId}">
     <div class="field-row">
-      <div class="field"><label>${t('time.start')}</label>
+      <div class="field"><label for="office-start">${t('time.start')}</label>
         <input type="time" id="office-start" data-input="office-preview" value="${startVal}"></div>
-      <div class="field"><label>${t('time.end')}</label>
+      <div class="field"><label for="office-end">${t('time.end')}</label>
         <input type="time" id="office-end" data-input="office-preview" value="${endVal}"></div>
     </div>
     <div class="field-row">
-      <div class="field"><label>${t('time.pauseMin')}</label>
+      <div class="field"><label for="office-break">${t('time.pauseMin')}</label>
         <input type="number" id="office-break" data-input="office-preview" value="${breakVal}" min="0" step="5"></div>
-      <div class="field"><label>${t('common.project')}</label>
+      <div class="field"><label for="office-project">${t('common.project')}</label>
         <select id="office-project">${renderProjectOptions(projectVal)}</select></div>
     </div>
-    <div class="field"><label>${t('common.note')} (${t('common.optional')})</label>
+    <div class="field"><label for="office-note">${t('common.note')} (${t('common.optional')})</label>
       <input type="text" id="office-note" placeholder="…" value="${escapeHtml(noteVal)}"></div>
     <div id="office-preview" class="muted" style="font-size:13px;padding:8px 0"></div>
     <button class="btn btn-primary btn-block" data-action="save-office">${t('common.save')}</button>
@@ -2074,18 +2150,18 @@ function renderHoTab(selDate){
     <h2>${t('time.quickBook')} – ${formatDateHuman(selDate)}</h2>
     <p class="muted" style="font-size:12px;margin:0 0 10px">${escapeHtml(qbHint)}</p>
     <div class="field-row">
-      <div class="field"><label>${t('time.start')}</label>
+      <div class="field"><label for="ho-quick-start">${t('time.start')}</label>
         <input type="time" id="ho-quick-start" data-input="ho-preview" value="08:00"></div>
-      <div class="field"><label>${t('time.end')}</label>
+      <div class="field"><label for="ho-quick-end">${t('time.end')}</label>
         <input type="time" id="ho-quick-end" value="" readonly placeholder="auto"></div>
     </div>
     <div class="field-row">
-      <div class="field"><label>${t('time.pauseMin')}</label>
+      <div class="field"><label for="ho-quick-break">${t('time.pauseMin')}</label>
         <input type="number" id="ho-quick-break" data-input="ho-preview" value="${state.settings.minBreakMinutes}" min="0" step="5"></div>
-      <div class="field"><label>${t('common.project')}</label>
+      <div class="field"><label for="ho-quick-project">${t('common.project')}</label>
         <select id="ho-quick-project">${renderProjectOptions()}</select></div>
     </div>
-    <div class="field"><label>${t('common.note')} (${t('common.optional')})</label>
+    <div class="field"><label for="ho-quick-note">${t('common.note')} (${t('common.optional')})</label>
       <input type="text" id="ho-quick-note" placeholder="…"></div>
     <div id="ho-quick-preview" class="muted" style="font-size:13px;padding:8px 0"></div>
     <button class="btn btn-primary btn-block" data-action="save-ho-quick" ${locked?'disabled':''}>${t('common.save')}</button>
@@ -2192,7 +2268,7 @@ function updateOfficePreview(){
     return;
   }
   const net = e - s - br;
-  const delta = net - state.settings.netDailyMinutes;
+  const delta = net - dailyTargetMinutes();
   let warn = '';
   if(br < state.settings.minBreakMinutes){
     warn = `<div style="color:var(--warning);font-weight:600">${ico('alert')} ${tRaw('time.minBreak', state.settings.minBreakMinutes)}</div>`;
@@ -2220,6 +2296,11 @@ function updateHoPreview(){
   let capped = false;
   if(net > remaining){ net = remaining; capped = true; }
   const end = s + net + br;
+  if(end >= 1440){
+    if(endEl) endEl.value = '';
+    previewEl.innerHTML = `<div style="color:var(--warning);font-weight:600">${ico('alert')} ${escapeHtml(t('msg.exceedsMidnight'))}</div>`;
+    return;
+  }
   if(endEl) endEl.value = fromMin(end);
   let warn = '';
   if(capped) warn = `<div style="color:var(--warning);font-weight:600">${ico('alert')} ${t('time.capped')}: ${fmtHM(net)}</div>`;
@@ -2244,7 +2325,6 @@ function playTone(){
 
 /* ==================== ABSENCES ==================== */
 function renderAbsences(){
-  const y = new Date().getFullYear();
   const vUsed = vacationUsed();
   const vEnt = state.settings.vacationDays;
   const vLeft = vEnt - vUsed;
@@ -2288,8 +2368,8 @@ function renderAbsencesList(){
   </tr></thead><tbody>`;
   items.forEach(a => {
     const typeChip = a.type==='sick'
-      ? `<span class="chip" style="background:var(--sick);color:#fff">${t('abs.sick')}</span>`
-      : `<span class="chip" style="background:var(--vacation);color:#fff">${t('abs.vacation')}</span>`;
+      ? `<span class="chip" style="background:#be123c;color:#fff">${t('abs.sick')}</span>`
+      : `<span class="chip" style="background:#047857;color:#fff">${t('abs.vacation')}</span>`;
     const range = a.dateTo && a.dateTo !== a.date
       ? `${formatDateHuman(a.date)} – ${formatDateHuman(a.dateTo)}`
       : formatDateHuman(a.date);
@@ -2309,10 +2389,11 @@ function renderAbsencesList(){
 function renderAutoHolidaysCard(){
   const y = new Date().getFullYear();
   const hol = getHolidaysForYear(y).sort((a,b)=>a.date.localeCompare(b.date));
-  const locName = state.settings.workLocation === 'AT' ? 'Österreich' :
-    state.settings.workLocation === 'CH' ? 'Schweiz' :
+  const stMatch = STATES_DE.find(s=>s.code===state.settings.workLocation);
+  const locName = state.settings.workLocation === 'AT' ? t('set.locationAT') :
+    state.settings.workLocation === 'CH' ? t('set.locationCH') :
     state.settings.workLocation === 'NONE' ? '–' :
-    (STATES_DE.find(s=>s.code===state.settings.workLocation)||{}).de || state.settings.workLocation;
+    (stMatch ? (state.settings.lang === 'en' ? stMatch.en : stMatch.de) : state.settings.workLocation);
 
   let html = `<div class="card">
     <div class="section-hd">
@@ -2360,11 +2441,31 @@ function renderAutoHolidaysCard(){
 }
 
 /* ==================== CALENDAR ==================== */
+function getCalendarDots(dateYmd){
+  const dots = [];
+  if(ui.showWork){
+    const entries = state.timeEntries.filter(e=>e.date===dateYmd);
+    if(entries.some(e=>e.mode==='office')) dots.push('var(--office)');
+    if(entries.some(e=>e.mode==='ho')) dots.push('var(--ho)');
+  }
+  if(state.events.some(e=>e.date===dateYmd) || state.tasks.some(tk=>tk.due===dateYmd && tk.status!=='done')) dots.push('var(--event)');
+  if(state.reminders.some(r=>r.date===dateYmd && !r.done)) dots.push('var(--reminder)');
+  if(isVacationOn(dateYmd)) dots.push('var(--vacation)');
+  if(getAbsenceTypeOn(dateYmd) === 'sick') dots.push('var(--sick)');
+  const isCustomHol = getAbsenceTypeOn(dateYmd) === 'holiday';
+  const isAutoHol = getHolidaysForYear(parseYMD(dateYmd).y).some(h=>h.date===dateYmd);
+  if(isCustomHol || isAutoHol) dots.push('var(--holiday)');
+  return dots;
+}
+
 function renderCalendar(){
-  const upcomingCount = state.events.filter(e=>e.date >= todayStr()).length;
+  const today = todayStr();
+  const upcomingEvents = state.events.filter(e=>e.date >= today).length;
+  const upcomingTasks = state.tasks.filter(tk=>tk.due && tk.due >= today && tk.status !== 'done').length;
+  const upcomingCount = upcomingEvents + upcomingTasks;
 
   let html = `<h1 class="page-title">${t('cal.title')}</h1>
-  <p class="page-sub">${weekdayName(todayStr())} · ${formatDateHuman(todayStr())}</p>
+  <p class="page-sub">${weekdayName(today)} · ${formatDateHuman(today)}</p>
   <div class="tabs">
     <button data-action="cal-mode" data-mode="day" class="${ui.calendarMode==='day'?'active':''}">${t('cal.day')}</button>
     <button data-action="cal-mode" data-mode="week" class="${ui.calendarMode==='week'?'active':''}">${t('cal.week')}</button>
@@ -2377,7 +2478,7 @@ function renderCalendar(){
         <button class="btn btn-sm" data-action="cal-nav" data-dir="0">${t('cal.today')}</button>
         <button class="btn btn-sm" data-action="cal-nav" data-dir="1" aria-label="${t('cal.next')}">${ico('chevronRight')}</button>
       </div>
-      <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600">
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;cursor:pointer">
         <input type="checkbox" data-action="cal-toggle-work" ${ui.showWork?'checked':''}> ${t('cal.showWork')}
       </label>
     </div>
@@ -2434,20 +2535,7 @@ function renderCalendarMonth(){
     const we = isWeekend(curD);
     const isToday = curD === today;
     const isSel = curD === ui.calendarSelected;
-    const dots = [];
-    if(ui.showWork){
-      const entries = state.timeEntries.filter(e=>e.date===curD);
-      if(entries.some(e=>e.mode==='office')) dots.push('var(--office)');
-      if(entries.some(e=>e.mode==='ho')) dots.push('var(--ho)');
-    }
-    if(state.events.some(e=>e.date===curD)) dots.push('var(--event)');
-    if(state.reminders.some(r=>r.date===curD && !r.done)) dots.push('var(--reminder)');
-    if(state.tasks.some(tk=>tk.due===curD && tk.status!=='done')) dots.push('var(--event)');
-    if(isVacationOn(curD)) dots.push('var(--vacation)');
-    if(getAbsenceTypeOn(curD) === 'sick') dots.push('var(--sick)');
-    if(getAbsenceTypeOn(curD) === 'holiday') dots.push('var(--warning)');
-    const hol = getHolidaysForYear(parseYMD(curD).y).find(h=>h.date===curD);
-    if(hol) dots.push('var(--warning)');
+    const dots = getCalendarDots(curD);
 
     html += `<div class="cal-cell ${inMonth?'':'other-month'} ${we?'we':''} ${isToday?'today':''} ${isSel?'selected':''}"
       data-action="cal-select" data-date="${curD}">
@@ -2483,20 +2571,7 @@ function renderCalendarWeek(){
     const d = addDays(ws, i);
     const we = isWeekend(d);
     const isToday = d === todayStr();
-    const dots = [];
-    if(ui.showWork){
-      const entries = state.timeEntries.filter(e=>e.date===d);
-      if(entries.some(e=>e.mode==='office')) dots.push('var(--office)');
-      if(entries.some(e=>e.mode==='ho')) dots.push('var(--ho)');
-    }
-    if(state.events.some(e=>e.date===d)) dots.push('var(--event)');
-    if(state.reminders.some(r=>r.date===d && !r.done)) dots.push('var(--reminder)');
-    if(state.tasks.some(tk=>tk.due===d && tk.status!=='done')) dots.push('var(--event)');
-    if(isVacationOn(d)) dots.push('var(--vacation)');
-    if(getAbsenceTypeOn(d) === 'sick') dots.push('var(--sick)');
-    if(getAbsenceTypeOn(d) === 'holiday') dots.push('var(--warning)');
-    const hol = getHolidaysForYear(parseYMD(d).y).find(h=>h.date===d);
-    if(hol) dots.push('var(--warning)');
+    const dots = getCalendarDots(d);
     html += `<div class="cal-cell ${we?'we':''} ${isToday?'today':''} ${d===ui.calendarSelected?'selected':''}"
       data-action="cal-select" data-date="${d}">
       <span class="num">${parseYMD(d).d}</span>
@@ -2525,10 +2600,10 @@ function renderCalendarLegend(){
   return `<div class="legend">
     <div class="legend-item"><div class="legend-dot" style="background:var(--office)"></div>${t('time.office')}</div>
     <div class="legend-item"><div class="legend-dot" style="background:var(--ho)"></div>${t('time.ho')}</div>
-    <div class="legend-item"><div class="legend-dot" style="background:var(--event)"></div>${t('cal.event')}</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--event)"></div>${t('cal.event')} / ${t('tasks.title')}</div>
     <div class="legend-item"><div class="legend-dot" style="background:var(--reminder)"></div>${t('rem.title')}</div>
     <div class="legend-item"><div class="legend-dot" style="background:var(--vacation)"></div>${t('abs.vacation')}</div>
-    <div class="legend-item"><div class="legend-dot" style="background:var(--warning)"></div>${t('abs.holiday')}</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--holiday)"></div>${t('abs.holiday')}</div>
     <div class="legend-item"><div class="legend-dot" style="background:var(--sick)"></div>${t('abs.sick')}</div>
   </div>`;
 }
@@ -2541,7 +2616,7 @@ function renderCalendarAgenda(){
   const tasks = state.tasks.slice()
     .filter(tk => tk.due && tk.due >= startYmd && tk.status !== 'done')
     .sort((a,b) => a.due.localeCompare(b.due));
-  
+
   const combined = [
     ...events.map(e => ({type:'event', ...e})),
     ...tasks.map(tk => ({type:'task', ...tk}))
@@ -2553,7 +2628,7 @@ function renderCalendarAgenda(){
     const timeB = b.type === 'event' ? (b.time || '') : '';
     return timeA.localeCompare(timeB);
   });
-  
+
   if(!combined.length) return `<div class="empty"><div class="em">${ico('calendar')}</div>${t('cal.noEvents')}</div>`;
   let html = '';
   combined.slice(0,30).forEach(item => {
@@ -2569,9 +2644,9 @@ function renderCalendarAgenda(){
         <button class="btn btn-sm" data-action="delete-event" data-id="${item.id}" aria-label="${t('common.delete')}">${ico('trash')}</button>
       </div>`;
     } else {
-      html += `<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer" data-action="edit-task" data-id="${item.id}" onmouseover="this.style.background='var(--primary-soft);border-radius:4px;padding:8px 4px'" onmouseout="this.style.background='transparent';border-radius:0;padding:8px 0'">
+      html += `<div class="agenda-task-row" data-action="edit-task" data-id="${item.id}">
         <div style="min-width:92px;font-weight:600">${formatDateHuman(item.due)}</div>
-        <div style="min-width:52px;color:var(--text-muted)">📋</div>
+        <div style="min-width:52px;color:var(--event);display:flex;align-items:center" title="${t('tasks.title')}">${ico('tasks', 'ico-sm')}</div>
         <div style="flex:1;min-width:0">
           <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis">${escapeHtml(item.title)}</div>
           <div>${renderHashtagChips(item.hashtags)}</div>
@@ -2583,8 +2658,21 @@ function renderCalendarAgenda(){
 }
 
 /* ==================== TASKS ==================== */
+function renderTasksResults(){
+  let tasks = state.tasks.slice();
+  if(ui.tasksSearch){
+    const q = ui.tasksSearch.toLowerCase();
+    tasks = tasks.filter(tk => (tk.title||'').toLowerCase().includes(q) || (tk.note||'').toLowerCase().includes(q));
+  }
+  if(ui.tasksFilterTag !== 'all'){
+    tasks = tasks.filter(tk => (tk.hashtags||[]).indexOf(ui.tasksFilterTag) !== -1);
+  }
+  return ui.tasksMode === 'kanban' ? renderTasksKanban(tasks) : renderTasksList(tasks);
+}
+
 function renderTasks(){
-  let html = `<h1 class="page-title">${t('tasks.title')}</h1>`;
+  let html = `<h1 class="page-title">${t('tasks.title')}</h1>
+  <p class="page-sub">${t('tasks.sub')}</p>`;
 
   html += `<div class="card">
     <div class="row-flex" style="margin-bottom:10px">
@@ -2596,10 +2684,10 @@ function renderTasks(){
     </div>
     <div class="field-row">
       <div class="field" style="margin:0">
-        <input type="text" id="tasks-search" data-input="tasks-search" value="${escapeHtml(ui.tasksSearch)}" placeholder="${t('tasks.search')}">
+        <input type="text" id="tasks-search" data-input="tasks-search" value="${escapeHtml(ui.tasksSearch)}" placeholder="${t('tasks.search')}" aria-label="${t('tasks.search')}">
       </div>
       <div class="field" style="margin:0">
-        <select data-input="tasks-filter-tag">
+        <select id="tasks-filter-tag" data-input="tasks-filter-tag" aria-label="${t('set.hashtags')}">
           <option value="all">${t('common.all')} ${t('set.hashtags')}</option>
           ${state.settings.hashtags.map(h=>`<option value="${h.id}" ${ui.tasksFilterTag===h.id?'selected':''}>${escapeHtml(h.tag)}</option>`).join('')}
         </select>
@@ -2607,30 +2695,22 @@ function renderTasks(){
     </div>
   </div>`;
 
-  let tasks = state.tasks.slice();
-  if(ui.tasksSearch){
-    const q = ui.tasksSearch.toLowerCase();
-    tasks = tasks.filter(tk => (tk.title||'').toLowerCase().includes(q) || (tk.note||'').toLowerCase().includes(q));
-  }
-  if(ui.tasksFilterTag !== 'all'){
-    tasks = tasks.filter(tk => (tk.hashtags||[]).indexOf(ui.tasksFilterTag) !== -1);
-  }
-
-  if(ui.tasksMode === 'kanban'){
-    html += renderTasksKanban(tasks);
-  } else {
-    html += renderTasksList(tasks);
-  }
+  html += `<div id="tasks-results">${renderTasksResults()}</div>`;
   return html;
 }
 
 function taskItemHtml(tk){
+  const isDone = tk.status === 'done';
   const pBadge = `<span class="badge badge-${tk.priority||'p3'}">${t('tasks.'+(tk.priority||'p3'))}</span>`;
   const due = tk.due ? `<span class="muted">${ico('calendar')} ${formatDateHuman(tk.due)}</span>` : '';
-  return `<div class="task-item ${tk.status==='done'?'done':''}" data-action="edit-task" data-id="${tk.id}">
-    <div class="task-title">${escapeHtml(tk.title||'')}</div>
-    <div class="task-meta">${pBadge} ${due} ${renderHashtagChips(tk.hashtags)}
-      <button class="btn btn-sm task-del-btn" data-action="delete-task" data-id="${tk.id}" aria-label="${t('common.delete')}">${ico('trash')}</button>
+  const toggleLbl = t(isDone ? 'tasks.markTodo' : 'tasks.markDone');
+  return `<div class="task-item ${isDone?'done':''}" data-action="edit-task" data-id="${tk.id}">
+    <button type="button" class="task-check-btn ${isDone?'checked':''}" data-action="toggle-task-done" data-id="${tk.id}" aria-label="${toggleLbl}" title="${toggleLbl}" aria-pressed="${isDone}">${ico('check')}</button>
+    <div class="task-body">
+      <div class="task-title">${escapeHtml(tk.title||'')}</div>
+      <div class="task-meta">${pBadge} ${due} ${renderHashtagChips(tk.hashtags)}
+        <button type="button" class="btn btn-sm task-del-btn" data-action="delete-task" data-id="${tk.id}" aria-label="${t('common.delete')}">${ico('trash')}</button>
+      </div>
     </div>
   </div>`;
 }
@@ -2666,11 +2746,12 @@ function renderTasksKanban(tasks){
 
 /* ==================== REMINDERS ==================== */
 function renderReminders(){
-  let html = `<h1 class="page-title">${t('rem.title')}</h1>`;
+  let html = `<h1 class="page-title">${t('rem.title')}</h1>
+  <p class="page-sub">${t('rem.sub')}</p>`;
   html += `<div class="card">
     <div class="section-hd">
       <div class="gap-8">
-        <select data-input="rem-filter-tag" style="width:auto;min-height:36px;padding:6px 10px;font-size:13px">
+        <select id="rem-filter-tag" data-input="rem-filter-tag" aria-label="${t('set.hashtags')}" style="min-width:180px;min-height:36px;padding:6px 10px;font-size:13px">
           <option value="all">${t('common.all')} ${t('set.hashtags')}</option>
           ${state.settings.hashtags.map(h=>`<option value="${h.id}" ${ui.remFilterTag===h.id?'selected':''}>${escapeHtml(h.tag)}</option>`).join('')}
         </select>
@@ -2702,8 +2783,9 @@ function renderReminders(){
   html += `</div>`;
 
   if('Notification' in window && Notification.permission === 'default'){
-    html += `<div class="card">
-      <button class="btn btn-block" data-action="request-notify">${ico('bell')} ${t('rem.notify')}</button>
+    html += `<div class="row-flex card" style="padding:10px 14px">
+      <span class="muted" style="font-size:13px">${t('rem.notify')}</span>
+      <button class="btn btn-sm" data-action="request-notify">${ico('bell')} ${t('common.confirm')}</button>
     </div>`;
   }
 
@@ -2726,16 +2808,17 @@ function renderSettings(){
     <div class="settings-section">
       <h3>${t('set.location')}</h3>
       <div class="field">
+        <label for="settings-location">${t('set.location')}</label>
         <select id="settings-location" data-input="settings-location">
-          ${STATES_DE.map(st=>`<option value="${st.code}" ${s.workLocation===st.code?'selected':''}>${st.de}</option>`).join('')}
-          <option value="AT" ${s.workLocation==='AT'?'selected':''}>Österreich</option>
-          <option value="CH" ${s.workLocation==='CH'?'selected':''}>Schweiz</option>
-          <option value="NONE" ${s.workLocation==='NONE'?'selected':''}>Keine automatischen Feiertage</option>
+          ${STATES_DE.map(st=>`<option value="${st.code}" ${s.workLocation===st.code?'selected':''}>${escapeHtml(s.lang==='en'?st.en:st.de)}</option>`).join('')}
+          <option value="AT" ${s.workLocation==='AT'?'selected':''}>${t('set.locationAT')}</option>
+          <option value="CH" ${s.workLocation==='CH'?'selected':''}>${t('set.locationCH')}</option>
+          <option value="NONE" ${s.workLocation==='NONE'?'selected':''}>${t('set.locationNone')}</option>
         </select>
       </div>
       <div class="field">
-        <label>${t('set.city')}</label>
-        <input type="text" id="settings-city" data-input="settings-city" value="${escapeHtml(s.city||'')}" placeholder="z. B. Augsburg">
+        <label for="settings-city">${t('set.city')}</label>
+        <input type="text" id="settings-city" data-input="settings-city" value="${escapeHtml(s.city||'')}" placeholder="Augsburg">
         <div class="field-hint">${t('set.cityHint')}</div>
       </div>
     </div>`;
@@ -2750,7 +2833,7 @@ function renderSettings(){
           const h = SPECIFIC_HOLIDAYS[code];
           if(!h) return '';
           const disabled = (s.disabledHolidays||[]).indexOf(code) !== -1;
-          return `<label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px">
+          return `<label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px;cursor:pointer">
             <input type="checkbox" data-action="toggle-holiday" data-code="${code}" ${!disabled?'checked':''}>
             <span>${escapeHtml(s.lang==='de'?h.de:h.en)}</span>
           </label>`;
@@ -2763,21 +2846,21 @@ function renderSettings(){
   html += `<div class="card">
     <div class="settings-section">
       <div class="field-row">
-        <div class="field"><label>${t('set.vacation')}</label>
+        <div class="field"><label for="settings-vacation">${t('set.vacation')}</label>
           <input type="number" id="settings-vacation" data-input="settings-vacation" value="${s.vacationDays}" min="0" step="1"></div>
-        <div class="field"><label>${t('set.netDaily')}</label>
+        <div class="field"><label for="settings-netDaily">${t('set.netDaily')}</label>
           <input type="number" id="settings-netDaily" data-input="settings-netDaily" value="${s.netDailyMinutes}" min="60" step="15"></div>
       </div>
-      <div class="field">
-        <label>${t('set.hoMax')}</label>
+      <div class="field-row">
+        <div class="field"><label for="settings-minBreak">${t('set.minBreak')}</label>
+          <input type="number" id="settings-minBreak" data-input="settings-minBreak" value="${s.minBreakMinutes}" min="0" step="5"></div>
+        <div class="field"><label for="settings-carry">${t('set.carry')}</label>
+          <input type="number" id="settings-carry" data-input="settings-carry" value="${s.carryOverMinutes}" step="15"></div>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label for="settings-hoMax">${t('set.hoMax')}</label>
         <input type="number" id="settings-hoMax" data-input="settings-hoMax" value="${hoMaxMinutes()}" min="60" step="15">
         <div class="field-hint">${t('set.hoMaxHint')}</div>
-      </div>
-      <div class="field-row">
-        <div class="field"><label>${t('set.minBreak')}</label>
-          <input type="number" id="settings-minBreak" data-input="settings-minBreak" value="${s.minBreakMinutes}" min="0" step="5"></div>
-        <div class="field"><label>${t('set.carry')}</label>
-          <input type="number" id="settings-carry" data-input="settings-carry" value="${s.carryOverMinutes}" step="15"></div>
       </div>
     </div>
   </div>`;
@@ -2792,7 +2875,7 @@ function renderSettings(){
       ${s.projects.map(p => {
         const std = isStandardProject(p);
         return `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
-          <span class="legend-dot" style="background:${p.color};width:14px;height:14px;border-radius:4px;flex-shrink:0"></span>
+          <span class="legend-dot" style="background:${sanitizeColor(p.color,'#64748b')};width:14px;height:14px;border-radius:4px;flex-shrink:0"></span>
           <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${escapeHtml(projectName(p))}
             ${std ? `<span class="chip" style="background:var(--primary-soft);color:var(--primary);margin-left:6px;font-size:10px;padding:1px 6px">${t('set.standardProject')}</span>` : ''}
           </span>
@@ -2810,7 +2893,7 @@ function renderSettings(){
         <button class="btn btn-sm btn-primary" data-action="add-hashtag">${ico('plus')} ${t('set.addHashtag')}</button>
       </div>
       ${s.hashtags.length ? s.hashtags.map(h => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
-        <span class="chip" style="background:${h.color};color:#fff">${escapeHtml(h.tag)}</span>
+        <span class="chip" style="background:${sanitizeColor(h.color)};color:#fff">${escapeHtml(h.tag)}</span>
         <span style="flex:1"></span>
         <button class="btn btn-sm" data-action="edit-hashtag" data-id="${h.id}" aria-label="${t('common.edit')}">${ico('edit')}</button>
         <button class="btn btn-sm" data-action="delete-hashtag" data-id="${h.id}" aria-label="${t('common.delete')}">${ico('trash')}</button>
@@ -2852,23 +2935,22 @@ function renderSettings(){
     <div class="settings-section">
       <h3>${t('set.monthExport')}</h3>
       <div class="field">
-        <label>${t('set.monthExportMonth')}</label>
+        <label for="settings-export-month">${t('set.monthExportMonth')}</label>
         <input type="month" id="settings-export-month" data-input="settings-export-month" value="${escapeHtml(ui.exportMonth||'')}">
       </div>
-      <button class="btn btn-block" data-action="export-month-csv">${ico('download')} ${t('set.monthExportBtn')}</button>
-    </div>
-
-    <div class="settings-section">
-      <h3>${t('set.dataManagement')}</h3>
       <div class="btn-row">
-        <button class="btn" data-action="export-csv">${ico('download')} ${t('set.csvExport')}</button>
+        <button class="btn" data-action="export-month-csv">${ico('download')} ${t('set.monthExportBtn')}</button>
+        <button class="btn" data-action="export-csv">${ico('download')} ${t('set.csvExport')} (${t('common.all')})</button>
       </div>
     </div>
 
     <div class="settings-section">
       <h3>${t('set.csvImport')}</h3>
-      <div class="dropzone" id="settings-csv-drop">${t('set.csvImportHint')}</div>
-      <input type="file" id="settings-csv-file" accept=".csv,text/csv,text/comma-separated-values,*/*" data-input="csv-file" style="margin-top:8px">
+      <div class="dropzone" id="settings-csv-drop" data-action="import-csv-click" role="button" tabindex="0">
+        ${ico('upload')}
+        <span>${t('set.csvImportHint')}</span>
+      </div>
+      <input type="file" id="settings-csv-file" accept=".csv,text/csv,text/comma-separated-values,*/*" data-input="csv-file" hidden>
       <div id="settings-csv-preview" class="mt-8"></div>
     </div>
   </div>`;
@@ -2876,7 +2958,7 @@ function renderSettings(){
   html += `<div class="card">
     <div class="settings-section">
       <h3>${t('set.selftest')}</h3>
-      <button class="btn btn-block" data-action="run-selftest">${ico('search')} ${t('set.selftestBtn')}</button>
+      <button class="btn" data-action="run-selftest">${ico('search')} ${t('set.selftestBtn')}</button>
       <div id="settings-selftest-result" class="selftest-result"></div>
     </div>
   </div>`;
@@ -2885,7 +2967,7 @@ function renderSettings(){
     <div class="danger-zone">
       <h3>${t('set.danger')}</h3>
       <p class="muted" style="font-size:13px;margin:0 0 10px">${t('set.deleteAllConfirm')}</p>
-      <button class="btn btn-danger btn-block" data-action="delete-all">${ico('trash')} ${t('set.deleteAll')}</button>
+      <button class="btn btn-danger" data-action="delete-all">${ico('trash')} ${t('set.deleteAll')}</button>
     </div>
   </div>`;
 
@@ -2893,36 +2975,45 @@ function renderSettings(){
 }
 
 /* ==================== MODALS ==================== */
+let modalPrevFocus = null;
 function openModal(html, title){
   const mr = $('modalRoot');
-  mr.innerHTML = `<div class="modal" role="dialog" aria-modal="true">
+  if(mr.hidden) modalPrevFocus = document.activeElement;
+  mr.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-header">
-      <h2>${escapeHtml(title||'')}</h2>
-      <button class="icon-btn" data-action="close-modal" aria-label="Close">${ico('close')}</button>
+      <h2 id="modalTitle">${escapeHtml(title||'')}</h2>
+      <button type="button" class="icon-btn" data-action="close-modal" aria-label="${t('common.close')}">${ico('close')}</button>
     </div>
     <div class="modal-body">${html}</div>
   </div>`;
   mr.hidden = false;
   document.body.style.overflow = 'hidden';
+  const focusable = mr.querySelector('input:not([type=hidden]), select, textarea, button[data-action=close-modal]');
+  if(focusable) setTimeout(()=>focusable.focus(), 0);
 }
 function closeModal(){
   const mr = $('modalRoot');
+  if(mr.hidden) return;
   mr.hidden = true;
   mr.innerHTML = '';
   document.body.style.overflow = '';
+  if(modalPrevFocus && typeof modalPrevFocus.focus === 'function' && document.contains(modalPrevFocus)){
+    modalPrevFocus.focus();
+  }
+  modalPrevFocus = null;
 }
 
 function openAbsenceModal(type){
   const title = type==='sick' ? t('abs.addSick') : (type==='holiday' ? t('abs.addHoliday') : t('abs.addVacation'));
   const html = `<form data-action="save-absence" data-type="${type}">
     <div class="field-row">
-      <div class="field"><label>${t('abs.from')}</label>
-        <input type="date" name="date" value="${todayStr()}" required></div>
-      <div class="field"><label>${t('abs.to')} (${t('common.optional')})</label>
-        <input type="date" name="dateTo"></div>
+      <div class="field"><label for="abs-date">${t('abs.from')}</label>
+        <input id="abs-date" type="date" name="date" value="${todayStr()}" required></div>
+      <div class="field"><label for="abs-dateTo">${t('abs.to')} (${t('common.optional')})</label>
+        <input id="abs-dateTo" type="date" name="dateTo"></div>
     </div>
-    <div class="field"><label>${t('common.note')} (${t('common.optional')})</label>
-      <input type="text" name="note" placeholder="…"></div>
+    <div class="field"><label for="abs-note">${t('common.note')} (${t('common.optional')})</label>
+      <input id="abs-note" type="text" name="note" placeholder="…"></div>
     <div class="btn-row" style="justify-content:flex-end">
       <button type="button" class="btn" data-action="close-modal">${t('common.cancel')}</button>
       <button type="submit" class="btn btn-primary">${t('common.save')}</button>
@@ -2935,18 +3026,18 @@ function openEventModal(editId){
   const ev = editId ? state.events.find(e=>e.id===editId) : null;
   const title = ev ? t('cal.editEvent') : t('cal.addEvent');
   const html = `<form data-action="save-event" data-id="${ev?ev.id:''}">
-    <div class="field"><label>${t('common.title')}</label>
-      <input type="text" name="title" value="${ev?escapeHtml(ev.title):''}" required></div>
+    <div class="field"><label for="ev-title">${t('common.title')}</label>
+      <input id="ev-title" type="text" name="title" value="${ev?escapeHtml(ev.title):''}" required></div>
     <div class="field-row">
-      <div class="field"><label>${t('common.date')}</label>
-        <input type="date" name="date" value="${ev?ev.date:todayStr()}" required></div>
-      <div class="field"><label>${t('common.time')} (${t('common.optional')})</label>
-        <input type="time" name="time" value="${ev?ev.time||'':''}"></div>
+      <div class="field"><label for="ev-date">${t('common.date')}</label>
+        <input id="ev-date" type="date" name="date" value="${ev?ev.date:todayStr()}" required></div>
+      <div class="field"><label for="ev-time">${t('common.time')} (${t('common.optional')})</label>
+        <input id="ev-time" type="time" name="time" value="${ev?ev.time||'':''}"></div>
     </div>
-    <div class="field"><label>${t('common.note')} (${t('common.optional')})</label>
-      <textarea name="note" placeholder="${t('common.note')}">${ev?escapeHtml(ev.note||''):''}</textarea></div>
-    <div class="field"><label>${t('cal.link')} (${t('common.optional')})</label>
-      <input type="url" name="link" value="${ev?escapeHtml(ev.link||''):''}" placeholder="https://…"></div>
+    <div class="field"><label for="ev-note">${t('common.note')} (${t('common.optional')})</label>
+      <textarea id="ev-note" name="note" placeholder="${t('common.note')}">${ev?escapeHtml(ev.note||''):''}</textarea></div>
+    <div class="field"><label for="ev-link">${t('cal.link')} (${t('common.optional')})</label>
+      <input id="ev-link" type="url" name="link" value="${ev?escapeHtml(ev.link||''):''}" placeholder="https://…"></div>
     <div class="field"><label>${t('set.hashtags')}</label>
       <div class="gap-8">${renderHashtagPicker(ev?ev.hashtags:[])}</div>
       <div class="field-hint">${t('common.optional')}</div></div>
@@ -2963,8 +3054,8 @@ function renderHashtagPicker(selectedIds){
   return state.settings.hashtags.map(h => {
     const sel = selectedIds.indexOf(h.id) !== -1;
     return `<button type="button" class="chip ${sel?'chip-selected':''}" 
-      data-action="toggle-hashtag-picker" data-id="${h.id}"
-      style="background:${h.color};color:#fff;cursor:pointer;font-size:12px;padding:5px 10px;min-height:32px">
+      data-action="toggle-hashtag-picker" data-id="${h.id}" aria-pressed="${sel}"
+      style="background:${sanitizeColor(h.color)};color:#fff;cursor:pointer;font-size:12px;padding:5px 10px;min-height:32px">
       ${escapeHtml(h.tag)}</button>`;
   }).join('');
 }
@@ -2976,26 +3067,26 @@ function openTaskModal(editId){
   const hasMemo = !!linkedMemo;
   const memoTime = linkedMemo ? linkedMemo.time : '09:00';
   const html = `<form data-action="save-task" data-id="${tk?tk.id:''}" data-task-id="${tk?tk.id:''}">
-    <div class="field"><label>${t('common.title')}</label>
-      <input type="text" name="title" value="${tk?escapeHtml(tk.title):''}" required></div>
+    <div class="field"><label for="tk-title">${t('common.title')}</label>
+      <input id="tk-title" type="text" name="title" value="${tk?escapeHtml(tk.title):''}" required></div>
     <div class="field-row">
-      <div class="field"><label>${t('tasks.priority')}</label>
-        <select name="priority">
+      <div class="field"><label for="tk-priority">${t('tasks.priority')}</label>
+        <select id="tk-priority" name="priority">
           <option value="p1" ${tk&&tk.priority==='p1'?'selected':''}>${t('tasks.p1')}</option>
           <option value="p2" ${!tk||tk.priority==='p2'?'selected':''}>${t('tasks.p2')}</option>
           <option value="p3" ${tk&&tk.priority==='p3'?'selected':''}>${t('tasks.p3')}</option>
         </select></div>
-      <div class="field"><label>Status</label>
-        <select name="status">
+      <div class="field"><label for="tk-status">Status</label>
+        <select id="tk-status" name="status">
           <option value="todo" ${!tk||tk.status==='todo'?'selected':''}>${t('tasks.todo')}</option>
           <option value="doing" ${tk&&tk.status==='doing'?'selected':''}>${t('tasks.doing')}</option>
           <option value="done" ${tk&&tk.status==='done'?'selected':''}>${t('tasks.done')}</option>
         </select></div>
     </div>
-    <div class="field"><label>${t('tasks.due')} (${t('common.optional')})</label>
-      <input type="date" name="due" value="${tk&&tk.due?tk.due:''}"></div>
-    <div class="field"><label>${t('common.note')}</label>
-      <textarea name="note" placeholder="${t('tasks.notePlaceholder')}" style="min-height:110px">${tk?escapeHtml(tk.note||''):''}</textarea></div>
+    <div class="field"><label for="tk-due">${t('tasks.due')} (${t('common.optional')})</label>
+      <input id="tk-due" type="date" name="due" value="${tk&&tk.due?tk.due:''}"></div>
+    <div class="field"><label for="tk-note">${t('common.note')}</label>
+      <textarea id="tk-note" name="note" placeholder="${t('tasks.notePlaceholder')}" style="min-height:110px">${tk?escapeHtml(tk.note||''):''}</textarea></div>
     <div class="field"><label>${t('set.hashtags')}</label>
       <div class="gap-8">${renderHashtagPicker(tk?tk.hashtags:[])}</div></div>
     <div class="field" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
@@ -3005,8 +3096,8 @@ function openTaskModal(editId){
       </label>
     </div>
     <div class="field" id="memoTimeField" style="display:${hasMemo?'block':'none'}">
-      <label>${t('tasks.memoTime')}</label>
-      <input type="time" name="memoTime" value="${memoTime}">
+      <label for="tk-memoTime">${t('tasks.memoTime')}</label>
+      <input id="tk-memoTime" type="time" name="memoTime" value="${memoTime}">
     </div>
     <div class="btn-row" style="justify-content:space-between">
       ${tk ? `<button type="button" class="btn btn-danger" data-action="delete-task" data-id="${tk.id}">${ico('trash')} ${t('common.delete')}</button>` : `<span></span>`}
@@ -3023,16 +3114,16 @@ function openReminderModal(editId){
   const r = editId ? state.reminders.find(x=>x.id===editId) : null;
   const title = r ? t('rem.edit') : t('rem.add');
   const html = `<form data-action="save-reminder" data-id="${r?r.id:''}">
-    <div class="field"><label>${t('common.title')}</label>
-      <input type="text" name="title" value="${r?escapeHtml(r.title):''}" required></div>
+    <div class="field"><label for="rem-title">${t('common.title')}</label>
+      <input id="rem-title" type="text" name="title" value="${r?escapeHtml(r.title):''}" required></div>
     <div class="field-row">
-      <div class="field"><label>${t('common.date')}</label>
-        <input type="date" name="date" value="${r?r.date:todayStr()}" required></div>
-      <div class="field"><label>${t('common.time')}</label>
-        <input type="time" name="time" value="${r?r.time||'09:00':'09:00'}"></div>
+      <div class="field"><label for="rem-date">${t('common.date')}</label>
+        <input id="rem-date" type="date" name="date" value="${r?r.date:todayStr()}" required></div>
+      <div class="field"><label for="rem-time">${t('common.time')}</label>
+        <input id="rem-time" type="time" name="time" value="${r?r.time||'09:00':'09:00'}"></div>
     </div>
-    <div class="field"><label>${t('common.note')} (${t('common.optional')})</label>
-      <textarea name="note">${r?escapeHtml(r.note||''):''}</textarea></div>
+    <div class="field"><label for="rem-note">${t('common.note')} (${t('common.optional')})</label>
+      <textarea id="rem-note" name="note">${r?escapeHtml(r.note||''):''}</textarea></div>
     <div class="field"><label>${t('set.hashtags')}</label>
       <div class="gap-8">${renderHashtagPicker(r?r.hashtags:[])}</div></div>
     <div class="btn-row" style="justify-content:flex-end">
@@ -3049,15 +3140,15 @@ function openProjectModal(editId){
   const title = p ? t('set.projects') + ' – ' + t('common.edit') : t('set.addProject');
   const html = `<form data-action="save-project" data-id="${p?p.id:''}">
     ${isCustom ? `
-    <div class="field"><label>${t('set.projectName')}</label>
-      <input type="text" name="name" value="${escapeHtml(p.name||'')}" required></div>
-    <div class="field"><label>${t('set.projectNameEn')}</label>
-      <input type="text" name="nameEn" value="${escapeHtml(p.nameEn||'')}"></div>
-    ` : `<div class="field"><label>${t('common.name')}</label>
-      <input type="text" name="name" value="${escapeHtml(p?projectName(p):'')}" required>
+    <div class="field"><label for="pj-name">${t('set.projectName')}</label>
+      <input id="pj-name" type="text" name="name" value="${escapeHtml(p.name||'')}" required></div>
+    <div class="field"><label for="pj-nameEn">${t('set.projectNameEn')}</label>
+      <input id="pj-nameEn" type="text" name="nameEn" value="${escapeHtml(p.nameEn||'')}"></div>
+    ` : `<div class="field"><label for="pj-name">${t('common.name')}</label>
+      <input id="pj-name" type="text" name="name" value="${escapeHtml(p?projectName(p):'')}" required>
       <div class="field-hint">${t('common.name')}</div></div>`}
-    <div class="field"><label>${t('common.color')}</label>
-      <input type="color" name="color" value="${p?p.color:'#64748b'}" style="width:80px;min-height:44px"></div>
+    <div class="field"><label for="pj-color">${t('common.color')}</label>
+      <input id="pj-color" type="color" name="color" value="${sanitizeColor(p?p.color:'#64748b','#64748b')}" style="width:80px;min-height:44px"></div>
     <div class="btn-row" style="justify-content:flex-end">
       <button type="button" class="btn" data-action="close-modal">${t('common.cancel')}</button>
       <button type="submit" class="btn btn-primary">${t('common.save')}</button>
@@ -3071,11 +3162,11 @@ function openHashtagModal(editId){
   const title = h ? t('set.hashtags') + ' – ' + t('common.edit') : t('set.addHashtag');
   const tagVal = h ? h.tag : '#';
   const html = `<form data-action="save-hashtag" data-id="${h?h.id:''}">
-    <div class="field"><label>${t('set.hashtagName')}</label>
-      <input type="text" name="tag" value="${escapeHtml(tagVal)}" required>
-      <div class="field-hint">#Präfix wird automatisch ergänzt</div></div>
-    <div class="field"><label>${t('common.color')}</label>
-      <input type="color" name="color" value="${h?h.color:'#4a587a'}" style="width:80px;min-height:44px"></div>
+    <div class="field"><label for="ht-tag">${t('set.hashtagName')}</label>
+      <input id="ht-tag" type="text" name="tag" value="${escapeHtml(tagVal)}" required>
+      <div class="field-hint">${t('set.hashtagPrefixHint')}</div></div>
+    <div class="field"><label for="ht-color">${t('common.color')}</label>
+      <input id="ht-color" type="color" name="color" value="${sanitizeColor(h?h.color:'#4a587a')}" style="width:80px;min-height:44px"></div>
     <div class="btn-row" style="justify-content:flex-end">
       <button type="button" class="btn" data-action="close-modal">${t('common.cancel')}</button>
       <button type="submit" class="btn btn-primary">${t('common.save')}</button>
@@ -3087,30 +3178,31 @@ function openHashtagModal(editId){
 function openEntryModal(editId){
   const e = editId ? state.timeEntries.find(x=>x.id===editId) : null;
   const title = e ? t('time.editEntry') : t('time.addEntry');
+  const defaultEndMin = Math.min(1439, 8 * 60 + dailyTargetMinutes() + (state.settings.minBreakMinutes || 0));
   const html = `<form data-action="save-entry" data-id="${e?e.id:''}">
     <div class="field-row">
-      <div class="field"><label>${t('common.date')}</label>
-        <input type="date" name="date" value="${e?e.date:todayStr()}" required></div>
-      <div class="field"><label>${t('common.mode')}</label>
-        <select name="mode">
+      <div class="field"><label for="te-date">${t('common.date')}</label>
+        <input id="te-date" type="date" name="date" value="${e?e.date:todayStr()}" required></div>
+      <div class="field"><label for="te-mode">${t('common.mode')}</label>
+        <select id="te-mode" name="mode">
           <option value="office" ${!e||e.mode==='office'?'selected':''}>${t('time.office')}</option>
           <option value="ho" ${e&&e.mode==='ho'?'selected':''}>${t('time.ho')}</option>
         </select></div>
     </div>
     <div class="field-row">
-      <div class="field"><label>${t('time.start')}</label>
-        <input type="time" name="start" value="${e?e.start:'08:00'}" required></div>
-      <div class="field"><label>${t('time.end')}</label>
-        <input type="time" name="end" value="${e?e.end:'16:20'}" required></div>
+      <div class="field"><label for="te-start">${t('time.start')}</label>
+        <input id="te-start" type="time" name="start" value="${e?e.start:'08:00'}" required></div>
+      <div class="field"><label for="te-end">${t('time.end')}</label>
+        <input id="te-end" type="time" name="end" value="${e?e.end:fromMin(defaultEndMin)}" required></div>
     </div>
     <div class="field-row">
-      <div class="field"><label>${t('time.pauseMin')}</label>
-        <input type="number" name="breakMin" value="${e?e.breakMin:state.settings.minBreakMinutes}" min="0" step="5"></div>
-      <div class="field"><label>${t('common.project')}</label>
-        <select name="projectId">${renderProjectOptions(e?e.projectId:null)}</select></div>
+      <div class="field"><label for="te-break">${t('time.pauseMin')}</label>
+        <input id="te-break" type="number" name="breakMin" value="${e?e.breakMin:state.settings.minBreakMinutes}" min="0" step="5"></div>
+      <div class="field"><label for="te-project">${t('common.project')}</label>
+        <select id="te-project" name="projectId">${renderProjectOptions(e?e.projectId:null)}</select></div>
     </div>
-    <div class="field"><label>${t('common.note')}</label>
-      <input type="text" name="note" value="${e?escapeHtml(e.note||''):''}"></div>
+    <div class="field"><label for="te-note">${t('common.note')}</label>
+      <input id="te-note" type="text" name="note" value="${e?escapeHtml(e.note||''):''}"></div>
     <div class="btn-row" style="justify-content:flex-end">
       <button type="button" class="btn" data-action="close-modal">${t('common.cancel')}</button>
       <button type="submit" class="btn btn-primary">${t('common.save')}</button>
@@ -3440,7 +3532,7 @@ function exportMonthCSV(){
     return;
   }
   const en = state.settings.lang === 'en';
-  const header = en ? ['Date','Start','End','Mode'] : ['Datum','Start','Ende','Mode'];
+  const header = en ? ['Date','Start','End','Mode'] : ['Datum','Start','Ende','Modus'];
   const rows = [header.join(';')];
   entries.forEach(e => {
     const mode = e.mode === 'ho'
@@ -3506,9 +3598,9 @@ let pendingJsonBackup = null;
 function previewJsonImport(text){
   try{
     const obj = JSON.parse(text);
-    if(!obj || typeof obj !== 'object') throw new Error('Ungültiges Format');
+    if(!obj || typeof obj !== 'object') throw new Error(t('msg.invalidFormat'));
     if(!obj.settings && !obj.timeEntries && !obj.tasks && !obj.events && !obj.reminders && !obj.absences){
-      throw new Error('Keine gültigen Daten gefunden');
+      throw new Error(t('msg.noValidData'));
     }
     const normalized = normalizeBackupObj(obj);
     const collections = ['timeEntries','tasks','events','reminders','absences'];
@@ -3584,6 +3676,7 @@ function applyJsonImport(mode){
   applyTheme();
   $('langLabel').textContent = (state.settings.lang||'de').toUpperCase();
   document.documentElement.lang = state.settings.lang || 'de';
+  updateHeaderLabels();
   closeModal();
   renderView();
   toast(t('msg.saved'));
@@ -3626,6 +3719,37 @@ function runSelfTest(){
       state.absences = originalAbsences;
       state.settings.workLocation = originalLocation;
     }
+  });
+
+  test(t('selftest.vacationDedup'), ()=>{
+    const originalAbsences = state.absences;
+    const originalLocation = state.settings.workLocation;
+    try{
+      state.settings.workLocation = 'BE';
+      state.absences = [
+        {type:'vacation', date:'2024-01-08', dateTo:'2024-01-10'},
+        {type:'vacation', date:'2024-01-09', dateTo:'2024-01-11'}
+      ];
+      return vacationUsed(2024) === 4;
+    } finally {
+      state.absences = originalAbsences;
+      state.settings.workLocation = originalLocation;
+    }
+  });
+
+  test(t('selftest.dynamicTarget'), ()=>{
+    const origTarget = state.settings.netDailyMinutes;
+    try{
+      state.settings.netDailyMinutes = 360;
+      const chartHtml = renderWeekChart({days:[], weekNet:0});
+      return dailyTargetMinutes() === 360 && chartHtml.includes(fmtHM(360));
+    } finally {
+      state.settings.netDailyMinutes = origTarget;
+    }
+  });
+
+  test(t('selftest.tRaw'), ()=>{
+    return tRaw('time.minBreak', 30).includes('30') && !tRaw('time.minBreak', 30).includes('%s');
   });
 
   test(t('selftest.break'), ()=>{
@@ -3695,7 +3819,7 @@ function checkReminders(){
     if(r.done || r.notified) return;
     if(r.date !== nowDate) return;
     const rMin = toMin(r.time || '00:00');
-    if(rMin != null && rMin <= nowMin && nowMin - rMin < 2){
+    if(rMin != null && rMin <= nowMin){
       r.notified = true;
       playTone();
       toast(r.title, 'bell');
@@ -3726,6 +3850,7 @@ function handleAction(action, el, e){
       saveState();
       $('langLabel').textContent = state.settings.lang.toUpperCase();
       document.documentElement.lang = state.settings.lang;
+      updateHeaderLabels();
       renderView();
       break;
     case 'dismiss-error':
@@ -3820,6 +3945,21 @@ function handleAction(action, el, e){
     case 'edit-task':
       openTaskModal(el.dataset.id);
       break;
+    case 'toggle-task-done': {
+      const id = el.dataset.id;
+      const tk = state.tasks.find(x => x.id === id);
+      if(!tk) break;
+      const nextStatus = tk.status === 'done' ? 'todo' : 'done';
+      state.tasks = state.tasks.map(x => x.id === id ? Object.assign({}, x, {status: nextStatus}) : x);
+      state.reminders = state.reminders.map(r => r.taskId === id ? Object.assign({}, r, {done: nextStatus === 'done'}) : r);
+      saveState();
+      if(ui.view === 'tasks' && $('tasks-results')){
+        $('tasks-results').innerHTML = renderTasksResults();
+      } else {
+        renderView();
+      }
+      break;
+    }
     case 'delete-task': {
       if(!confirm(t('tasks.deleteConfirm'))) break;
       const id = el.dataset.id;
@@ -3904,6 +4044,7 @@ function handleAction(action, el, e){
     }
     case 'toggle-hashtag-picker':
       el.classList.toggle('chip-selected');
+      el.setAttribute('aria-pressed', String(el.classList.contains('chip-selected')));
       break;
     case 'load-sample':
       loadSampleData();
@@ -3925,6 +4066,9 @@ function handleAction(action, el, e){
       break;
     case 'import-json-click':
       $('settings-json-file').click();
+      break;
+    case 'import-csv-click':
+      $('settings-csv-file').click();
       break;
     case 'json-import-merge':
       applyJsonImport('merge');
@@ -3975,11 +4119,15 @@ function handleInput(input, el, e){
     case 'tasks-search':
       ui.tasksSearch = el.value;
       clearTimeout(handleInput._t);
-      handleInput._t = setTimeout(()=>renderView(), 250);
+      handleInput._t = setTimeout(()=>{
+        const box = $('tasks-results');
+        if(box) box.innerHTML = renderTasksResults();
+      }, 150);
       break;
     case 'tasks-filter-tag':
       ui.tasksFilterTag = el.value;
-      renderView();
+      if($('tasks-results')) $('tasks-results').innerHTML = renderTasksResults();
+      else renderView();
       break;
     case 'rem-filter-tag':
       ui.remFilterTag = el.value;
@@ -4072,6 +4220,7 @@ function saveAbsenceForm(form){
   const dateTo = form.querySelector('[name=dateTo]').value || null;
   const note = form.querySelector('[name=note]').value;
   if(!date){ showError(t('msg.error')); return; }
+  if(dateTo && dateTo < date){ showError(t('abs.invalidRange')); return; }
   state.absences.push({id:uid('ab'), type, date, dateTo, note});
   saveState();
   closeModal();
@@ -4101,7 +4250,7 @@ function saveEventForm(form){
 
 function saveTaskForm(form){
   const editId = form.dataset.id;
-  const title = form.querySelector('[name=title]').value;
+  const title = form.querySelector('[name=title]').value.trim();
   const priority = form.querySelector('[name=priority]').value;
   const status = form.querySelector('[name=status]').value;
   const due = form.querySelector('[name=due]').value;
@@ -4109,47 +4258,37 @@ function saveTaskForm(form){
   const hashtags = Array.from(form.querySelectorAll('.chip-selected[data-action=toggle-hashtag-picker]')).map(x=>x.dataset.id);
   const createMemo = form.querySelector('[name=createMemo]').checked;
   const memoTime = form.querySelector('[name=memoTime]').value || '09:00';
-  
+
   if(!title){ showError(t('msg.error')); return; }
-  
+  if(createMemo && !due){
+    showError(t('msg.error') + ': ' + t('tasks.due'));
+    return;
+  }
+
   const taskId = editId || uid('tk');
-  
+  const isDone = status === 'done';
+
   if(editId){
     state.tasks = state.tasks.map(tk => tk.id===editId ? Object.assign({}, tk, {title, priority, status, due, note, hashtags}) : tk);
-    
-    // Handle memo sync for existing task
     const linkedMemo = state.reminders.find(r => r.taskId === editId);
     if(createMemo && !linkedMemo){
-      // Create new memo
-      if(due){
-        state.reminders.push({id:uid('rm'), taskId: editId, title, date: due, time: memoTime, note, hashtags, done:false, notified:false});
-      }
+      state.reminders.push({id:uid('rm'), taskId: editId, title, date: due, time: memoTime, note, hashtags, done: isDone, notified:false});
     } else if(createMemo && linkedMemo){
-      // Update existing memo (strict sync)
-      state.reminders = state.reminders.map(r => 
-        r.id === linkedMemo.id 
-          ? Object.assign({}, r, {title, date: due || r.date, time: memoTime, note, hashtags, notified:false, done: status==='done'})
+      state.reminders = state.reminders.map(r =>
+        r.id === linkedMemo.id
+          ? Object.assign({}, r, {title, date: due, time: memoTime, note, hashtags, notified:false, done: isDone})
           : r
       );
     } else if(!createMemo && linkedMemo){
-      // Remove memo
       state.reminders = state.reminders.filter(r => r.id !== linkedMemo.id);
-    } else if(createMemo && !due){
-      showError(t('msg.error') + ': ' + t('tasks.due')); 
-      return;
     }
   } else {
     state.tasks.push({id: taskId, title, priority, status, due, note, hashtags});
-    
-    // Create linked memo if requested
-    if(createMemo && due){
-      state.reminders.push({id:uid('rm'), taskId, title, date: due, time: memoTime, note, hashtags, done:false, notified:false});
-    } else if(createMemo && !due){
-      showError(t('msg.error') + ': ' + t('tasks.due'));
-      return;
+    if(createMemo){
+      state.reminders.push({id:uid('rm'), taskId, title, date: due, time: memoTime, note, hashtags, done: isDone, notified:false});
     }
   }
-  
+
   saveState();
   closeModal();
   toast(t('msg.saved'));
@@ -4179,7 +4318,7 @@ function saveProjectForm(form){
   const editId = form.dataset.id;
   const name = form.querySelector('[name=name]').value.trim();
   const nameEn = form.querySelector('[name=nameEn]') ? form.querySelector('[name=nameEn]').value.trim() : '';
-  const color = form.querySelector('[name=color]').value;
+  const color = sanitizeColor(form.querySelector('[name=color]').value, '#64748b');
   if(!name){ showError(t('msg.error')); return; }
   if(editId){
     const p = getProject(editId);
@@ -4204,7 +4343,7 @@ function saveProjectForm(form){
 function saveHashtagForm(form){
   const editId = form.dataset.id;
   let tag = form.querySelector('[name=tag]').value.trim();
-  const color = form.querySelector('[name=color]').value;
+  const color = sanitizeColor(form.querySelector('[name=color]').value, '#4a587a');
   if(!tag){ showError(t('msg.error')); return; }
   if(tag.charAt(0) !== '#') tag = '#' + tag;
   if(editId){
@@ -4229,7 +4368,7 @@ function saveEntryForm(form){
   const note = form.querySelector('[name=note]').value;
 
   const s = toMin(start), e = toMin(end);
-  if(s==null || e==null || e<=s){ showError('Ungültige Zeit'); return; }
+  if(s==null || e==null || e<=s){ showError(t('msg.invalidTime')); return; }
   const block = getBlockReason(date);
   if(block){ showError(t(block.key)); return; }
   if(breakMin < state.settings.minBreakMinutes){
@@ -4237,7 +4376,7 @@ function saveEntryForm(form){
     return;
   }
   const netMin = e - s - breakMin;
-  if(netMin <= 0){ showError('Netto <= 0'); return; }
+  if(netMin <= 0){ showError(t('msg.netPositive')); return; }
   if(mode === 'ho'){
     const existing = state.timeEntries
       .filter(x => x.date===date && x.mode==='ho' && x.id !== (editId || ''))
@@ -4269,12 +4408,12 @@ function saveOfficeEntry(){
   const projectId = getVal('office-project');
   const note = getVal('office-note');
   const s = toMin(start), e = toMin(end);
-  if(s==null || e==null || e<=s){ showError('Ungültige Zeit'); return; }
+  if(s==null || e==null || e<=s){ showError(t('msg.invalidTime')); return; }
   if(breakMin < state.settings.minBreakMinutes){
     showError(tRaw('time.minBreak', state.settings.minBreakMinutes)); return;
   }
   const netMin = e - s - breakMin;
-  if(netMin <= 0){ showError('Netto <= 0'); return; }
+  if(netMin <= 0){ showError(t('msg.netPositive')); return; }
   if(editId){
     state.timeEntries = state.timeEntries.map(x => x.id===editId ? Object.assign({}, x, {date:selDate, mode:'office', start, end, breakMin, netMin, projectId, note}) : x);
   } else {
@@ -4294,7 +4433,7 @@ function saveHoQuick(){
   const projectId = getVal('ho-quick-project');
   const note = getVal('ho-quick-note');
   const s = toMin(start);
-  if(s==null){ showError('Ungültige Zeit'); return; }
+  if(s==null){ showError(t('msg.invalidTime')); return; }
   if(breakMin < state.settings.minBreakMinutes){
     showError(tRaw('time.minBreak', state.settings.minBreakMinutes)); return;
   }
@@ -4304,7 +4443,9 @@ function saveHoQuick(){
   if(remain <= 0){ showError(t('time.locked')); return; }
   let netMin = maxMin;
   if(netMin > remain) netMin = remain;
-  const end = fromMin(s + netMin + breakMin);
+  const endMin = s + netMin + breakMin;
+  if(endMin >= 1440){ showError(t('msg.exceedsMidnight')); return; }
+  const end = fromMin(endMin);
   state.timeEntries.push({id:uid('te'), date:selDate, mode:'ho', start, end, breakMin, netMin, projectId, note});
   saveState();
   toast(t('msg.saved'));
@@ -4322,7 +4463,7 @@ function deleteAllData(){
     calendarMode:'month', calendarCursor: todayStr(), calendarSelected: todayStr(),
     showWork:true, filterProject:'all',
     tasksMode:'list', tasksSearch:'', tasksFilterTag:'all',
-    calFilterTag:'all', remFilterTag:'all',
+    remFilterTag:'all',
     officeAddNewForDate: null,
     exportMonth: null,
     showAllEntries: false
@@ -4330,6 +4471,8 @@ function deleteAllData(){
   saveState();
   applyTheme();
   $('langLabel').textContent = state.settings.lang.toUpperCase();
+  document.documentElement.lang = state.settings.lang;
+  updateHeaderLabels();
   renderView();
   toast(t('msg.deleted'));
 }
@@ -4367,7 +4510,7 @@ function showCsvPreview(text){
       <td data-label="${t('common.project')}">${escapeHtml(it.projectName)}</td>
     </tr>`;
   });
-  if(res.items.length > 20) html += `<tr><td colspan="5" class="muted">… ${res.items.length-20} ${t('common.add')}</td></tr>`;
+  if(res.items.length > 20) html += `<tr><td colspan="5" class="muted">${escapeHtml(tRaw('set.moreRows', res.items.length - 20))}</td></tr>`;
   html += `</tbody></table></div>`;
   html += `<div class="gap-8" style="margin-top:10px">
     <label style="display:flex;align-items:center;gap:6px;font-size:13px">
@@ -4418,9 +4561,30 @@ document.addEventListener('click', function(e){
 });
 
 document.addEventListener('keydown', function(e){
-  if(e.key === 'Escape' && !$('modalRoot').hidden){
+  const mr = $('modalRoot');
+  if(!mr.hidden){
+    if(e.key === 'Escape'){
+      e.preventDefault();
+      closeModal();
+      return;
+    }
+    if(e.key === 'Tab'){
+      const focusables = qsa('a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])', mr);
+      if(focusables.length){
+        const first = focusables[0], last = focusables[focusables.length - 1];
+        if(e.shiftKey && document.activeElement === first){
+          e.preventDefault(); last.focus();
+        } else if(!e.shiftKey && document.activeElement === last){
+          e.preventDefault(); first.focus();
+        }
+      }
+      return;
+    }
+  }
+  if((e.key === 'Enter' || e.key === ' ') && e.target && e.target.id === 'settings-csv-drop'){
     e.preventDefault();
-    closeModal();
+    const fileInput = $('settings-csv-file');
+    if(fileInput) fileInput.click();
   }
 });
 
@@ -4475,6 +4639,7 @@ function init(){
   populateIcons();
   $('langLabel').textContent = (state.settings.lang||'de').toUpperCase();
   document.documentElement.lang = state.settings.lang || 'de';
+  updateHeaderLabels();
 
   buildAppleTouchIcon();
 

@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#4a587a" id="meta-theme-color" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
-  <link id="app-apple-icon" rel="apple-touch-icon" sizes="180x180" href="icon.png" />
+  <link id="app-apple-icon" rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & THEME (MATCHING MYWORKTIME, ZERO EXTERNAL DEPENDENCIES)
@@ -25,18 +25,19 @@
       --text: #161a22;
       --text-muted: #64748b;
       --primary: #4a587a;
-      --primary-hover: #7b8fb3;
+      --primary-btn: #4a587a;
+      --primary-hover: #58688f;
       --primary-soft: rgba(74, 88, 122, 0.10);
       --primary-border: rgba(74, 88, 122, 0.28);
-      --emerald: #7b8fb3;
-      --emerald-soft: rgba(123, 143, 179, 0.12);
-      --emerald-border: rgba(123, 143, 179, 0.30);
+      --emerald: #047857;
+      --emerald-soft: rgba(5, 150, 105, 0.10);
+      --emerald-border: rgba(5, 150, 105, 0.28);
       --radius-sm: 8px;
       --radius-md: 10px;
       --radius-lg: 14px;
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
       --shadow-hdr: 0 1px 6px rgba(15, 23, 42, 0.06);
-      --side: 248px;
+      --side: 230px;
       --header-h: 56px;
     }
 
@@ -50,13 +51,14 @@
       --border-strong: #334155;
       --text: #e6e9ef;
       --text-muted: #94a3b8;
-      --primary: #7b8fb3;
-      --primary-hover: #c7d2e4;
-      --primary-soft: rgba(123, 143, 179, 0.16);
-      --primary-border: rgba(123, 143, 179, 0.38);
-      --emerald: #7b8fb3;
-      --emerald-soft: rgba(123, 143, 179, 0.16);
-      --emerald-border: rgba(123, 143, 179, 0.35);
+      --primary: #8fa6cc;
+      --primary-btn: #4a608a;
+      --primary-hover: #58709e;
+      --primary-soft: rgba(143, 166, 204, 0.16);
+      --primary-border: rgba(143, 166, 204, 0.38);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --emerald-border: rgba(52, 211, 153, 0.35);
       --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
       --shadow-hdr: 0 2px 10px rgba(0, 0, 0, 0.35);
     }
@@ -100,6 +102,11 @@
 
     a {
       text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
     }
 
     .hidden {
@@ -169,7 +176,7 @@
       padding: 0 12px;
       margin-bottom: 8px;
       border-radius: var(--radius-md);
-      background: var(--primary);
+      background: var(--primary-btn);
       color: #ffffff;
       font-weight: 700;
       font-size: 14px;
@@ -218,21 +225,18 @@
     }
 
     .sidebar-footer {
-      padding: 12px 10px;
+      padding: 12px 14px;
       border-top: 1px solid var(--border);
     }
 
     .sidebar-info-badge {
       display: flex;
       align-items: center;
-      gap: 10px;
-      min-height: 38px;
-      padding: 0 12px;
-      border-radius: var(--radius-md);
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-size: 13px;
-      font-weight: 700;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
     }
 
     /* Main Column */
@@ -320,9 +324,9 @@
     .main-content {
       flex: 1;
       width: 100%;
-      max-width: 840px;
+      max-width: 960px;
       margin: 0 auto;
-      padding: calc(var(--header-h) + env(safe-area-inset-top) + 22px) 22px 44px;
+      padding: calc(var(--header-h) + env(safe-area-inset-top) + 22px) 24px 44px;
       display: flex;
       flex-direction: column;
       gap: 18px;
@@ -371,7 +375,7 @@
     }
 
     .hero-heading {
-      font-size: clamp(19px, 4vw, 22px);
+      font-size: clamp(20px, 4vw, 24px);
       font-weight: 800;
       margin-top: 10px;
       margin-bottom: 8px;
@@ -412,7 +416,7 @@
     }
 
     .btn-primary {
-      background: var(--primary);
+      background: var(--primary-btn);
       color: #ffffff;
     }
 
@@ -429,7 +433,7 @@
     }
 
     .btn-soft:hover {
-      background: var(--primary);
+      background: var(--primary-btn);
       color: #ffffff;
     }
 
@@ -663,7 +667,7 @@
 
       <div class="sidebar-footer">
         <div class="sidebar-info-badge">
-          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
           <span data-i18n="pageTitle">Info</span>
         </div>
       </div>
@@ -674,7 +678,7 @@
 
       <!-- FIXED TOP HEADER -->
       <header class="top-header">
-        <a class="header-brand" href="index.html" aria-label="myWorkTime – Dashboard">
+        <a class="header-brand" id="brand-link" href="index.html" aria-label="myWorkTime – Start">
           <svg class="brand-clock" viewBox="0 0 64 64" width="24" height="24" aria-hidden="true">
             <defs>
               <linearGradient id="infoBrandBg" x1="0" y1="0" x2="1" y2="1">
@@ -703,11 +707,11 @@
         </a>
 
         <div class="header-actions">
-          <button type="button" class="icon-btn" id="btn-theme" data-action="toggle-theme" aria-label="Design / Theme" title="Design / Theme">
+          <button type="button" class="icon-btn" id="btn-theme" data-action="toggle-theme" aria-label="Design wechseln" title="Design wechseln">
             <svg class="ico" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           </button>
-          <button type="button" class="icon-btn" id="btn-lang" data-action="toggle-lang" aria-label="Sprache / Language" title="Sprache / Language">DE</button>
-          <a href="index.html" class="icon-btn" aria-label="Zurück zur App" title="Zurück zur App">
+          <button type="button" class="icon-btn" id="btn-lang" data-action="toggle-lang" aria-label="Sprache wechseln" title="Sprache wechseln">DE</button>
+          <a href="index.html" class="icon-btn" id="btn-back-header" aria-label="Zurück zur App" title="Zurück zur App">
             <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
           </a>
         </div>
@@ -719,7 +723,7 @@
         <!-- 1. OVERVIEW / HIGHLIGHT BANNER -->
         <section id="overview" class="card card-highlight">
           <span class="badge badge-emerald" data-i18n="localBadge">100 % Lokal</span>
-          <h2 class="hero-heading" data-i18n="heroTitle">Deine Daten gehören ausschließlich dir.</h2>
+          <h1 class="hero-heading" data-i18n="heroTitle">Deine Daten gehören ausschließlich dir.</h1>
           <p class="text-muted" data-i18n="heroDesc">
             Alle Eingaben in myWorkTime werden ausschließlich lokal auf deinem Gerät gespeichert. Es gibt keine Cloud, kein Benutzerkonto, kein Tracking und keine Übermittlung an fremde Server.
           </p>
@@ -1089,10 +1093,10 @@
       function setupAppleTouchIcon() {
         var link = document.getElementById('app-apple-icon');
         if (!link) return;
-        /* icon.png vorhanden? Dann nutzen. Sonst Canvas-Fallback. */
+        /* icon-180.png vorhanden? Dann nutzen. Sonst Canvas-Fallback. */
         var probe = new Image();
         probe.onerror = renderAppleTouchFallback;
-        probe.src = 'icon.png';
+        probe.src = 'icon-180.png';
       }
 
       /* ========================================================================
@@ -1143,6 +1147,9 @@
         de: {
           pageTitle: 'Info',
           brandSub: 'Lokal & Privat',
+          brandLabel: 'myWorkTime – Start',
+          themeToggle: 'Design wechseln',
+          langToggle: 'Sprache wechseln',
           backToApp: 'Zurück zur App',
           navOverview: 'Übersicht',
           navPrivacy: 'Datenschutz',
@@ -1183,6 +1190,9 @@
         en: {
           pageTitle: 'Info & Legal',
           brandSub: 'Local & Private',
+          brandLabel: 'myWorkTime – Dashboard',
+          themeToggle: 'Toggle theme',
+          langToggle: 'Switch language',
           backToApp: 'Back to App',
           navOverview: 'Overview',
           navPrivacy: 'Privacy',
@@ -1247,7 +1257,23 @@
           nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
         }
         var langBtn = document.getElementById('btn-lang');
-        if (langBtn) langBtn.textContent = state.lang.toUpperCase();
+        if (langBtn) {
+          langBtn.textContent = state.lang.toUpperCase();
+          langBtn.setAttribute('aria-label', t('langToggle'));
+          langBtn.setAttribute('title', t('langToggle'));
+        }
+        var themeBtn = document.getElementById('btn-theme');
+        if (themeBtn) {
+          themeBtn.setAttribute('aria-label', t('themeToggle'));
+          themeBtn.setAttribute('title', t('themeToggle'));
+        }
+        var backHdr = document.getElementById('btn-back-header');
+        if (backHdr) {
+          backHdr.setAttribute('aria-label', t('backToApp'));
+          backHdr.setAttribute('title', t('backToApp'));
+        }
+        var brandLink = document.getElementById('brand-link');
+        if (brandLink) brandLink.setAttribute('aria-label', t('brandLabel'));
       }
 
       function renderContactState() {

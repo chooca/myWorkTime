@@ -1,11 +1,13 @@
 /* myWorkTime Service Worker – offline caching */
-const CACHE = 'myworktime-v2';
+const CACHE = 'myworktime-v3';
 const ASSETS = [
   './',
   './index.html',
   './info.html',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './icon.png',
+  './icon-180.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -31,30 +33,34 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if(url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    caches.match(req).then(cached => {
-      if(cached){
-        // Background refresh (stale-while-revalidate)
-        fetch(req).then(resp => {
-          if(resp && resp.status === 200){
-            caches.open(CACHE).then(cache => cache.put(req, resp.clone()));
-          }
-        }).catch(() => {});
-        return cached;
-      }
-      return fetch(req).then(resp => {
+  const accept = req.headers.get('accept') || '';
+  const isDocument = req.mode === 'navigate' || req.destination === 'document' || accept.includes('text/html');
+
+  if(isDocument){
+    // Network-first for HTML documents so updates appear immediately; fallback to cache offline
+    event.respondWith(
+      fetch(req).then(resp => {
         if(resp && resp.status === 200){
           const clone = resp.clone();
           caches.open(CACHE).then(cache => cache.put(req, clone));
         }
         return resp;
-      }).catch(() => {
-        // Offline fallback for navigations
-        const accept = req.headers.get('accept') || '';
-        if(req.destination === 'document' || accept.includes('text/html')){
-          return caches.match('./index.html');
+      }).catch(() => caches.match(req).then(cached => cached || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // Stale-while-revalidate for static assets
+  event.respondWith(
+    caches.match(req).then(cached => {
+      const netFetch = fetch(req).then(resp => {
+        if(resp && resp.status === 200){
+          const clone = resp.clone();
+          caches.open(CACHE).then(cache => cache.put(req, clone));
         }
-      });
+        return resp;
+      }).catch(() => cached);
+      return cached || netFetch;
     })
   );
 });
