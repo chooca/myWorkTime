@@ -535,6 +535,118 @@
       align-items: center;
     }
 
+    /* Guide / Tutorial Styles */
+    .guide-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .guide-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .guide-step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--primary-btn);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .guide-step-body {
+      min-width: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .guide-step-body strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .guide-item {
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .guide-item-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .guide-item-head .ico {
+      width: 17px;
+      height: 17px;
+      color: var(--primary);
+    }
+
+    .guide-item p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .guide-tip {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .guide-tip .ico {
+      width: 18px;
+      height: 18px;
+      color: var(--emerald);
+      margin-top: 2px;
+    }
+
+    .guide-tip strong {
+      color: var(--text);
+    }
+
     /* Footer */
     .footer {
       margin-top: 4px;
@@ -560,7 +672,7 @@
       background: var(--surface);
       border-top: 1px solid var(--border);
       padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 4px;
       width: 100%;
       max-width: 100%;
@@ -624,6 +736,12 @@
       }
     }
 
+    @media (max-width: 680px) {
+      .guide-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media (max-width: 520px) {
       .footer {
         flex-direction: column;
@@ -650,6 +768,10 @@
         <a href="#overview" class="nav-link active" data-section="overview">
           <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
           <span data-i18n="navOverview">Übersicht</span>
+        </a>
+        <a href="#guide" class="nav-link" data-section="guide">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span data-i18n="navGuide">Anleitung</span>
         </a>
         <a href="#privacy" class="nav-link" data-section="privacy">
           <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -727,6 +849,96 @@
           <p class="text-muted" data-i18n="heroDesc">
             Alle Eingaben in myWorkTime werden ausschließlich lokal auf deinem Gerät gespeichert. Es gibt keine Cloud, kein Benutzerkonto, kein Tracking und keine Übermittlung an fremde Server.
           </p>
+        </section>
+
+        <!-- 2. TUTORIAL / USER GUIDE -->
+        <section id="guide" class="card">
+          <h2 class="card-title">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span data-i18n="guideTitle">Anleitung – So nutzt du myWorkTime</span>
+          </h2>
+          <p class="text-muted" data-i18n="guideIntro">
+            In wenigen Schritten startklar: Hier findest du einen kompakten Überblick über Einrichtung, tägliche Zeiterfassung, Urlaubsplanung und Datensicherung.
+          </p>
+
+          <h3 class="card-subtitle" data-i18n="guideStepsHead">Schnellstart in 3 Schritten</h3>
+          <ol class="guide-steps">
+            <li class="guide-step">
+              <span class="guide-step-num" aria-hidden="true">1</span>
+              <div class="guide-step-body">
+                <strong data-i18n="guideStep1Head">Einstellungen einmalig anpassen</strong>
+                <span data-i18n="guideStep1Body">Wähle unter „Einstellungen“ deinen Arbeitsort (16 Bundesländer, Österreich oder Schweiz) für automatische Feiertage sowie dein Netto-Tagessoll, Mindestpause, Jahresurlaub, eventuellen Resturlaub aus dem Vorjahr und Gleitzeit-Übertrag. Projektthemen und Hashtags kannst du dort ebenfalls frei bearbeiten.</span>
+              </div>
+            </li>
+            <li class="guide-step">
+              <span class="guide-step-num" aria-hidden="true">2</span>
+              <div class="guide-step-body">
+                <strong data-i18n="guideStep2Head">Arbeitszeit erfassen (Schnellstart oder manuell)</strong>
+                <span data-i18n="guideStep2Body">Auf „Start“ buchst du deinen Standardtag per Schnellstart mit einem Klick für Büro oder Homeoffice (inkl. Pause). Unter „Zeiten“ erfasst du einzelne oder mehrere Blöcke pro Tag – auch nachträglich oder vorausschauend – mit automatischer Pausen- und Gleitzeitberechnung.</span>
+              </div>
+            </li>
+            <li class="guide-step">
+              <span class="guide-step-num" aria-hidden="true">3</span>
+              <div class="guide-step-body">
+                <strong data-i18n="guideStep3Head">Regelmäßig JSON-Backup erstellen</strong>
+                <span data-i18n="guideStep3Body">Da alle Daten ausschließlich lokal im Browser liegen, sichere sie regelmäßig unter „Einstellungen → JSON-Backup“. Für Excel oder Stundenzettel stehen zusätzlich ein Gesamt-CSV-Export und ein kompakter Monats-CSV-Export bereit.</span>
+              </div>
+            </li>
+          </ol>
+
+          <h3 class="card-subtitle" data-i18n="guideModulesHead">Alle Bereiche im Überblick</h3>
+          <div class="guide-grid">
+            <div class="guide-item">
+              <div class="guide-item-head">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span data-i18n="guideMod1Head">Start (Dashboard)</span>
+              </div>
+              <p data-i18n="guideMod1Body">Zeigt auf einen Blick dein aktuelles Gleitzeitkonto (wird beim Jahreswechsel automatisch fortgeführt), Tages- und Wochenstunden im Diagramm, Resturlaub inkl. Vorjahres-Resturlaub, heutige Einträge und offene Aufgaben.</p>
+            </div>
+            <div class="guide-item">
+              <div class="guide-item-head">
+                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span data-i18n="guideMod2Head">Zeiten (Büro &amp; Homeoffice)</span>
+              </div>
+              <p data-i18n="guideMod2Body">Wähle Datum, Modus (Büro oder Homeoffice), Start, Ende, Pause und Projektthema. Wochenenden, Feiertage, Urlaubs- und Krankheitstage werden automatisch gesperrt; für Homeoffice greift die eingestellte Tagesobergrenze.</p>
+            </div>
+            <div class="guide-item">
+              <div class="guide-item-head">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+                <span data-i18n="guideMod3Head">Abwesend (Urlaub, Resturlaub &amp; Krank)</span>
+              </div>
+              <p data-i18n="guideMod3Body">Mit dem Jahresumschalter planst du für beliebige Jahre. Der Jahresurlaub startet jedes Jahr neu; Resturlaub aus dem Vorjahr wird getrennt gebucht und nicht vom neuen Urlaub abgezogen. Feiertage, Wochenenden und (auch nachträglich erfasste) Krankheitstage im Urlaub kosten keinen Urlaubstag.</p>
+            </div>
+            <div class="guide-item">
+              <div class="guide-item-head">
+                <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span data-i18n="guideMod4Head">Kalender (Tag, Woche, Monat)</span>
+              </div>
+              <p data-i18n="guideMod4Body">Vereint Arbeitszeiten (ein-/ausblendbar), Termine mit Meeting-Link, fällige Aufgaben, Erinnerungen, Abwesenheiten sowie gesetzliche und zusätzliche Feiertage. Tippe auf einen Tag für alle Details.</p>
+            </div>
+            <div class="guide-item">
+              <div class="guide-item-head">
+                <svg class="ico" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                <span data-i18n="guideMod5Head">Aufgaben &amp; Erinnerungen (Memo)</span>
+              </div>
+              <p data-i18n="guideMod5Body">Organisiere Aufgaben als Liste oder Kanban-Board mit Prioritäten, Suche und Hashtag-Filter. Optional verknüpfst du direkt eine Erinnerung mit Uhrzeit – sie erscheint gemeinsam mit der Aufgabe im Kalender und kann per Browser-Benachrichtigung erinnern.</p>
+            </div>
+            <div class="guide-item">
+              <div class="guide-item-head">
+                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span data-i18n="guideMod6Head">Einstellungen, Import &amp; Beispieldaten</span>
+              </div>
+              <p data-i18n="guideMod6Body">Verwalte individuelle Feiertage, Projektthemen, Hashtags, JSON-/CSV-Importe und den integrierten Selbsttest. Zum risikofreien Testen kannst du Beispieldaten laden und später wieder gezielt entfernen.</p>
+            </div>
+          </div>
+
+          <div class="guide-tip">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <div>
+              <strong data-i18n="guidePwaHead">Tipp – Als App installieren (PWA):</strong>
+              <span data-i18n="guidePwaBody">Unter iOS Safari über „Teilen → Zum Home-Bildschirm“ oder in Chrome/Edge über das Installations-Symbol in der Adressleiste lässt sich myWorkTime wie eine eigene App installieren und komplett offline nutzen.</span>
+            </div>
+          </div>
         </section>
 
         <!-- 2. PRIVACY & LOCAL DATA STORAGE -->
@@ -853,6 +1065,10 @@
       <a href="index.html" class="bottom-tab">
         <svg class="ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span class="b-lbl">App</span>
+      </a>
+      <a href="#guide" class="bottom-tab" data-section="guide">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span class="b-lbl" data-i18n="navGuide">Anleitung</span>
       </a>
       <a href="#privacy" class="bottom-tab" data-section="privacy">
         <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -1170,12 +1386,37 @@
           langToggle: 'Sprache wechseln',
           backToApp: 'Zurück zur App',
           navOverview: 'Übersicht',
+          navGuide: 'Anleitung',
           navPrivacy: 'Datenschutz',
           navLegal: 'Impressum',
           navContact: 'Kontakt',
           localBadge: '100 % Lokal',
           heroTitle: 'Deine Daten gehören ausschließlich dir.',
           heroDesc: 'Alle Eingaben in myWorkTime werden ausschließlich lokal auf deinem Gerät gespeichert. Es gibt keine Cloud, kein Benutzerkonto, kein Tracking und keine Übermittlung an fremde Server.',
+          guideTitle: 'Anleitung – So nutzt du myWorkTime',
+          guideIntro: 'In wenigen Schritten startklar: Hier findest du einen kompakten Überblick über Einrichtung, tägliche Zeiterfassung, Urlaubsplanung und Datensicherung.',
+          guideStepsHead: 'Schnellstart in 3 Schritten',
+          guideStep1Head: 'Einstellungen einmalig anpassen',
+          guideStep1Body: 'Wähle unter „Einstellungen“ deinen Arbeitsort (16 Bundesländer, Österreich oder Schweiz) für automatische Feiertage sowie dein Netto-Tagessoll, Mindestpause, Jahresurlaub, eventuellen Resturlaub aus dem Vorjahr und Gleitzeit-Übertrag. Projektthemen und Hashtags kannst du dort ebenfalls frei bearbeiten.',
+          guideStep2Head: 'Arbeitszeit erfassen (Schnellstart oder manuell)',
+          guideStep2Body: 'Auf „Start“ buchst du deinen Standardtag per Schnellstart mit einem Klick für Büro oder Homeoffice (inkl. Pause). Unter „Zeiten“ erfasst du einzelne oder mehrere Blöcke pro Tag – auch nachträglich oder vorausschauend – mit automatischer Pausen- und Gleitzeitberechnung.',
+          guideStep3Head: 'Regelmäßig JSON-Backup erstellen',
+          guideStep3Body: 'Da alle Daten ausschließlich lokal im Browser liegen, sichere sie regelmäßig unter „Einstellungen → JSON-Backup“. Für Excel oder Stundenzettel stehen zusätzlich ein Gesamt-CSV-Export und ein kompakter Monats-CSV-Export bereit.',
+          guideModulesHead: 'Alle Bereiche im Überblick',
+          guideMod1Head: 'Start (Dashboard)',
+          guideMod1Body: 'Zeigt auf einen Blick dein aktuelles Gleitzeitkonto (wird beim Jahreswechsel automatisch fortgeführt), Tages- und Wochenstunden im Diagramm, Resturlaub inkl. Vorjahres-Resturlaub, heutige Einträge und offene Aufgaben.',
+          guideMod2Head: 'Zeiten (Büro & Homeoffice)',
+          guideMod2Body: 'Wähle Datum, Modus (Büro oder Homeoffice), Start, Ende, Pause und Projektthema. Wochenenden, Feiertage, Urlaubs- und Krankheitstage werden automatisch gesperrt; für Homeoffice greift die eingestellte Tagesobergrenze.',
+          guideMod3Head: 'Abwesend (Urlaub, Resturlaub & Krank)',
+          guideMod3Body: 'Mit dem Jahresumschalter planst du für beliebige Jahre. Der Jahresurlaub startet jedes Jahr neu; Resturlaub aus dem Vorjahr wird getrennt gebucht und nicht vom neuen Urlaub abgezogen. Feiertage, Wochenenden und (auch nachträglich erfasste) Krankheitstage im Urlaub kosten keinen Urlaubstag.',
+          guideMod4Head: 'Kalender (Tag, Woche, Monat)',
+          guideMod4Body: 'Vereint Arbeitszeiten (ein-/ausblendbar), Termine mit Meeting-Link, fällige Aufgaben, Erinnerungen, Abwesenheiten sowie gesetzliche und zusätzliche Feiertage. Tippe auf einen Tag für alle Details.',
+          guideMod5Head: 'Aufgaben & Erinnerungen (Memo)',
+          guideMod5Body: 'Organisiere Aufgaben als Liste oder Kanban-Board mit Prioritäten, Suche und Hashtag-Filter. Optional verknüpfst du direkt eine Erinnerung mit Uhrzeit – sie erscheint gemeinsam mit der Aufgabe im Kalender und kann per Browser-Benachrichtigung erinnern.',
+          guideMod6Head: 'Einstellungen, Import & Beispieldaten',
+          guideMod6Body: 'Verwalte individuelle Feiertage, Projektthemen, Hashtags, JSON-/CSV-Importe und den integrierten Selbsttest. Zum risikofreien Testen kannst du Beispieldaten laden und später wieder gezielt entfernen.',
+          guidePwaHead: 'Tipp – Als App installieren (PWA):',
+          guidePwaBody: 'Unter iOS Safari über „Teilen → Zum Home-Bildschirm“ oder in Chrome/Edge über das Installations-Symbol in der Adressleiste lässt sich myWorkTime wie eine eigene App installieren und komplett offline nutzen.',
           privacyTitle: 'Datenschutz & Lokale Datenspeicherung',
           privacyIntro: 'myWorkTime wurde nach dem Prinzip der Datensparsamkeit entwickelt und funktioniert vollständig offline im Browser.',
           priv1Head: 'Lokaler Browserspeicher (localStorage):',
@@ -1213,12 +1454,37 @@
           langToggle: 'Switch language',
           backToApp: 'Back to App',
           navOverview: 'Overview',
+          navGuide: 'Guide',
           navPrivacy: 'Privacy',
           navLegal: 'Legal',
           navContact: 'Contact',
           localBadge: '100% Local',
           heroTitle: 'Your data stays strictly on your device.',
           heroDesc: 'All myWorkTime data is stored exclusively locally on your device. No cloud, no user account, no tracking, and no third-party servers.',
+          guideTitle: 'Tutorial – How to Use myWorkTime',
+          guideIntro: 'Up and running in minutes: here is a concise guide to initial setup, daily time tracking, vacation planning, and backups.',
+          guideStepsHead: 'Quick Start in 3 Steps',
+          guideStep1Head: 'Configure Settings once',
+          guideStep1Body: 'Open "Settings" to pick your work location (all 16 German states, Austria, or Switzerland) for automatic public holidays, plus your net daily target, minimum break, annual vacation, optional carry-over vacation from the previous year, and flextime carry-over. Project topics and hashtags can also be customized there.',
+          guideStep2Head: 'Log work time (Quick Start or manual)',
+          guideStep2Body: 'On "Dashboard", tap Quick Start to log your standard Office or Home Office day (including break) in one click. Under "Work Time", log single or multiple blocks per day—retroactively or in advance—with automatic break and flextime calculation.',
+          guideStep3Head: 'Export regular JSON backups',
+          guideStep3Body: 'Because all data stays strictly inside your browser, create regular backups via "Settings → JSON Backup". Full CSV and compact monthly CSV exports are also available for spreadsheets and timesheets.',
+          guideModulesHead: 'App Sections at a Glance',
+          guideMod1Head: 'Dashboard',
+          guideMod1Body: 'Shows your flextime balance at a glance (carried over automatically into the new year), daily and weekly hours chart, remaining vacation including previous-year carry-over, today’s entries, and open tasks.',
+          guideMod2Head: 'Work Time (Office & Home Office)',
+          guideMod2Body: 'Pick date, mode (Office or Home Office), start, end, break, and project topic. Weekends, public holidays, vacation, and sick days are automatically locked; Home Office enforces your configured daily cap.',
+          guideMod3Head: 'Absences (Vacation, Carry-Over & Sick)',
+          guideMod3Body: 'Use the year switcher to plan any year. Annual vacation resets cleanly every year, while carry-over vacation from the previous year is tracked separately and never deducted from the new year’s allowance. Holidays, weekends, and sick days during vacation (even added retroactively) never deduct vacation days.',
+          guideMod4Head: 'Calendar (Day, Week, Month)',
+          guideMod4Body: 'Combines work times (toggleable), events with meeting links, due tasks, reminders, absences, plus statutory and custom holidays. Tap any day to inspect all items.',
+          guideMod5Head: 'Tasks & Reminders (Memo)',
+          guideMod5Body: 'Organize tasks in List or Kanban view with priorities, search, and hashtag filters. Optionally link a timed reminder right from a task—it appears together with the task in the calendar and supports browser notifications.',
+          guideMod6Head: 'Settings, Import & Sample Data',
+          guideMod6Body: 'Manage region-specific holidays, project topics, hashtags, JSON/CSV imports, and the built-in self-test. Load sample data anytime to explore safely and remove it cleanly afterward.',
+          guidePwaHead: 'Tip – Install as an App (PWA):',
+          guidePwaBody: 'On iOS Safari tap "Share → Add to Home Screen", or in Chrome/Edge click the install icon in the address bar to use myWorkTime like a standalone app completely offline.',
           privacyTitle: 'Privacy & Local Data Storage',
           privacyIntro: 'myWorkTime is built with privacy-by-design principles and runs completely offline in your browser.',
           priv1Head: 'Local Browser Storage (localStorage):',
@@ -1319,7 +1585,7 @@
       }
 
       function initScrollSpy() {
-        var sections = ['overview', 'privacy', 'legal', 'contact'];
+        var sections = ['overview', 'guide', 'privacy', 'legal', 'contact'];
         if ('IntersectionObserver' in window) {
           var observer = new IntersectionObserver(function (entries) {
             for (var i = 0; i < entries.length; i++) {
