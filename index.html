@@ -88,10 +88,19 @@ display:flex;align-items:center;justify-content:center}
 .error-banner{position:fixed;top:calc(var(--header-h) + var(--safe-top) + 6px);
 left:50%;transform:translateX(-50%);z-index:200;background:var(--danger-btn);color:#fff;
 padding:10px 16px;border-radius:10px;font-size:13px;max-width:92vw;
-box-shadow:0 4px 12px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px}
+box-shadow:0 4px 12px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .error-banner[hidden]{display:none}
 .error-banner button{color:#fff;font-size:16px;opacity:.9;display:inline-flex;
-align-items:center;justify-content:center;width:24px;height:24px}
+align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0}
+.error-banner .error-banner-action{width:auto;height:auto;padding:4px 10px;border-radius:7px;
+font-size:12px;font-weight:700;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+opacity:1;white-space:nowrap}
+.error-banner .error-banner-action:hover{background:rgba(255,255,255,.28)}
+.error-banner .error-banner-action[hidden]{display:none}
+.storage-alert{background:rgba(220,38,38,.1);border:1px solid var(--danger-btn);color:var(--text);
+border-radius:var(--radius);padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;
+justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}
+.storage-alert-msg{display:flex;align-items:center;gap:8px;flex:1;min-width:200px;font-weight:600;color:var(--danger)}
 
 /* Layout */
 .app-shell{display:flex;padding-top:calc(var(--header-h) + var(--safe-top))}
@@ -503,7 +512,8 @@ border-bottom:1px solid var(--border)}
 </header>
 
 <div class="error-banner" id="errorBanner" role="alert" hidden>
-  <span id="errorBannerText"></span>
+  <span id="errorBannerText" style="flex:1;min-width:0"></span>
+  <button type="button" class="error-banner-action" id="errorBannerAction" data-action="export-json" hidden></button>
   <button id="dismissErrorBtn" data-action="dismiss-error" aria-label="Schließen" data-icon="close"></button>
 </div>
 
@@ -789,6 +799,10 @@ const I18N = {
     'msg.invalidFormat':'Ungültiges Format','msg.noValidData':'Keine gültigen Daten gefunden',
     'msg.minOneProject':'Mindestens ein Projektthema erforderlich',
     'msg.standardNotDeletable':'Standard-Projekt kann nicht gelöscht werden',
+    'msg.saveQuota':'Speicher voll! Die letzte Änderung konnte nicht dauerhaft gespeichert werden – bitte jetzt ein JSON-Backup erstellen.',
+    'msg.saveUnavailable':'Lokaler Speicher nicht verfügbar – Änderungen gehen beim Schließen verloren. Bitte JSON-Backup sichern.',
+    'msg.saveFailed':'Speichern fehlgeschlagen! Die letzte Änderung wurde nicht dauerhaft gesichert – bitte JSON-Backup erstellen.',
+    'set.storageUsed':'Lokale Speichernutzung',
     'msg.selftestDone':'Selbsttest abgeschlossen',
     'selftest.storage':'localStorage / Fallback-Speicher',
     'selftest.holiday':'Feiertagsberechnung (Ostern 2024)',
@@ -1012,6 +1026,10 @@ const I18N = {
     'msg.invalidFormat':'Invalid format','msg.noValidData':'No valid data found',
     'msg.minOneProject':'At least one project topic required',
     'msg.standardNotDeletable':'Default project cannot be deleted',
+    'msg.saveQuota':'Storage full! The latest change could not be saved permanently — please create a JSON backup now.',
+    'msg.saveUnavailable':'Local storage is unavailable — changes will be lost on close. Please export a JSON backup.',
+    'msg.saveFailed':'Saving failed! The latest change was not saved permanently — please create a JSON backup.',
+    'set.storageUsed':'Local storage used',
     'msg.selftestDone':'Self-test complete',
     'selftest.storage':'localStorage / fallback storage',
     'selftest.holiday':'Holiday calculation (Easter 2024)',
@@ -1220,14 +1238,35 @@ function nowRoundedTo5(){
 /* ==================== STATE / STORAGE ==================== */
 let memStorage = {};
 let storageOK = false;
+let storageError = null; // null | 'quota' | 'unavailable' | 'failed'
 try{
   localStorage.setItem('__t','1');
   localStorage.removeItem('__t');
   storageOK = true;
 }catch(e){ storageOK = false; }
 
+function isQuotaError(e){
+  if(!e) return false;
+  const name = String(e.name || '');
+  const code = e.code;
+  return name === 'QuotaExceededError' ||
+    name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+    code === 22 || code === 1014;
+}
 function rawGet(k){ try{ return storageOK ? localStorage.getItem(k) : (memStorage[k]||null); }catch(e){ return memStorage[k]||null; } }
-function rawSet(k,v){ try{ if(storageOK) localStorage.setItem(k,v); else memStorage[k]=v; }catch(e){ memStorage[k]=v; } }
+function rawSet(k,v){
+  if(!storageOK){
+    memStorage[k] = v;
+    return {ok:false, reason:'unavailable', error:null};
+  }
+  try{
+    localStorage.setItem(k,v);
+    return {ok:true, reason:null, error:null};
+  }catch(e){
+    memStorage[k] = v;
+    return {ok:false, reason: isQuotaError(e) ? 'quota' : 'failed', error:e};
+  }
+}
 function rawRemove(k){ try{ if(storageOK) localStorage.removeItem(k); else delete memStorage[k]; }catch(e){ delete memStorage[k]; } }
 
 let state = null;
@@ -1324,8 +1363,61 @@ function loadState(){
     return defaultState();
   }
 }
+function storageErrorMessage(reason){
+  if(reason === 'quota') return t('msg.saveQuota');
+  if(reason === 'unavailable') return t('msg.saveUnavailable');
+  return t('msg.saveFailed');
+}
+function storageUsageBytes(){
+  try{
+    const raw = state ? JSON.stringify(state) : (rawGet(STORAGE_KEY) || '');
+    return new Blob([raw]).size;
+  }catch(e){
+    const raw = rawGet(STORAGE_KEY) || '';
+    return raw.length * 2;
+  }
+}
+function formatBytesKB(bytes){
+  const kb = Math.max(0.1, bytes / 1024);
+  const sep = (state && state.settings && state.settings.lang === 'en') ? '.' : ',';
+  return (kb >= 100 ? String(Math.round(kb)) : kb.toFixed(1).replace('.', sep)) + ' KB';
+}
+function syncInlineStorageAlert(){
+  const root = $('viewRoot');
+  if(!root) return;
+  const existing = root.querySelector('.storage-alert');
+  if(storageError){
+    if(existing) existing.outerHTML = renderStorageAlertHtml();
+    else root.insertAdjacentHTML('afterbegin', renderStorageAlertHtml());
+  } else if(existing){
+    existing.remove();
+  }
+}
 function saveState(){
-  try{ rawSet(STORAGE_KEY, JSON.stringify(state)); }catch(e){ console.warn('save failed', e); }
+  let payload;
+  try{
+    payload = JSON.stringify(state);
+  }catch(e){
+    storageError = 'failed';
+    console.warn('save serialize failed', e);
+    showStorageWarning();
+    syncInlineStorageAlert();
+    return false;
+  }
+  const res = rawSet(STORAGE_KEY, payload);
+  if(!res.ok){
+    storageError = res.reason || 'failed';
+    console.warn('save failed (' + storageError + ')', res.error);
+    showStorageWarning();
+    syncInlineStorageAlert();
+    return false;
+  }
+  if(storageError){
+    storageError = null;
+    clearStorageWarning();
+    syncInlineStorageAlert();
+  }
+  return true;
 }
 function uid(prefix){
   return prefix+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
@@ -1968,6 +2060,9 @@ function computeStatsForPeriod(period, year, month){
 /* ==================== TOAST / ERROR ==================== */
 let toastTimer = null;
 function toast(msg, iconName){
+  if(storageError && (msg === t('msg.saved') || msg === t('msg.added') || msg === t('msg.deleted'))){
+    return;
+  }
   if(toastTimer) clearTimeout(toastTimer);
   const old = qs('.toast');
   if(old) old.remove();
@@ -1984,12 +2079,55 @@ function toast(msg, iconName){
   toastTimer = setTimeout(()=>{ el.remove(); }, 2200);
 }
 
-function showError(msg){
+function showError(msg, opts){
   const b = $('errorBanner');
-  $('errorBannerText').textContent = msg;
+  if(!b) return;
+  const textEl = $('errorBannerText');
+  const actBtn = $('errorBannerAction');
+  if(textEl) textEl.textContent = msg;
+  if(actBtn){
+    if(opts && opts.actionLabel){
+      actBtn.textContent = opts.actionLabel;
+      actBtn.hidden = false;
+    } else {
+      actBtn.hidden = true;
+    }
+  }
+  b.dataset.storageWarning = (opts && opts.storageWarning) ? '1' : '';
   b.hidden = false;
   clearTimeout(showError._t);
-  showError._t = setTimeout(()=>{ b.hidden = true; }, 5000);
+  if(!(opts && opts.persistent)){
+    showError._t = setTimeout(()=>{ b.hidden = true; }, 5000);
+  }
+}
+
+function showStorageWarning(){
+  if(!storageError) return;
+  showError(storageErrorMessage(storageError), {
+    persistent: true,
+    storageWarning: true,
+    actionLabel: t('set.createBackup')
+  });
+}
+
+function clearStorageWarning(){
+  const b = $('errorBanner');
+  if(!b) return;
+  if(b.dataset.storageWarning === '1'){
+    clearTimeout(showError._t);
+    b.hidden = true;
+    b.dataset.storageWarning = '';
+    const actBtn = $('errorBannerAction');
+    if(actBtn) actBtn.hidden = true;
+  }
+}
+
+function renderStorageAlertHtml(){
+  if(!storageError) return '';
+  return `<div class="storage-alert" role="alert">
+    <span class="storage-alert-msg">${ico('alert')}<span>${escapeHtml(storageErrorMessage(storageError))}</span></span>
+    <button type="button" class="btn btn-sm" data-action="export-json">${ico('save')} ${escapeHtml(t('set.createBackup'))}</button>
+  </div>`;
 }
 
 window.addEventListener('error', function(e){
@@ -2038,6 +2176,7 @@ window.addEventListener('storage', function(e){
       document.documentElement.lang = state.settings.lang;
       updateHeaderLabels();
       renderView();
+      if(storageError) showStorageWarning();
     }
   }catch(err){
     console.warn('Preference sync failed:', err);
@@ -2158,7 +2297,7 @@ const VIEWS = {
 function renderView(){
   const root = $('viewRoot');
   const fn = VIEWS[ui.view] || renderDashboard;
-  root.innerHTML = fn();
+  root.innerHTML = renderStorageAlertHtml() + fn();
   if(ui.view === 'time' && ui.timeTab === 'office') updateOfficePreview();
   if(ui.view === 'time' && ui.timeTab === 'ho') updateHoPreview();
   renderNav();
@@ -3931,6 +4070,8 @@ function renderSettings(){
       <div style="margin-top:6px;font-size:11px">
         <span class="muted">${t('set.lastBackup')}: </span>
         <strong>${state.settings.lastBackupAt ? formatDateTime(state.settings.lastBackupAt) : t('set.never')}</strong>
+        <span class="muted"> · ${t('set.storageUsed')}: </span>
+        <strong>~${escapeHtml(formatBytesKB(storageUsageBytes()))}</strong>
       </div>
       ${backupNudgeHtml()}
     </div>
@@ -4716,10 +4857,47 @@ function runSelfTest(){
 
   test(t('selftest.storage'), ()=>{
     const key = '__selftest_'+Date.now();
-    rawSet(key, 'testvalue');
+    const wr = rawSet(key, 'testvalue');
     const got = rawGet(key);
     rawRemove(key);
-    return got === 'testvalue';
+    const basicOk = got === 'testvalue' && wr && wr.ok === storageOK;
+    const quotaOk = isQuotaError({name:'QuotaExceededError'}) &&
+      isQuotaError({name:'NS_ERROR_DOM_QUOTA_REACHED'}) &&
+      isQuotaError({code:22}) &&
+      !isQuotaError(new Error('other'));
+    const origOK = storageOK;
+    const origErr = storageError;
+    const b = $('errorBanner');
+    const act = $('errorBannerAction');
+    const hadAlert = !!($('viewRoot') && $('viewRoot').querySelector('.storage-alert'));
+    let failOk = false;
+    let recoverOk = true;
+    try{
+      storageOK = false;
+      const savedFalse = saveState();
+      failOk = savedFalse === false &&
+        storageError === 'unavailable' &&
+        b && b.hidden === false &&
+        act && act.hidden === false;
+      if(origOK){
+        storageOK = true;
+        const savedTrue = saveState();
+        recoverOk = savedTrue === true && storageError === null && b && b.hidden === true;
+      }
+    } finally {
+      storageOK = origOK;
+      storageError = origErr;
+      if(!origErr){
+        clearStorageWarning();
+        if(!hadAlert && $('viewRoot')){
+          const al = $('viewRoot').querySelector('.storage-alert');
+          if(al) al.remove();
+        }
+      } else {
+        showStorageWarning();
+      }
+    }
+    return basicOk && quotaOk && failOk && recoverOk;
   });
 
   test(t('selftest.holiday'), ()=>{
@@ -5035,6 +5213,7 @@ function handleAction(action, el, e){
       document.documentElement.lang = state.settings.lang;
       updateHeaderLabels();
       renderView();
+      if(storageError) showStorageWarning();
       break;
     case 'dismiss-error':
       $('errorBanner').hidden = true;
@@ -5884,6 +6063,13 @@ document.addEventListener('drop', function(e){
   reader.readAsText(f);
 });
 
+window.addEventListener('beforeunload', function(e){
+  if(storageError){
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
 /* ==================== INIT ==================== */
 function init(){
   state = loadState();
@@ -5904,7 +6090,11 @@ function init(){
     });
   }
 
+  if(!storageOK){
+    storageError = 'unavailable';
+  }
   renderView();
+  if(storageError) showStorageWarning();
   startReminderCheck();
 }
 
