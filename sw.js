@@ -1,5 +1,6 @@
 /* myWorkTime Service Worker – offline caching */
-const CACHE = 'myworktime-v3';
+const CACHE_PREFIX = 'myworktime-';
+const CACHE = CACHE_PREFIX + 'v4';
 const ASSETS = [
   './',
   './index.html',
@@ -21,7 +22,9 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(
+        keys.filter(k => k.startsWith(CACHE_PREFIX) && k !== CACHE).map(k => caches.delete(k))
+      ))
       .then(() => self.clients.claim())
   );
 });
@@ -45,22 +48,22 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE).then(cache => cache.put(req, clone));
         }
         return resp;
-      }).catch(() => caches.match(req).then(cached => cached || caches.match('./index.html')))
+      }).catch(() => caches.open(CACHE).then(cache => cache.match(req).then(cached => cached || cache.match('./index.html'))))
     );
     return;
   }
 
-  // Stale-while-revalidate for static assets
+  // Stale-while-revalidate for static assets (scoped to this app's cache)
   event.respondWith(
-    caches.match(req).then(cached => {
+    caches.open(CACHE).then(cache => cache.match(req).then(cached => {
       const netFetch = fetch(req).then(resp => {
         if(resp && resp.status === 200){
           const clone = resp.clone();
-          caches.open(CACHE).then(cache => cache.put(req, clone));
+          cache.put(req, clone);
         }
         return resp;
       }).catch(() => cached);
       return cached || netFetch;
-    })
+    }))
   );
 });
