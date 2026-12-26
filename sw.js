@@ -1,10 +1,12 @@
 /* myWorkTime Service Worker – offline caching */
 const CACHE_PREFIX = 'myworktime-';
-const CACHE = CACHE_PREFIX + 'v4';
+const CACHE = CACHE_PREFIX + 'v5';
 const ASSETS = [
   './',
   './index.html',
+  './app.js',
   './info.html',
+  './info.js',
   './manifest.json',
   './icon.svg',
   './icon.png',
@@ -38,9 +40,10 @@ self.addEventListener('fetch', (event) => {
 
   const accept = req.headers.get('accept') || '';
   const isDocument = req.mode === 'navigate' || req.destination === 'document' || accept.includes('text/html');
+  const isScript = req.destination === 'script' || url.pathname.endsWith('.js');
 
-  if(isDocument){
-    // Network-first for HTML documents so updates appear immediately; fallback to cache offline
+  if(isDocument || isScript){
+    // Network-first for HTML & JS so updates appear immediately and stay in sync; fallback to cache offline
     event.respondWith(
       fetch(req).then(resp => {
         if(resp && resp.status === 200 && resp.type === 'basic'){
@@ -48,7 +51,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE).then(cache => cache.put(req, clone));
         }
         return resp;
-      }).catch(() => caches.open(CACHE).then(cache => cache.match(req).then(cached => cached || cache.match('./index.html'))))
+      }).catch(() => caches.open(CACHE).then(cache => cache.match(req).then(cached => cached || (isDocument ? cache.match('./index.html') : undefined))))
     );
     return;
   }
