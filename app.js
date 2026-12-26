@@ -211,9 +211,11 @@ const I18N = {
     'set.cityHint':'z. B. „Augsburg" für Friedensfest oder „Sorben" für Fronleichnam in Sachsen/Thüringen',
     'set.holidays':'Individuelle Feiertage (Checkboxen)',
     'set.holidaysHint':'Regionaltypische Feiertage können hier ab-/anwählt werden.',
-    'set.vacation':'Jahresurlaub (Tage)','set.vacationCarry':'Resturlaub Vorjahr %s (Tage)','set.netDaily':'Netto-Tagessoll (Min.)',
-    'set.hoMax':'Homeoffice-Obergrenze (Min.)',
-    'set.hoMaxHint':'Harte Obergrenze für manuelle HO-Buchungen pro Tag.',
+    'set.secVacation':'Urlaub',
+    'set.secWorkTime':'Arbeitszeit & Gleitzeit',
+    'set.vacation':'Jahresurlaub (Tage)','set.vacationCarry':'Resturlaub %s (Tage)','set.netDaily':'Netto-Tagessoll (Min.)',
+    'set.hoMax':'HO-Obergrenze (Min.)',
+    'set.hoMaxHint':'Homeoffice-Obergrenze: max. Minuten für manuelle HO-Buchungen pro Tag.',
     'set.minBreak':'Mindestpause (Min.)','set.carry':'Übertrag Vorjahr (Min.)',
     'set.projects':'Projektthemen','set.addProject':'Projekt hinzufügen',
     'set.projectName':'Projektname','set.projectNameEn':'Projektname (EN, optional)',
@@ -456,9 +458,11 @@ const I18N = {
     'set.cityHint':'e.g. "Augsburg" for Peace Festival or "Sorbs" for Corpus Christi in Saxony/Thuringia',
     'set.holidays':'Custom holidays (checkboxes)',
     'set.holidaysHint':'Region-specific holidays can be toggled here.',
-    'set.vacation':'Annual vacation (days)','set.vacationCarry':'Carry-over vacation %s (days)','set.netDaily':'Net daily target (min)',
-    'set.hoMax':'Home office max (min)',
-    'set.hoMaxHint':'Hard cap for manual HO bookings per day.',
+    'set.secVacation':'Vacation',
+    'set.secWorkTime':'Work time & flextime',
+    'set.vacation':'Annual vacation (days)','set.vacationCarry':'Carry-over %s (days)','set.netDaily':'Net daily target (min)',
+    'set.hoMax':'HO limit (min)',
+    'set.hoMaxHint':'Home Office cap: max minutes for manual HO entries per day.',
     'set.minBreak':'Minimum break (min)','set.carry':'Carry-over (min)',
     'set.projects':'Project topics','set.addProject':'Add project',
     'set.projectName':'Project name','set.projectNameEn':'Project name (EN, optional)',
@@ -2955,25 +2959,17 @@ function renderAbsencesKpis(selYear){
 function renderAbsences(){
   const curYear = new Date().getFullYear();
   const selYear = ui.absencesYear || curYear;
-  const cEnt = vacationCarryEntitlement(selYear);
 
   let html = `<h1 class="page-title">${t('abs.title')}</h1>
   <p class="page-sub">${t('abs.sub')}</p>`;
 
   html += `<div class="card" style="padding:10px 14px">
-    <div class="row-flex" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-      <div class="gap-8" style="align-items:center">
-        <button class="btn btn-sm" data-action="abs-year-prev" aria-label="${t('cal.prev')}">${ico('chevronLeft')}</button>
-        <strong style="font-size:16px;min-width:52px;text-align:center">${selYear}</strong>
-        <button class="btn btn-sm" data-action="abs-year-next" aria-label="${t('cal.next')}">${ico('chevronRight')}</button>
-        ${selYear !== curYear ? `<button class="btn btn-sm" data-action="abs-year-current">${curYear}</button>` : ''}
-      </div>
-      <div class="gap-8" style="align-items:center">
-        <label for="abs-carry-days" class="muted" style="font-size:12px;font-weight:600;white-space:nowrap">${tRaw('abs.carryFromPrev', selYear - 1)}</label>
-        <input type="number" id="abs-carry-days" data-input="abs-carry-days" data-year="${selYear}" value="${cEnt}" min="0" step="1" style="width:74px;min-height:36px;padding:6px 10px;text-align:center">
-      </div>
+    <div class="row-flex" style="justify-content:center;align-items:center;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-sm" data-action="abs-year-prev" aria-label="${t('cal.prev')}">${ico('chevronLeft')}</button>
+      <strong style="font-size:16px;min-width:56px;text-align:center">${selYear}</strong>
+      <button class="btn btn-sm" data-action="abs-year-next" aria-label="${t('cal.next')}">${ico('chevronRight')}</button>
+      ${selYear !== curYear ? `<button class="btn btn-sm" data-action="abs-year-current">${curYear}</button>` : ''}
     </div>
-    <div class="muted" style="font-size:11px;margin-top:6px">${t('abs.carryHint')} ${t('abs.sickNote')}</div>
   </div>`;
 
   html += `<div id="abs-kpi-wrap">${renderAbsencesKpis(selYear)}</div>`;
@@ -3492,27 +3488,30 @@ function renderSettings(){
   const curYear = new Date().getFullYear();
   html += `<div class="card">
     <div class="settings-section">
+      <h3>${t('set.secVacation')}</h3>
       <div class="field-row">
         <div class="field"><label for="settings-vacation">${t('set.vacation')}</label>
           <input type="number" id="settings-vacation" data-input="settings-vacation" value="${s.vacationDays}" min="0" step="1"></div>
         <div class="field"><label for="settings-vacation-carry">${tRaw('set.vacationCarry', curYear - 1)}</label>
           <input type="number" id="settings-vacation-carry" data-input="settings-vacation-carry" data-year="${curYear}" value="${vacationCarryEntitlement(curYear)}" min="0" step="1"></div>
       </div>
+      <div class="field-hint">${t('abs.carryHint')}</div>
+    </div>
+    <div class="settings-section">
+      <h3>${t('set.secWorkTime')}</h3>
       <div class="field-row">
         <div class="field"><label for="settings-netDaily">${t('set.netDaily')}</label>
           <input type="number" id="settings-netDaily" data-input="settings-netDaily" value="${s.netDailyMinutes}" min="60" step="15"></div>
         <div class="field"><label for="settings-minBreak">${t('set.minBreak')}</label>
           <input type="number" id="settings-minBreak" data-input="settings-minBreak" value="${s.minBreakMinutes}" min="0" step="5"></div>
       </div>
-      <div class="field-row">
+      <div class="field-row" style="margin-bottom:4px">
         <div class="field"><label for="settings-carry">${t('set.carry')}</label>
           <input type="number" id="settings-carry" data-input="settings-carry" value="${s.carryOverMinutes}" step="15"></div>
-        <div class="field" style="margin-bottom:0">
-          <label for="settings-hoMax">${t('set.hoMax')}</label>
-          <input type="number" id="settings-hoMax" data-input="settings-hoMax" value="${hoMaxMinutes()}" min="60" step="15">
-          <div class="field-hint">${t('set.hoMaxHint')}</div>
-        </div>
+        <div class="field"><label for="settings-hoMax">${t('set.hoMax')}</label>
+          <input type="number" id="settings-hoMax" data-input="settings-hoMax" value="${hoMaxMinutes()}" min="60" step="15"></div>
       </div>
+      <div class="field-hint">${t('set.hoMaxHint')}</div>
     </div>
   </div>`;
 
@@ -5193,13 +5192,6 @@ function handleInput(input, el, e){
       state.settings.city = el.value;
       saveState();
       break;
-    case 'abs-carry-days': {
-      const y = parseInt(el.dataset.year, 10) || ui.absencesYear || new Date().getFullYear();
-      setVacationCarryEntitlement(y, el.value);
-      const wrap = $('abs-kpi-wrap');
-      if(wrap) wrap.innerHTML = renderAbsencesKpis(y);
-      break;
-    }
     case 'settings-vacation':
       state.settings.vacationDays = Math.max(0, parseInt(el.value,10)||0);
       saveState();
