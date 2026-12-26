@@ -1754,13 +1754,13 @@ const NAV_ITEMS = [
 function renderNav(){
   const activeView = (ui.view === 'settings' || ui.view === 'stats') ? null : ui.view;
   $('sidebarNav').innerHTML = NAV_ITEMS.map(n =>
-    `<button data-action="nav" data-view="${n.view}" class="${activeView===n.view?'active':''}">
+    `<button data-action="nav" data-view="${n.view}" class="${activeView===n.view?'active':''}"${activeView===n.view?' aria-current="page"':''}>
       ${ico(n.icon)}<span>${escapeHtml(t(n.key))}</span>
     </button>`
   ).join('');
   $('bottomNav').innerHTML = NAV_ITEMS.map(n =>
-    `<button data-action="nav" data-view="${n.view}" class="${activeView===n.view?'active':''}">
-      ${ico(n.icon)}<span class="lbl">${escapeHtml(t(n.shortKey))}</span>
+    `<button data-action="nav" data-view="${n.view}" class="${activeView===n.view?'active':''}"${activeView===n.view?' aria-current="page"':''}>
+      <span class="nav-ico">${ico(n.icon)}</span><span class="lbl">${escapeHtml(t(n.shortKey))}</span>
     </button>`
   ).join('');
   const stBtn = $('statsBtn');
