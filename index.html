@@ -1526,11 +1526,66 @@ function getEntriesOnDate(date, mode){
 }
 
 /* ==================== CALCULATIONS ==================== */
+function entryGrossMinutes(e){
+  if(!e) return 0;
+  const sm = toMin(e.start);
+  const em = toMin(e.end);
+  if(sm != null && em != null && em > sm) return em - sm;
+  return Math.max(0, (e.netMin || 0) + (e.breakMin || 0));
+}
+function otherBreakMinutesOnDate(dateYmd, excludeId){
+  return state.timeEntries
+    .filter(e => e.date === dateYmd && (!excludeId || e.id !== excludeId))
+    .reduce((sum, e) => sum + Math.max(0, e.breakMin || 0), 0);
+}
+function calcDayWorkSummary(dateYmd){
+  if(!dateYmd || getBlockReason(dateYmd)){
+    return {blocked:true, entries:[], grossMin:0, breakMin:0, effectiveBreakMin:0, netMin:0, officeNet:0, hoNet:0, startMin:null, endMin:null};
+  }
+  const entries = state.timeEntries.filter(e => e.date === dateYmd);
+  if(!entries.length){
+    return {blocked:false, entries:[], grossMin:0, breakMin:0, effectiveBreakMin:0, netMin:0, officeNet:0, hoNet:0, startMin:null, endMin:null};
+  }
+  let grossMin = 0, breakMin = 0, rawOfficeNet = 0, rawHoNet = 0;
+  let startMin = null, endMin = null;
+  entries.forEach(e => {
+    const g = entryGrossMinutes(e);
+    const br = Math.max(0, e.breakMin || 0);
+    const rawNet = Math.max(0, g - br);
+    grossMin += g;
+    breakMin += br;
+    if(e.mode === 'ho') rawHoNet += rawNet;
+    else rawOfficeNet += rawNet;
+    const sm = toMin(e.start);
+    const em = toMin(e.end);
+    if(sm != null && (startMin == null || sm < startMin)) startMin = sm;
+    if(em != null && (endMin == null || em > endMin)) endMin = em;
+  });
+  const minBr = Math.max(0, state.settings.minBreakMinutes || 0);
+  const effectiveBreakMin = Math.max(breakMin, minBr);
+  const netMin = Math.max(0, grossMin - effectiveBreakMin);
+  const rawTotal = rawOfficeNet + rawHoNet;
+  let officeNet = 0, hoNet = 0;
+  if(rawTotal > 0){
+    if(effectiveBreakMin === breakMin){
+      officeNet = rawOfficeNet;
+      hoNet = rawHoNet;
+    } else {
+      officeNet = Math.round(netMin * (rawOfficeNet / rawTotal));
+      hoNet = netMin - officeNet;
+    }
+  }
+  return {blocked:false, entries, grossMin, breakMin, effectiveBreakMin, netMin, officeNet, hoNet, startMin, endMin};
+}
 function dailyNetByDate(){
+  const dates = new Set();
+  state.timeEntries.forEach(e => { if(e && e.date) dates.add(e.date); });
   const map = {};
-  state.timeEntries.forEach(e => {
-    if(!map[e.date]) map[e.date] = 0;
-    map[e.date] += e.netMin;
+  dates.forEach(dt => {
+    const d = calcDayWorkSummary(dt);
+    if(!d.blocked && d.entries.length){
+      map[dt] = d.netMin;
+    }
   });
   return map;
 }
@@ -1548,14 +1603,9 @@ function weekSummary(startDateYmd){
   let weekNet = 0;
   for(let i=0;i<7;i++){
     const d = addDays(startDateYmd, i);
-    const entries = state.timeEntries.filter(e=>e.date===d);
-    let officeNet = 0, hoNet = 0;
-    entries.forEach(e => {
-      if(e.mode==='office') officeNet += e.netMin;
-      else hoNet += e.netMin;
-    });
-    days.push({date:d, officeNet, hoNet, total:officeNet+hoNet, weekend:isWeekend(d)});
-    weekNet += officeNet+hoNet;
+    const sum = calcDayWorkSummary(d);
+    days.push({date:d, officeNet:sum.officeNet, hoNet:sum.hoNet, total:sum.netMin, weekend:isWeekend(d)});
+    weekNet += sum.netMin;
   }
   return {days, weekNet};
 }
@@ -1653,10 +1703,11 @@ function computeStatsForPeriod(period, year, month){
   const m = month || (new Date().getMonth() + 1);
   const prefix = period === 'month' ? `${y}-${pad2(m)}` : (period === 'year' ? `${y}-` : '');
 
-  const entries = state.timeEntries.filter(e => {
-    if(!e || !e.date) return false;
-    if(period === 'all') return true;
-    return e.date.startsWith(prefix);
+  const dateSet = new Set();
+  state.timeEntries.forEach(e => {
+    if(!e || !e.date) return;
+    if(period !== 'all' && !e.date.startsWith(prefix)) return;
+    dateSet.add(e.date);
   });
 
   const byDate = {};
@@ -1666,29 +1717,39 @@ function computeStatsForPeriod(period, year, month){
   let officeMin = 0;
   let hoMin = 0;
 
-  entries.forEach(e => {
-    const net = e.netMin || 0;
-    const br = e.breakMin || 0;
-    totalNetMin += net;
-    totalBreakMin += br;
-    if(e.mode === 'ho') hoMin += net;
-    else officeMin += net;
+  Array.from(dateSet).sort().forEach(dt => {
+    const sum = calcDayWorkSummary(dt);
+    if(sum.blocked || !sum.entries.length) return;
+    byDate[dt] = {
+      date: dt,
+      netMin: sum.netMin,
+      breakMin: sum.effectiveBreakMin,
+      officeMin: sum.officeNet,
+      hoMin: sum.hoNet,
+      startMin: sum.startMin,
+      endMin: sum.endMin
+    };
+    totalNetMin += sum.netMin;
+    totalBreakMin += sum.effectiveBreakMin;
+    officeMin += sum.officeNet;
+    hoMin += sum.hoNet;
 
-    const pid = e.projectId || (getStandardProject() ? getStandardProject().id : 'p_general');
-    projMap[pid] = (projMap[pid] || 0) + net;
-
-    if(!byDate[e.date]){
-      byDate[e.date] = {date:e.date, netMin:0, breakMin:0, officeMin:0, hoMin:0, startMin:null, endMin:null};
-    }
-    const day = byDate[e.date];
-    day.netMin += net;
-    day.breakMin += br;
-    if(e.mode === 'ho') day.hoMin += net;
-    else day.officeMin += net;
-    const sm = toMin(e.start);
-    const em = toMin(e.end);
-    if(sm != null && (day.startMin == null || sm < day.startMin)) day.startMin = sm;
-    if(em != null && (day.endMin == null || em > day.endMin)) day.endMin = em;
+    const rawDaySum = sum.entries.reduce((acc, e) => acc + Math.max(0, entryGrossMinutes(e) - Math.max(0, e.breakMin || 0)), 0);
+    let allocated = 0;
+    sum.entries.forEach((e, idx) => {
+      const pid = e.projectId || (getStandardProject() ? getStandardProject().id : 'p_general');
+      const rawNet = Math.max(0, entryGrossMinutes(e) - Math.max(0, e.breakMin || 0));
+      let pNet = rawNet;
+      if(sum.effectiveBreakMin !== sum.breakMin){
+        if(idx === sum.entries.length - 1){
+          pNet = Math.max(0, sum.netMin - allocated);
+        } else {
+          pNet = rawDaySum > 0 ? Math.round(sum.netMin * (rawNet / rawDaySum)) : 0;
+        }
+      }
+      allocated += pNet;
+      projMap[pid] = (projMap[pid] || 0) + pNet;
+    });
   });
 
   const sortedDates = Object.keys(byDate).sort();
@@ -2060,8 +2121,9 @@ function renderView(){
 
 function renderDashboard(){
   const today = todayStr();
-  const todayEntries = state.timeEntries.filter(e=>e.date===today);
-  const todayNet = todayEntries.reduce((s,e)=>s+e.netMin,0);
+  const todaySum = calcDayWorkSummary(today);
+  const todayEntries = todaySum.entries;
+  const todayNet = todaySum.netMin;
   const weekStart = startOfWeek(today);
   const ws = weekSummary(weekStart);
   const weekTarget = dailyTargetMinutes() * 5;
@@ -2563,10 +2625,12 @@ function renderOfficeTab(selDate){
   const existing = (!skipPreFill && single) ? single : null;
   const editId = existing ? existing.id : '';
 
-  const defaultEndMin = Math.min(1439, 8 * 60 + dailyTargetMinutes() + (state.settings.minBreakMinutes || 0));
+  const otherBreak = otherBreakMinutesOnDate(selDate, editId);
+  const remMinBreak = Math.max(0, (state.settings.minBreakMinutes || 0) - otherBreak);
+  const defaultEndMin = Math.min(1439, 8 * 60 + dailyTargetMinutes() + remMinBreak);
   const startVal = existing ? existing.start : '08:00';
   const endVal = existing ? existing.end : fromMin(defaultEndMin);
-  const breakVal = existing ? existing.breakMin : state.settings.minBreakMinutes;
+  const breakVal = existing ? existing.breakMin : remMinBreak;
   const projectVal = existing ? existing.projectId : null;
   const noteVal = existing ? (existing.note || '') : '';
 
@@ -2632,10 +2696,11 @@ function renderHoTab(selDate){
     </div>`;
   }
 
-  const presenceMin = maxMin + state.settings.minBreakMinutes;
+  const remHoBreak = Math.max(0, (state.settings.minBreakMinutes || 0) - otherBreakMinutesOnDate(selDate, null));
+  const presenceMin = maxMin + remHoBreak;
   const qbHint = state.settings.lang === 'en'
-    ? `Enter start time – end and break are calculated automatically (${fmtHM(presenceMin)} presence, ${state.settings.minBreakMinutes} min break, ${fmtHM(maxMin)} net).`
-    : `Startzeit eingeben – Ende und Pause werden automatisch berechnet (${fmtHM(presenceMin)} Anwesenheit, ${state.settings.minBreakMinutes} Min. Pause, ${fmtHM(maxMin)} netto).`;
+    ? `Enter start time – end and break are calculated automatically (${fmtHM(presenceMin)} presence, ${remHoBreak} min break, ${fmtHM(maxMin)} net).`
+    : `Startzeit eingeben – Ende und Pause werden automatisch berechnet (${fmtHM(presenceMin)} Anwesenheit, ${remHoBreak} Min. Pause, ${fmtHM(maxMin)} netto).`;
 
   html += `<div class="card">
     <h2>${t('time.quickBook')} – ${formatDateHuman(selDate)}</h2>
@@ -2648,7 +2713,7 @@ function renderHoTab(selDate){
     </div>
     <div class="field-row">
       <div class="field"><label for="ho-quick-break">${t('time.pauseMin')}</label>
-        <input type="number" id="ho-quick-break" data-input="ho-preview" value="${state.settings.minBreakMinutes}" min="0" step="5"></div>
+        <input type="number" id="ho-quick-break" data-input="ho-preview" value="${remHoBreak}" min="0" step="5"></div>
       <div class="field"><label for="ho-quick-project">${t('common.project')}</label>
         <select id="ho-quick-project">${renderProjectOptions()}</select></div>
     </div>
@@ -2749,23 +2814,31 @@ function renderEntriesTable(){
 }
 
 function updateOfficePreview(){
+  const selDate = ui.timeDate || todayStr();
+  const editId = getVal('office-edit-id');
   const s = toMin(getVal('office-start'));
   const e = toMin(getVal('office-end'));
-  const br = parseInt(getVal('office-break', '0'), 10) || 0;
+  const br = Math.max(0, parseInt(getVal('office-break', '0'), 10) || 0);
   const el = $('office-preview');
   if(!el) return;
   if(s==null || e==null || e<=s){
     el.innerHTML = `<span class="muted">${t('time.start')} / ${t('time.end')} …</span>`;
     return;
   }
-  const net = e - s - br;
-  const delta = net - dailyTargetMinutes();
+  const otherEntries = state.timeEntries.filter(x => x.date === selDate && (!editId || x.id !== editId));
+  const otherGross = otherEntries.reduce((acc, x) => acc + entryGrossMinutes(x), 0);
+  const otherBreak = otherEntries.reduce((acc, x) => acc + Math.max(0, x.breakMin || 0), 0);
+  const blockNet = Math.max(0, e - s - br);
+  const totalBreak = otherBreak + br;
+  const minBr = Math.max(0, state.settings.minBreakMinutes || 0);
+  const effectiveDayNet = Math.max(0, (otherGross + (e - s)) - Math.max(totalBreak, minBr));
+  const delta = effectiveDayNet - dailyTargetMinutes();
   let warn = '';
-  if(br < state.settings.minBreakMinutes){
-    warn = `<div style="color:var(--warning);font-weight:600">${ico('alert')} ${tRaw('time.minBreak', state.settings.minBreakMinutes)}</div>`;
+  if(totalBreak < minBr){
+    warn = `<div style="color:var(--warning);font-weight:600">${ico('alert')} ${tRaw('time.minBreak', minBr)}</div>`;
   }
-  el.innerHTML = `<div>${t('common.netto')}: <strong>${fmtHM(net)}</strong> · ${t('dash.gleitzeit')}: 
-    <strong style="color:${delta>0?'var(--success)':(delta<0?'var(--danger)':'')}">${fmtHM(delta)}</strong></div>${warn}`;
+  el.innerHTML = `<div>${t('common.netto')}: <strong>${fmtHM(blockNet)}</strong> · ${t('dash.gleitzeit')}: 
+    <strong style="color:${delta>0?'var(--success)':(delta<0?'var(--danger)':'')}">${fmtSignedHM(delta)}</strong></div>${warn}`;
 }
 
 function updateHoPreview(){
@@ -4342,13 +4415,12 @@ function processCsvImport(items, opts){
   items.forEach(it => {
     const block = getBlockReason(it.date);
     if(block){ skipped++; return; }
-    let netMin, breakMin = it.breakMin;
-    if(opts.nettoMode){
-      netMin = it.end - it.start - breakMin;
-    } else {
-      netMin = it.end - it.start;
-      breakMin = 0;
-    }
+    const existingDayBreak = state.timeEntries
+      .filter(e => e.date === it.date && !(opts.overwrite && e.start === fromMin(it.start)))
+      .reduce((acc, e) => acc + Math.max(0, e.breakMin || 0), 0);
+    const minNeeded = Math.max(0, (state.settings.minBreakMinutes || 0) - existingDayBreak);
+    let breakMin = opts.nettoMode ? Math.max(it.breakMin || 0, minNeeded) : minNeeded;
+    let netMin = it.end - it.start - breakMin;
     if(netMin <= 0){ skipped++; return; }
     if(it.mode === 'ho' && opts.capHo){
       const existing = state.timeEntries.filter(e => e.date===it.date && e.mode==='ho').reduce((s,e)=>s+e.netMin,0);
@@ -4732,9 +4804,53 @@ function runSelfTest(){
   });
 
   test(t('selftest.break'), ()=>{
-    const start=toMin('08:00'), end=toMin('16:20');
-    const net = end - start - 20;
-    return net === 480 && (net - 480) === 0;
+    const origEntries = state.timeEntries;
+    const origAbsences = state.absences;
+    const origTarget = state.settings.netDailyMinutes;
+    const origBreak = state.settings.minBreakMinutes;
+    const origCarry = state.settings.carryOverMinutes;
+    const origLoc = state.settings.workLocation;
+    try{
+      state.settings.workLocation = 'BE';
+      state.settings.netDailyMinutes = 480;
+      state.settings.minBreakMinutes = 20;
+      state.settings.carryOverMinutes = 0;
+      state.absences = [
+        {type:'holiday', date:'2026-03-04', note:'Zusatzfeiertag'},
+        {type:'sick', date:'2026-03-05'},
+        {type:'vacation', date:'2026-03-06'},
+        {type:'vacation_carry', date:'2026-03-09'}
+      ];
+      state.timeEntries = [
+        /* Gross 500m with 0 break -> minBreak 20m auto-deducted -> 480m net (0 flex) */
+        {id:'b1', date:'2026-03-02', mode:'office', start:'08:00', end:'16:20', breakMin:0, netMin:500},
+        /* Two blocks on one day: 240m (20m break) + 240m (0m break) -> 460m net (-20m flex, no double break) */
+        {id:'b2a', date:'2026-03-03', mode:'office', start:'08:00', end:'12:00', breakMin:20, netMin:220},
+        {id:'b2b', date:'2026-03-03', mode:'ho', start:'13:00', end:'17:00', breakMin:0, netMin:240},
+        /* Blocked days that MUST be ignored in flextime & stats */
+        {id:'bHol', date:'2026-01-01', mode:'office', start:'08:00', end:'18:00', breakMin:20, netMin:580},
+        {id:'bCHol', date:'2026-03-04', mode:'office', start:'08:00', end:'18:00', breakMin:20, netMin:580},
+        {id:'bSick', date:'2026-03-05', mode:'office', start:'08:00', end:'18:00', breakMin:20, netMin:580},
+        {id:'bVac', date:'2026-03-06', mode:'office', start:'08:00', end:'18:00', breakMin:20, netMin:580},
+        {id:'bWE', date:'2026-03-07', mode:'office', start:'08:00', end:'18:00', breakMin:20, netMin:580},
+        {id:'bCarry', date:'2026-03-09', mode:'office', start:'08:00', end:'18:00', breakMin:20, netMin:580}
+      ];
+      const d1 = calcDayWorkSummary('2026-03-02');
+      const d2 = calcDayWorkSummary('2026-03-03');
+      const glz = totalGleitzeit();
+      const st = computeStatsForPeriod('month', 2026, 3);
+      return d1.netMin === 480 && d1.effectiveBreakMin === 20 &&
+        d2.netMin === 460 && d2.effectiveBreakMin === 20 &&
+        glz === -20 &&
+        st.workedDays === 2 && st.totalNetMin === 940 && st.totalBreakMin === 40 && st.flexMin === -20;
+    } finally {
+      state.timeEntries = origEntries;
+      state.absences = origAbsences;
+      state.settings.netDailyMinutes = origTarget;
+      state.settings.minBreakMinutes = origBreak;
+      state.settings.carryOverMinutes = origCarry;
+      state.settings.workLocation = origLoc;
+    }
   });
 
   test(t('selftest.project'), ()=>{
@@ -5405,7 +5521,7 @@ function saveEntryForm(form){
   const mode = form.querySelector('[name=mode]').value;
   const start = form.querySelector('[name=start]').value;
   const end = form.querySelector('[name=end]').value;
-  const breakMin = parseInt(form.querySelector('[name=breakMin]').value,10)||0;
+  const breakMin = Math.max(0, parseInt(form.querySelector('[name=breakMin]').value,10)||0);
   const projectId = form.querySelector('[name=projectId]').value;
   const note = form.querySelector('[name=note]').value;
 
@@ -5413,7 +5529,8 @@ function saveEntryForm(form){
   if(s==null || e==null || e<=s){ showError(t('msg.invalidTime')); return; }
   const block = getBlockReason(date);
   if(block){ showError(t(block.key)); return; }
-  if(breakMin < state.settings.minBreakMinutes){
+  const dayBreak = otherBreakMinutesOnDate(date, editId) + breakMin;
+  if(dayBreak < state.settings.minBreakMinutes){
     showError(tRaw('time.minBreak', state.settings.minBreakMinutes));
     return;
   }
@@ -5446,12 +5563,13 @@ function saveOfficeEntry(){
   if(block){ showError(t(block.key)); return; }
   const editId = getVal('office-edit-id');
   const start = getVal('office-start'), end = getVal('office-end');
-  const breakMin = parseInt(getVal('office-break','0'),10)||0;
+  const breakMin = Math.max(0, parseInt(getVal('office-break','0'),10)||0);
   const projectId = getVal('office-project');
   const note = getVal('office-note');
   const s = toMin(start), e = toMin(end);
   if(s==null || e==null || e<=s){ showError(t('msg.invalidTime')); return; }
-  if(breakMin < state.settings.minBreakMinutes){
+  const dayBreak = otherBreakMinutesOnDate(selDate, editId) + breakMin;
+  if(dayBreak < state.settings.minBreakMinutes){
     showError(tRaw('time.minBreak', state.settings.minBreakMinutes)); return;
   }
   const netMin = e - s - breakMin;
@@ -5471,12 +5589,13 @@ function saveHoQuick(){
   const block = getBlockReason(selDate);
   if(block){ showError(t(block.key)); return; }
   const start = getVal('ho-quick-start');
-  const breakMin = parseInt(getVal('ho-quick-break','0'),10)||0;
+  const breakMin = Math.max(0, parseInt(getVal('ho-quick-break','0'),10)||0);
   const projectId = getVal('ho-quick-project');
   const note = getVal('ho-quick-note');
   const s = toMin(start);
   if(s==null){ showError(t('msg.invalidTime')); return; }
-  if(breakMin < state.settings.minBreakMinutes){
+  const dayBreak = otherBreakMinutesOnDate(selDate, null) + breakMin;
+  if(dayBreak < state.settings.minBreakMinutes){
     showError(tRaw('time.minBreak', state.settings.minBreakMinutes)); return;
   }
   const maxMin = hoMaxMinutes();
@@ -5500,8 +5619,11 @@ function deleteAllData(){
   if(!confirm(t('set.deleteAllConfirm2'))) return;
   rawRemove(STORAGE_KEY);
   state = defaultState();
+  const now = new Date();
   ui = {
     view:'dashboard', timeTab:'office', timeDate: todayStr(),
+    absencesYear: now.getFullYear(),
+    statsPeriod:'month', statsYear: now.getFullYear(), statsMonth: now.getMonth() + 1,
     calendarMode:'month', calendarCursor: todayStr(), calendarSelected: todayStr(),
     showWork:true, filterProject:'all',
     tasksMode:'list', tasksSearch:'', tasksFilterTag:'all',
