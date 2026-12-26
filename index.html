@@ -80,8 +80,18 @@ border-radius:10px;font-size:19px;color:var(--text);transition:background .15s,c
 display:flex;align-items:center;justify-content:center}
 .lang-btn:hover{background:var(--bg)}
 @media(max-width:420px){
-  .icon-btn,.lang-btn{width:38px;height:38px}
+  .header-inner{padding:0 8px;gap:4px}
+  .brand{font-size:15.5px;gap:6px}
+  .brand-clock{width:22px;height:22px}
+  .icon-btn,.lang-btn{width:35px;height:36px}
   .header-actions{gap:2px}
+}
+@media(max-width:360px){
+  .header-inner{padding:0 6px;gap:3px}
+  .brand{font-size:14px;gap:5px}
+  .brand-clock{width:20px;height:20px}
+  .header-actions{gap:1px}
+  .icon-btn,.lang-btn{width:31px;height:34px}
 }
 
 /* Error banner */
@@ -192,9 +202,10 @@ flex-shrink:0;gap:3px}
 
 /* Buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
-min-height:44px;padding:0 14px;border-radius:10px;font-size:14px;font-weight:600;
+min-height:44px;padding:6px 14px;border-radius:10px;font-size:14px;font-weight:600;
 background:var(--bg);color:var(--text);border:1px solid var(--border);
-transition:all .15s;white-space:nowrap}
+transition:all .15s;white-space:normal;text-align:center;line-height:1.25;max-width:100%;min-width:0}
+.btn svg.ico{flex-shrink:0}
 .btn:hover{background:var(--border)}
 .btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
@@ -205,7 +216,7 @@ transition:all .15s;white-space:nowrap}
 .btn-danger{background:var(--danger-btn);color:#fff;border-color:var(--danger-btn)}
 .btn-danger:hover{background:var(--danger-btn);filter:brightness(1.1)}
 .btn-ghost{background:transparent}
-.btn-sm{min-height:36px;padding:0 10px;font-size:13px;gap:5px}
+.btn-sm{min-height:36px;padding:4px 10px;font-size:13px;gap:5px}
 .btn-sm svg.ico{width:16px;height:16px}
 .btn-block{width:100%}
 .btn-row{display:flex;gap:8px;flex-wrap:wrap}
@@ -294,7 +305,7 @@ td.acts .btn:first-child{margin-left:0}
 
 /* Chips / badges */
 .chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;
-font-size:11px;font-weight:600;white-space:nowrap}
+font-size:11px;font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .chip-mode-office{background:var(--primary-btn);color:#fff}
 .chip-mode-ho{background:var(--ho-btn);color:#fff}
 .chip-tag{background:var(--bg);color:var(--text);border:1px solid var(--border)}

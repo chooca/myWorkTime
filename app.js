@@ -242,14 +242,24 @@ const I18N = {
     'set.importSkipped':'%s Zeilen übersprungen (Wochenende/Feiertag/ungültig)',
     'set.validRows':'gültig','set.conflicts':'Konflikte','set.blockedRows':'blockiert','set.invalidRows':'ungültig',
     'set.moreRows':'… %s weitere',
-    'set.importMerge':'Zusammenführen','set.importReplace':'Ersetzen','set.newItems':'neu',
+    'set.importMerge':'Zusammenführen','set.importReplace':'Ersetzen','set.importReplacePartial':'Nur diese Bereiche ersetzen','set.applySettings':'Einstellungen übernehmen','set.newItems':'neu',
     'set.jsonImportPreviewTitle':'Backup-Import',
     'set.jsonImportPreviewHint':'Diese Daten werden geladen:',
+    'set.partialSettingsNotice':'Teilsicherung: Nur Einstellungen – Arbeitszeiten, Abwesenheiten, Aufgaben, Termine und Memos bleiben erhalten.',
+    'set.partialItemsNotice':'Teilsicherung: Enthält nur die aufgeführten Bereiche – Einstellungen und alle anderen Daten bleiben erhalten.',
     'set.settingsWillChange':'Einstellungen werden überschrieben',
+    'set.partialExport':'Teilexport',
+    'set.partialExportHint':'Sichert gezielt nur Einstellungen oder nur offene Memos, Aufgaben und anstehende Termine als JSON-Datei. Lässt sich über „Backup laden“ wieder einspielen, ohne andere Daten zu überschreiben.',
+    'set.exportSettingsBtn':'Nur Einstellungen',
+    'set.exportOpenBtn':'Unerledigte Memos, Aufgaben & Termine',
+    'set.exportSettingsDone':'Einstellungen exportiert',
+    'set.exportOpenDone':'Exportiert: %s Memos, %s Aufgaben, %s Termine',
+    'set.exportOpenEmpty':'Keine unerledigten Memos, Aufgaben oder anstehenden Termine vorhanden',
     'set.copyDone':'In Zwischenablage kopiert','set.copyFail':'Kopieren fehlgeschlagen',
     'set.monthExport':'Monatsexport',
     'set.monthExportMonth':'Monat auswählen',
-    'set.monthExportBtn':'CSV exportieren (Datum;Start;Ende;Modus)',
+    'set.monthExportBtn':'CSV-Export (Monat)',
+    'set.monthExportHint':'Format: Datum;Start;Ende;Modus',
     'set.monthExportDone':'%s Einträge exportiert',
     'set.monthExportEmpty':'Keine Einträge in diesem Monat',
     'set.sampleData':'Beispieldaten','set.sampleHint':'Zum Ausprobieren: erzeugt Zeiteinträge für die laufende Woche sowie Beispiel-Aufgaben, Termine und Erinnerungen. Alle Beispieldaten sind markiert und lassen sich gezielt wieder entfernen.',
@@ -299,6 +309,7 @@ const I18N = {
     'selftest.tRaw':'Platzhalter-Ersetzung (%s)',
     'selftest.csv':'CSV-Parser',
     'selftest.header':'Fixierte Kopfzeile',
+    'selftest.partialExport':'Teilexport & Teilimport (Einstellungen / Offene Einträge)',
     'selftest.ok':'OK','selftest.fail':'FEHLER',
     'stats.title':'Arbeitszeitstatistik','stats.sub':'Auswertung von Arbeitszeit, Gleitzeit, Homeoffice und Abwesenheiten',
     'stats.openBtn':'Statistik',
@@ -476,14 +487,24 @@ const I18N = {
     'set.importSkipped':'%s rows skipped (weekend/holiday/invalid)',
     'set.validRows':'valid','set.conflicts':'conflicts','set.blockedRows':'blocked','set.invalidRows':'invalid',
     'set.moreRows':'… %s more',
-    'set.importMerge':'Merge','set.importReplace':'Replace','set.newItems':'new',
+    'set.importMerge':'Merge','set.importReplace':'Replace','set.importReplacePartial':'Replace these sections','set.applySettings':'Apply settings','set.newItems':'new',
     'set.jsonImportPreviewTitle':'Backup import',
     'set.jsonImportPreviewHint':'This data will be loaded:',
+    'set.partialSettingsNotice':'Partial backup: Settings only — work times, absences, tasks, events and memos remain untouched.',
+    'set.partialItemsNotice':'Partial backup: Contains only the listed sections — settings and all other data remain untouched.',
     'set.settingsWillChange':'Settings will be overwritten',
+    'set.partialExport':'Partial export',
+    'set.partialExportHint':'Exports only settings or only open memos, tasks and upcoming events as a JSON file. Can be restored via "Load backup" without overwriting other data.',
+    'set.exportSettingsBtn':'Settings only',
+    'set.exportOpenBtn':'Open memos, tasks & events',
+    'set.exportSettingsDone':'Settings exported',
+    'set.exportOpenDone':'Exported: %s memos, %s tasks, %s events',
+    'set.exportOpenEmpty':'No open memos, tasks or upcoming events found',
     'set.copyDone':'Copied to clipboard','set.copyFail':'Copy failed',
     'set.monthExport':'Month export',
     'set.monthExportMonth':'Select month',
-    'set.monthExportBtn':'Export CSV (Date;Start;End;Mode)',
+    'set.monthExportBtn':'CSV export (Month)',
+    'set.monthExportHint':'Format: Date;Start;End;Mode',
     'set.monthExportDone':'%s entries exported',
     'set.monthExportEmpty':'No entries in this month',
     'set.sampleData':'Sample data','set.sampleHint':'Try it out: creates time entries for the current week plus sample tasks, events and reminders. All sample data is flagged and can be removed selectively.',
@@ -533,6 +554,7 @@ const I18N = {
     'selftest.tRaw':'Placeholder interpolation (%s)',
     'selftest.csv':'CSV parser',
     'selftest.header':'Fixed header',
+    'selftest.partialExport':'Partial export & import (settings / open items)',
     'selftest.ok':'OK','selftest.fail':'FAIL',
     'stats.title':'Work Time Statistics','stats.sub':'Analysis of work hours, flextime, home office, and absences',
     'stats.openBtn':'Statistics',
@@ -3564,6 +3586,15 @@ function renderSettings(){
     </div>
 
     <div class="settings-section">
+      <h3>${t('set.partialExport')}</h3>
+      <p class="muted" style="font-size:13px;margin:0 0 10px">${t('set.partialExportHint')}</p>
+      <div class="btn-row">
+        <button class="btn" data-action="export-settings-json">${ico('settings')} ${t('set.exportSettingsBtn')}</button>
+        <button class="btn" data-action="export-open-json">${ico('tasks')} ${t('set.exportOpenBtn')}</button>
+      </div>
+    </div>
+
+    <div class="settings-section">
       <h3>${t('set.monthExport')}</h3>
       <div class="field">
         <label for="settings-export-month">${t('set.monthExportMonth')}</label>
@@ -3573,6 +3604,7 @@ function renderSettings(){
         <button class="btn" data-action="export-month-csv">${ico('download')} ${t('set.monthExportBtn')}</button>
         <button class="btn" data-action="export-csv">${ico('download')} ${t('set.csvExport')} (${t('common.all')})</button>
       </div>
+      <p class="muted" style="font-size:11px;margin:6px 0 0">${t('set.monthExportHint')}</p>
     </div>
 
     <div class="settings-section">
@@ -4222,6 +4254,45 @@ function exportJSON(){
   renderView();
 }
 
+function buildSettingsExportPayload(){
+  return {
+    exportType: 'settings',
+    exportedAt: new Date().toISOString(),
+    settings: JSON.parse(JSON.stringify(state.settings))
+  };
+}
+
+function exportSettingsJSON(){
+  const payload = buildSettingsExportPayload();
+  downloadBlob(JSON.stringify(payload, null, 2), 'myWorkTime_settings_'+todayStr()+'.json', 'application/json');
+  toast(t('set.exportSettingsDone'));
+}
+
+function buildOpenItemsExportPayload(refDate){
+  const today = refDate || todayStr();
+  const openReminders = (state.reminders || []).filter(r => !r.done);
+  const openTasks = (state.tasks || []).filter(tk => tk.status !== 'done');
+  const openEvents = (state.events || []).filter(ev => !ev.date || ev.date >= today);
+  return {
+    exportType: 'open_items',
+    exportedAt: new Date().toISOString(),
+    reminders: JSON.parse(JSON.stringify(openReminders)),
+    tasks: JSON.parse(JSON.stringify(openTasks)),
+    events: JSON.parse(JSON.stringify(openEvents))
+  };
+}
+
+function exportOpenItemsJSON(){
+  const payload = buildOpenItemsExportPayload(todayStr());
+  const total = payload.reminders.length + payload.tasks.length + payload.events.length;
+  if(total === 0){
+    toast(t('set.exportOpenEmpty'));
+    return;
+  }
+  downloadBlob(JSON.stringify(payload, null, 2), 'myWorkTime_open_items_'+todayStr()+'.json', 'application/json');
+  toast(tRaw('set.exportOpenDone', payload.reminders.length, payload.tasks.length, payload.events.length));
+}
+
 function copyJSON(){
   const data = JSON.stringify(state, null, 2);
   const done = () => {
@@ -4253,15 +4324,29 @@ function fallbackCopy(text){
 /* ==================== JSON IMPORT WITH DIFF ==================== */
 let pendingJsonBackup = null;
 
+function inspectJsonImportPayload(obj){
+  const allCollections = ['timeEntries','tasks','events','reminders','absences'];
+  const hasSettings = !!(obj.settings && typeof obj.settings === 'object' && !Array.isArray(obj.settings));
+  const includedCollections = allCollections.filter(c => Array.isArray(obj[c]));
+  const isPartial = obj.exportType === 'settings' || obj.exportType === 'open_items' ||
+    !hasSettings || includedCollections.length < allCollections.length;
+  return {
+    normalized: normalizeBackupObj(obj),
+    hasSettings,
+    includedCollections,
+    isPartial
+  };
+}
+
 function previewJsonImport(text){
   try{
     const obj = JSON.parse(text);
-    if(!obj || typeof obj !== 'object') throw new Error(t('msg.invalidFormat'));
-    if(!obj.settings && !obj.timeEntries && !obj.tasks && !obj.events && !obj.reminders && !obj.absences){
+    if(!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error(t('msg.invalidFormat'));
+    const info = inspectJsonImportPayload(obj);
+    if(!info.hasSettings && info.includedCollections.length === 0){
       throw new Error(t('msg.noValidData'));
     }
-    const normalized = normalizeBackupObj(obj);
-    const collections = ['timeEntries','tasks','events','reminders','absences'];
+    const { normalized, hasSettings, includedCollections, isPartial } = info;
     const labels = {
       timeEntries: t('time.entries'),
       tasks: t('nav.tasks'),
@@ -4270,7 +4355,7 @@ function previewJsonImport(text){
       absences: t('nav.absences')
     };
     const stats = {};
-    collections.forEach(c => {
+    includedCollections.forEach(c => {
       const bkArr = normalized[c] || [];
       const curArr = state[c] || [];
       const curIds = new Set(curArr.map(x=>x.id));
@@ -4278,14 +4363,23 @@ function previewJsonImport(text){
       const conflictCount = bkArr.filter(x=>curIds.has(x.id)).length;
       stats[c] = {backup: bkArr.length, current: curArr.length, newCount, conflictCount};
     });
-    const settingsChanged = JSON.stringify(state.settings) !== JSON.stringify(normalized.settings);
+    const settingsChanged = hasSettings && JSON.stringify(state.settings) !== JSON.stringify(normalized.settings);
+    const settingsOnly = hasSettings && includedCollections.length === 0;
+
+    let noticeHtml = '';
+    if(settingsOnly){
+      noticeHtml = `<p style="margin:0 0 10px;padding:8px 10px;border-radius:8px;background:var(--primary-soft);color:var(--primary);font-weight:600">${escapeHtml(t('set.partialSettingsNotice'))}</p>`;
+    } else if(isPartial){
+      noticeHtml = `<p style="margin:0 0 10px;padding:8px 10px;border-radius:8px;background:var(--primary-soft);color:var(--primary);font-weight:600">${escapeHtml(t('set.partialItemsNotice'))}</p>`;
+    }
 
     let html = `<div style="font-size:13px">
+      ${noticeHtml}
       <p class="muted" style="margin:0 0 10px">${escapeHtml(t('set.jsonImportPreviewHint'))}</p>
       <table style="width:100%;font-size:13px;border-collapse:collapse">`;
-    collections.forEach(c => {
+    includedCollections.forEach(c => {
       const s = stats[c];
-      if(s.backup === 0 && s.current === 0) return;
+      if(!isPartial && s.backup === 0 && s.current === 0) return;
       html += `<tr style="border-bottom:1px solid var(--border)">
         <td style="padding:8px 0"><strong>${labels[c]}</strong></td>
         <td style="padding:8px 0;text-align:right;font-variant-numeric:tabular-nums;font-size:12px">
@@ -4295,18 +4389,18 @@ function previewJsonImport(text){
         </td>
       </tr>`;
     });
-    if(settingsChanged){
+    if(settingsChanged || settingsOnly){
       html += `<tr><td colspan="2" style="padding:8px 0;color:var(--warning);font-weight:600">${ico('settings')} ${escapeHtml(t('set.settingsWillChange'))}</td></tr>`;
     }
     html += `</table>
       <div class="btn-row" style="justify-content:flex-end;margin-top:14px">
         <button type="button" class="btn" data-action="close-modal">${escapeHtml(t('common.cancel'))}</button>
-        <button type="button" class="btn" data-action="json-import-replace">${escapeHtml(t('set.importReplace'))}</button>
-        <button type="button" class="btn btn-primary" data-action="json-import-merge">${escapeHtml(t('set.importMerge'))}</button>
+        ${settingsOnly ? '' : `<button type="button" class="btn" data-action="json-import-replace">${escapeHtml(t(isPartial ? 'set.importReplacePartial' : 'set.importReplace'))}</button>`}
+        <button type="button" class="btn btn-primary" data-action="json-import-merge">${escapeHtml(t(settingsOnly ? 'set.applySettings' : 'set.importMerge'))}</button>
       </div>
     </div>`;
 
-    pendingJsonBackup = normalized;
+    pendingJsonBackup = info;
     openModal(html, t('set.jsonImportPreviewTitle'));
   }catch(e){
     showError(t('msg.error') + ': ' + e.message);
@@ -4315,19 +4409,25 @@ function previewJsonImport(text){
 
 function applyJsonImport(mode){
   if(!pendingJsonBackup){ showError(t('msg.error')); return; }
-  const normalized = pendingJsonBackup;
+  const { normalized, hasSettings, includedCollections, isPartial } = pendingJsonBackup;
   pendingJsonBackup = null;
 
   if(mode === 'replace'){
-    state = normalized;
+    if(!isPartial){
+      state = normalized;
+    } else {
+      includedCollections.forEach(c => {
+        state[c] = normalized[c] || [];
+      });
+      if(hasSettings) state.settings = normalized.settings;
+    }
   } else {
-    const collections = ['timeEntries','tasks','events','reminders','absences'];
-    collections.forEach(c => {
+    includedCollections.forEach(c => {
       const map = new Map(state[c].map(x => [x.id, x]));
       (normalized[c] || []).forEach(x => { map.set(x.id, x); });
       state[c] = Array.from(map.values());
     });
-    state.settings = normalized.settings;
+    if(hasSettings) state.settings = normalized.settings;
   }
 
   saveState();
@@ -4643,6 +4743,43 @@ function runSelfTest(){
     if(!hdr) return false;
     const cs = getComputedStyle(hdr);
     return cs.position === 'fixed';
+  });
+
+  test(t('selftest.partialExport'), ()=>{
+    const origTasks = state.tasks;
+    const origRems = state.reminders;
+    const origEvents = state.events;
+    try{
+      state.tasks = [
+        {id:'tk_open', title:'Open', status:'todo'},
+        {id:'tk_doing', title:'Doing', status:'doing'},
+        {id:'tk_done', title:'Done', status:'done'}
+      ];
+      state.reminders = [
+        {id:'rem_over', title:'Overdue open', date:'2026-06-10', done:false},
+        {id:'rem_done', title:'Done memo', date:'2026-06-20', done:true}
+      ];
+      state.events = [
+        {id:'ev_past', title:'Past', date:'2026-06-14'},
+        {id:'ev_today', title:'Today', date:'2026-06-15'},
+        {id:'ev_future', title:'Future', date:'2026-06-20'}
+      ];
+      const sp = buildSettingsExportPayload();
+      const op = buildOpenItemsExportPayload('2026-06-15');
+      const spInfo = inspectJsonImportPayload(sp);
+      const opInfo = inspectJsonImportPayload(op);
+      return sp.exportType === 'settings' && !!sp.settings && !sp.timeEntries && !sp.tasks &&
+        op.exportType === 'open_items' && !op.settings && !op.timeEntries &&
+        op.tasks.length === 2 && op.tasks.every(x => x.status !== 'done') &&
+        op.reminders.length === 1 && op.reminders[0].id === 'rem_over' &&
+        op.events.length === 2 && op.events.every(x => x.date >= '2026-06-15') &&
+        spInfo.isPartial && spInfo.hasSettings && spInfo.includedCollections.length === 0 &&
+        opInfo.isPartial && !opInfo.hasSettings && opInfo.includedCollections.length === 3;
+    } finally {
+      state.tasks = origTasks;
+      state.reminders = origRems;
+      state.events = origEvents;
+    }
   });
 
   const okCount = results.filter(r=>r.ok).length;
@@ -4961,6 +5098,12 @@ function handleAction(action, el, e){
       break;
     case 'export-json':
       exportJSON();
+      break;
+    case 'export-settings-json':
+      exportSettingsJSON();
+      break;
+    case 'export-open-json':
+      exportOpenItemsJSON();
       break;
     case 'copy-json':
       copyJSON();
