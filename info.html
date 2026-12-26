@@ -860,7 +860,7 @@
             <span data-i18n="guideTitle">Anleitung – So nutzt du myWorkTime</span>
           </h2>
           <p class="text-muted" data-i18n="guideIntro">
-            In wenigen Schritten startklar: Hier findest du einen kompakten Überblick über Einrichtung, tägliche Zeiterfassung, Urlaubsplanung und Datensicherung.
+            In wenigen Schritten startklar: Hier findest du einen kompakten Überblick über Einrichtung, tägliche Zeiterfassung, Arbeitszeitstatistik, Urlaubsplanung, Teilexporte und Updates.
           </p>
 
           <h3 class="card-subtitle" data-i18n="guideStepsHead">Schnellstart in 3 Schritten</h3>
@@ -876,14 +876,14 @@
               <span class="guide-step-num" aria-hidden="true">2</span>
               <div class="guide-step-body">
                 <strong data-i18n="guideStep2Head">Arbeitszeit erfassen (Schnellstart oder manuell)</strong>
-                <span data-i18n="guideStep2Body">Auf „Start“ buchst du deinen Standardtag per Schnellstart mit einem Klick für Büro oder Homeoffice (inkl. Pause). Unter „Zeiten“ erfasst du einzelne oder mehrere Blöcke pro Tag – auch nachträglich oder vorausschauend – mit automatischer Pausen- und Gleitzeitberechnung.</span>
+                <span data-i18n="guideStep2Body">Auf „Start“ buchst du deinen Standardtag per Schnellstart mit einem Klick für Büro oder Homeoffice (inkl. Pause). Unter „Zeiten“ erfasst du einzelne oder mehrere Blöcke pro Tag – auch nachträglich oder vorausschauend. Die Mindestpause wird standardmäßig automatisch pro Arbeitstag abgezogen; Wochenenden, Feiertage, Urlaubs- und Krankheitstage fließen nicht in die Gleitzeit ein.</span>
               </div>
             </li>
             <li class="guide-step">
               <span class="guide-step-num" aria-hidden="true">3</span>
               <div class="guide-step-body">
-                <strong data-i18n="guideStep3Head">Regelmäßig JSON-Backup erstellen</strong>
-                <span data-i18n="guideStep3Body">Da alle Daten ausschließlich lokal im Browser liegen, sichere sie regelmäßig unter „Einstellungen → JSON-Backup“. Für Excel oder Stundenzettel stehen zusätzlich ein Gesamt-CSV-Export und ein kompakter Monats-CSV-Export bereit.</span>
+                <strong data-i18n="guideStep3Head">Regelmäßig JSON-Backup oder Teilexport sichern</strong>
+                <span data-i18n="guideStep3Body">Da alle Daten ausschließlich lokal im Browser liegen, sichere sie regelmäßig unter „Einstellungen → Backup“. Zusätzlich stehen unter „Teilexport“ gezielte Sicherungen nur für Einstellungen oder nur für unerledigte Memos, Aufgaben &amp; anstehende Termine bereit – beim Wieder-Einlesen bleiben alle übrigen Daten erhalten. Für Excel oder Stundenzettel gibt es außerdem CSV-Export (Monat) und CSV-Export (Alle).</span>
               </div>
             </li>
           </ol>
@@ -902,43 +902,57 @@
                 <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                 <span data-i18n="guideMod2Head">Zeiten (Büro &amp; Homeoffice)</span>
               </div>
-              <p data-i18n="guideMod2Body">Wähle Datum, Modus (Büro oder Homeoffice), Start, Ende, Pause und Projektthema. Wochenenden, Feiertage, Urlaubs- und Krankheitstage werden automatisch gesperrt; für Homeoffice greift die eingestellte Tagesobergrenze.</p>
+              <p data-i18n="guideMod2Body">Wähle Datum, Modus (Büro oder Homeoffice), Start, Ende, Pause und Projektthema. Die konfigurierte Mindestpause wird täglich automatisch berücksichtigt; Wochenenden, gesetzliche &amp; zusätzliche Feiertage sowie Urlaubs- und Krankheitstage werden gesperrt und nicht in die Gleitzeit gerechnet. Für Homeoffice greift deine Tagesobergrenze.</p>
+            </div>
+            <div class="guide-item">
+              <div class="guide-item-head">
+                <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span data-i18n="guideMod3Head">Arbeitszeitstatistik</span>
+              </div>
+              <p data-i18n="guideMod3Body">Erreichbar über das Balken-Icon oben in der Kopfzeile oder den Button „Statistik“ unter „Zeiten“. Zeigt für Monat, Jahr oder Gesamtzeitraum: Soll- vs. Istzeit, Gleitzeitverlauf, Überstunden pro Woche, Ø Arbeitsbeginn &amp; Feierabend, Homeoffice-Anteil, Projektverteilung sowie Urlaubs- und Krankheitstage.</p>
             </div>
             <div class="guide-item">
               <div class="guide-item-head">
                 <svg class="ico" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
-                <span data-i18n="guideMod3Head">Abwesend (Urlaub, Resturlaub &amp; Krank)</span>
+                <span data-i18n="guideMod4Head">Abwesend (Urlaub, Resturlaub &amp; Krank)</span>
               </div>
-              <p data-i18n="guideMod3Body">Mit dem Jahresumschalter planst du für beliebige Jahre. Der Jahresurlaub startet jedes Jahr neu; Resturlaub aus dem Vorjahr wird getrennt gebucht und nicht vom neuen Urlaub abgezogen. Feiertage, Wochenenden und (auch nachträglich erfasste) Krankheitstage im Urlaub kosten keinen Urlaubstag.</p>
+              <p data-i18n="guideMod4Body">Mit dem Jahresumschalter planst du für beliebige Jahre. Der Jahresurlaub startet jedes Jahr neu; Resturlaub aus dem Vorjahr wird getrennt gebucht und nicht vom neuen Urlaub abgezogen. Feiertage, Wochenenden und (auch nachträglich erfasste) Krankheitstage im Urlaub kosten keinen Urlaubstag.</p>
             </div>
             <div class="guide-item">
               <div class="guide-item-head">
                 <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                <span data-i18n="guideMod4Head">Kalender (Tag, Woche, Monat)</span>
+                <span data-i18n="guideMod5Head">Kalender (Tag, Woche, Monat)</span>
               </div>
-              <p data-i18n="guideMod4Body">Vereint Arbeitszeiten (ein-/ausblendbar), Termine mit Meeting-Link, fällige Aufgaben, Erinnerungen, Abwesenheiten sowie gesetzliche und zusätzliche Feiertage. Tippe auf einen Tag für alle Details.</p>
+              <p data-i18n="guideMod5Body">Vereint Arbeitszeiten (ein-/ausblendbar), Termine mit Meeting-Link, fällige Aufgaben, Erinnerungen, Abwesenheiten sowie gesetzliche und zusätzliche Feiertage. Tippe auf einen Tag für alle Details.</p>
             </div>
             <div class="guide-item">
               <div class="guide-item-head">
                 <svg class="ico" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-                <span data-i18n="guideMod5Head">Aufgaben &amp; Erinnerungen (Memo)</span>
+                <span data-i18n="guideMod6Head">Aufgaben &amp; Erinnerungen (Memo)</span>
               </div>
-              <p data-i18n="guideMod5Body">Organisiere Aufgaben als Liste oder Kanban-Board mit Prioritäten, Suche und Hashtag-Filter. Optional verknüpfst du direkt eine Erinnerung mit Uhrzeit – sie erscheint gemeinsam mit der Aufgabe im Kalender und kann per Browser-Benachrichtigung erinnern.</p>
+              <p data-i18n="guideMod6Body">Organisiere Aufgaben als Liste oder Kanban-Board mit Prioritäten, Suche und Hashtag-Filter. Optional verknüpfst du direkt eine Erinnerung mit Uhrzeit – sie erscheint gemeinsam mit der Aufgabe im Kalender und kann per Browser-Benachrichtigung erinnern.</p>
+            </div>
+            <div class="guide-item">
+              <div class="guide-item-head">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                <span data-i18n="guideMod7Head">Backup, Teilexport &amp; CSV</span>
+              </div>
+              <p data-i18n="guideMod7Body">Erstelle Voll-Backups (JSON oder Zwischenablage) inkl. Anzeige der lokalen Speichernutzung und automatischer Warnung, falls ein Speichervorgang fehlschlägt. Mit „Teilexport“ sicherst du nur Einstellungen oder nur unerledigte Memos, Aufgaben &amp; anstehende Termine und spielst sie über „Backup laden“ gezielt wieder ein. Zusätzlich: CSV-Export (Monat / Alle) &amp; CSV-Import.</p>
             </div>
             <div class="guide-item">
               <div class="guide-item-head">
                 <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                <span data-i18n="guideMod6Head">Einstellungen, Import &amp; Beispieldaten</span>
+                <span data-i18n="guideMod8Head">Einstellungen, Updates &amp; Selbsttest</span>
               </div>
-              <p data-i18n="guideMod6Body">Verwalte individuelle Feiertage, Projektthemen, Hashtags, JSON-/CSV-Importe und den integrierten Selbsttest. Zum risikofreien Testen kannst du Beispieldaten laden und später wieder gezielt entfernen.</p>
+              <p data-i18n="guideMod8Body">Verwalte individuelle Feiertage, Projektthemen, Hashtags, Beispieldaten (zum risikofreien Testen) und den integrierten Selbsttest. Unter „App aktualisieren“ lädst du die neueste Version frisch und leerst nur den Programm-Cache – deine gespeicherten Daten bleiben dabei unangetastet.</p>
             </div>
           </div>
 
           <div class="guide-tip">
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
             <div>
-              <strong data-i18n="guidePwaHead">Tipp – Als App installieren (PWA):</strong>
-              <span data-i18n="guidePwaBody">Unter iOS Safari über „Teilen → Zum Home-Bildschirm“ oder in Chrome/Edge über das Installations-Symbol in der Adressleiste lässt sich myWorkTime wie eine eigene App installieren und komplett offline nutzen.</span>
+              <strong data-i18n="guidePwaHead">Tipp – Als App installieren &amp; aktuell halten (PWA):</strong>
+              <span data-i18n="guidePwaBody">Unter iOS Safari über „Teilen → Zum Home-Bildschirm“ oder in Chrome/Edge über das Installations-Symbol in der Adressleiste lässt sich myWorkTime wie eine eigene App installieren und komplett offline nutzen. Neue Versionen meldet ein Hinweis-Banner; auf iOS kannst du Updates zusätzlich jederzeit über „Einstellungen → App aktualisieren“ erzwingen, ohne deine Daten zu verlieren.</span>
             </div>
           </div>
         </section>

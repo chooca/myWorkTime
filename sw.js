@@ -1,6 +1,6 @@
 /* myWorkTime Service Worker – offline caching */
 const CACHE_PREFIX = 'myworktime-';
-const CACHE = CACHE_PREFIX + 'v8';
+const CACHE = CACHE_PREFIX + 'v9';
 const ASSETS = [
   './',
   './index.html',
