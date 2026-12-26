@@ -135,6 +135,9 @@ const I18N = {
     'dash.noTasksHint':'Erstelle eine Aufgabe und behalte deine Prioritäten im Blick.',
     'dash.noRemindersHint':'Plane eine Erinnerung, damit nichts Wichtiges untergeht.',
     'dash.toTasks':'Alle Aufgaben','dash.toReminders':'Alle Erinnerungen',
+    'dash.missingOne':'Für %s fehlt noch eine Arbeitszeitbuchung.',
+    'dash.missingMany':'%s offene Arbeitstage ohne Buchung (z. B. %s).',
+    'dash.missingBtn':'Nachtragen',
     'time.title':'Zeiten','time.office':'Büro','time.ho':'Homeoffice',
     'time.weeklyChart':'Wochenstunden','time.entries':'Zeiterfassung',
     'time.entrySingular':'Eintrag','time.entryPlural':'Einträge',
@@ -312,6 +315,7 @@ const I18N = {
     'selftest.csv':'CSV-Parser',
     'selftest.header':'Fixierte Kopfzeile',
     'selftest.partialExport':'Teilexport & Teilimport (Einstellungen / Offene Einträge)',
+    'selftest.missingDays':'Erinnerung für ungebuchte Arbeitstage (7 Tage)',
     'selftest.ok':'OK','selftest.fail':'FEHLER',
     'stats.title':'Arbeitszeitstatistik','stats.sub':'Auswertung von Arbeitszeit, Gleitzeit, Homeoffice und Abwesenheiten',
     'stats.openBtn':'Statistik',
@@ -382,6 +386,9 @@ const I18N = {
     'dash.noTasksHint':'Create a task and keep your priorities visible.',
     'dash.noRemindersHint':'Schedule a reminder so important things are not missed.',
     'dash.toTasks':'All tasks','dash.toReminders':'All reminders',
+    'dash.missingOne':'No work time logged yet for %s.',
+    'dash.missingMany':'%s workdays without an entry (e.g. %s).',
+    'dash.missingBtn':'Add entry',
     'time.title':'Work Time','time.office':'Office','time.ho':'Home office',
     'time.weeklyChart':'Weekly hours','time.entries':'Time entries',
     'time.entrySingular':'entry','time.entryPlural':'entries',
@@ -559,6 +566,7 @@ const I18N = {
     'selftest.csv':'CSV parser',
     'selftest.header':'Fixed header',
     'selftest.partialExport':'Partial export & import (settings / open items)',
+    'selftest.missingDays':'Unbooked workday reminder (7 days)',
     'selftest.ok':'OK','selftest.fail':'FAIL',
     'stats.title':'Work Time Statistics','stats.sub':'Analysis of work hours, flextime, home office, and absences',
     'stats.openBtn':'Statistics',
@@ -691,6 +699,50 @@ function backupNudgeHtml(){
   if(n === 'never') return `<div class="field-hint" style="margin-top:4px;color:var(--warning);font-weight:600;font-size:11px">${t('set.backupNudgeNever')}</div>`;
   if(n === 'old') return `<div class="field-hint" style="margin-top:4px;color:var(--warning);font-weight:600;font-size:11px">${t('set.backupNudge')}</div>`;
   return '';
+}
+
+function missingWorkDays(daysBack, refToday){
+  const entries = (state && state.timeEntries) || [];
+  if(entries.length === 0) return [];
+  const lookback = daysBack || 7;
+  const today = refToday || todayStr();
+  let earliest = null;
+  for(const e of entries){
+    if(e && e.date && (!earliest || e.date < earliest)) earliest = e.date;
+  }
+  if(!earliest) return [];
+  const booked = new Set(entries.map(e => e.date));
+  const missing = [];
+  for(let i = lookback; i >= 1; i--){
+    const d = addDays(today, -i);
+    if(d < earliest) continue;
+    if(getBlockReason(d)) continue;
+    if(!booked.has(d)) missing.push(d);
+  }
+  return missing;
+}
+
+function formatShortDay(ymd){
+  const locale = (state && state.settings && state.settings.lang === 'en') ? 'en-GB' : 'de-DE';
+  return new Intl.DateTimeFormat(locale, {weekday:'short', day:'2-digit', month:'2-digit'}).format(dateFromYMD(ymd));
+}
+
+function renderMissingDaysNudge(){
+  if(ui.missingNudgeDismissed) return '';
+  const missing = missingWorkDays(7, todayStr());
+  if(missing.length === 0) return '';
+  const first = missing[0];
+  const shortDate = escapeHtml(formatShortDay(first));
+  const text = missing.length === 1
+    ? escapeHtml(tRaw('dash.missingOne', '__D__')).replace('__D__', `<strong>${shortDate}</strong>`)
+    : escapeHtml(tRaw('dash.missingMany', missing.length, '__D__')).replace('__D__', `<strong>${shortDate}</strong>`);
+  return `<div class="missing-nudge" role="status">
+    <span class="missing-nudge-msg">${ico('info')}<span>${text}</span></span>
+    <span class="missing-nudge-actions">
+      <button type="button" class="btn" data-action="open-time-date" data-date="${escapeHtml(first)}">${escapeHtml(t('dash.missingBtn'))}</button>
+      <button type="button" class="missing-dismiss" data-action="dismiss-missing-nudge" aria-label="${escapeHtml(t('common.close'))}">${ico('close')}</button>
+    </span>
+  </div>`;
 }
 
 /* ==================== DATE HELPERS ==================== */
@@ -1850,6 +1902,8 @@ function renderDashboard(){
       <button class="btn" data-action="nav" data-view="settings">${ico('settings')} ${t('set.backup')}</button>
     </div>`;
   }
+
+  html += renderMissingDaysNudge();
 
   if(block){
     html += `<div class="card" style="border-color:var(--text-muted);text-align:center;padding:20px">
@@ -4780,6 +4834,35 @@ function runSelfTest(){
     }
   });
 
+  test(t('selftest.missingDays'), ()=>{
+    const origEntries = state.timeEntries;
+    const origAbsences = state.absences;
+    const origLoc = state.settings.workLocation;
+    try{
+      state.settings.workLocation = 'BE';
+      state.timeEntries = [];
+      state.absences = [];
+      if(missingWorkDays(7, '2026-06-15').length !== 0) return false;
+      state.timeEntries = [
+        {id:'t1', date:'2026-06-09', mode:'office', netMin:480},
+        {id:'t2', date:'2026-06-10', mode:'office', netMin:480}
+      ];
+      // 2026-06-15 is Monday; last 7 days are 2026-06-08..2026-06-14
+      // 06-08 is before earliest entry (06-09) -> skip
+      // 06-09, 06-10 booked -> skip
+      // 06-11 vacation -> skip
+      // 06-12 missing workday -> include
+      // 06-13, 06-14 weekend -> skip
+      state.absences = [{id:'a1', type:'vacation', date:'2026-06-11', dateTo:'2026-06-11'}];
+      const res = missingWorkDays(7, '2026-06-15');
+      return res.length === 1 && res[0] === '2026-06-12';
+    } finally {
+      state.timeEntries = origEntries;
+      state.absences = origAbsences;
+      state.settings.workLocation = origLoc;
+    }
+  });
+
   const okCount = results.filter(r=>r.ok).length;
   const html = `<div style="margin-bottom:8px;font-weight:700">${okCount}/${results.length} ${t('selftest.ok')}</div>` +
     results.map(r => `<div class="selftest-row">
@@ -4856,6 +4939,17 @@ function handleAction(action, el, e){
       break;
     case 'time-date-today':
       ui.timeDate = todayStr();
+      renderView();
+      break;
+    case 'open-time-date':
+      if(el.dataset.date) ui.timeDate = el.dataset.date;
+      ui.officeAddNewForDate = null;
+      ui.view = 'time';
+      location.hash = 'time';
+      renderView();
+      break;
+    case 'dismiss-missing-nudge':
+      ui.missingNudgeDismissed = true;
       renderView();
       break;
     case 'time-toggle-all-entries':
