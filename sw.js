@@ -1,6 +1,6 @@
 /* myWorkTime Service Worker – offline caching */
 const CACHE_PREFIX = 'myworktime-';
-const CACHE = CACHE_PREFIX + 'v5';
+const CACHE = CACHE_PREFIX + 'v6';
 const ASSETS = [
   './',
   './index.html',
@@ -16,7 +16,13 @@ const ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(ASSETS).catch(() => {}))
+      .then(cache => Promise.all(
+        ASSETS.map(url =>
+          fetch(url, { cache: 'no-cache', credentials: 'same-origin' })
+            .then(resp => (resp && resp.status === 200 && resp.type === 'basic') ? cache.put(url, resp) : null)
+            .catch(() => {})
+        )
+      ))
       .then(() => self.skipWaiting())
   );
 });
@@ -43,9 +49,9 @@ self.addEventListener('fetch', (event) => {
   const isScript = req.destination === 'script' || url.pathname.endsWith('.js');
 
   if(isDocument || isScript){
-    // Network-first for HTML & JS so updates appear immediately and stay in sync; fallback to cache offline
+    // Network-first with HTTP cache revalidation so GitHub Pages updates appear immediately; fallback to cache offline
     event.respondWith(
-      fetch(req).then(resp => {
+      fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(resp => {
         if(resp && resp.status === 200 && resp.type === 'basic'){
           const clone = resp.clone();
           caches.open(CACHE).then(cache => cache.put(req, clone));

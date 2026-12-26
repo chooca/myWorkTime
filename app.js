@@ -83,7 +83,8 @@ const ICONS = {
   chevronRight:'<polyline points="9 18 15 12 9 6"/>',
   document:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
   inbox:'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
-  chart:'<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>'
+  chart:'<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+  refresh:'<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>'
 };
 
 function ico(name, extra){
@@ -274,6 +275,13 @@ const I18N = {
     'msg.saveUnavailable':'Lokaler Speicher nicht verfügbar – Änderungen gehen beim Schließen verloren. Bitte JSON-Backup sichern.',
     'msg.saveFailed':'Speichern fehlgeschlagen! Die letzte Änderung wurde nicht dauerhaft gesichert – bitte JSON-Backup erstellen.',
     'set.storageUsed':'Lokale Speichernutzung',
+    'set.appUpdate':'App aktualisieren',
+    'set.appUpdateHint':'Lädt die neueste Programmversion neu und leert nur den App-Cache. Deine gespeicherten Arbeitszeiten und Einstellungen bleiben unverändert erhalten.',
+    'set.checkUpdateBtn':'App neu laden / Cache aktualisieren',
+    'msg.updateAvailable':'Neue Version verfügbar',
+    'msg.reloadNow':'Neu laden',
+    'msg.updatingApp':'Aktualisiere App…',
+    'msg.offlineNoUpdate':'Offline – Aktualisierung erfordert Internetverbindung',
     'msg.selftestDone':'Selbsttest abgeschlossen',
     'selftest.storage':'localStorage / Fallback-Speicher',
     'selftest.holiday':'Feiertagsberechnung (Ostern 2024)',
@@ -501,6 +509,13 @@ const I18N = {
     'msg.saveUnavailable':'Local storage is unavailable — changes will be lost on close. Please export a JSON backup.',
     'msg.saveFailed':'Saving failed! The latest change was not saved permanently — please create a JSON backup.',
     'set.storageUsed':'Local storage used',
+    'set.appUpdate':'App updates',
+    'set.appUpdateHint':'Reloads the latest app version and clears only the app cache. Your saved work times and settings remain untouched.',
+    'set.checkUpdateBtn':'Reload app / refresh cache',
+    'msg.updateAvailable':'New version available',
+    'msg.reloadNow':'Reload',
+    'msg.updatingApp':'Updating app…',
+    'msg.offlineNoUpdate':'Offline — updating requires an internet connection',
     'msg.selftestDone':'Self-test complete',
     'selftest.storage':'localStorage / fallback storage',
     'selftest.holiday':'Holiday calculation (Easter 2024)',
@@ -1648,6 +1663,7 @@ window.addEventListener('storage', function(e){
       updateHeaderLabels();
       renderView();
       if(storageError) showStorageWarning();
+      if(updateBannerActive) showUpdateBanner();
     }
   }catch(err){
     console.warn('Preference sync failed:', err);
@@ -3572,6 +3588,12 @@ function renderSettings(){
 
   html += `<div class="card">
     <div class="settings-section">
+      <h3>${t('set.appUpdate')}</h3>
+      <p class="muted" style="font-size:13px;margin:0 0 10px">${t('set.appUpdateHint')}</p>
+      <button class="btn" data-action="force-refresh-app">${ico('refresh')} ${t('set.checkUpdateBtn')}</button>
+    </div>
+
+    <div class="settings-section">
       <h3>${t('set.selftest')}</h3>
       <button class="btn" data-action="run-selftest">${ico('search')} ${t('set.selftestBtn')}</button>
       <div id="settings-selftest-result" class="selftest-result"></div>
@@ -4685,6 +4707,7 @@ function handleAction(action, el, e){
       updateHeaderLabels();
       renderView();
       if(storageError) showStorageWarning();
+      if(updateBannerActive) showUpdateBanner();
       break;
     case 'dismiss-error':
       $('errorBanner').hidden = true;
@@ -4956,6 +4979,13 @@ function handleAction(action, el, e){
       break;
     case 'run-selftest':
       runSelfTest();
+      break;
+    case 'force-refresh-app':
+    case 'apply-update':
+      forceRefreshApp();
+      break;
+    case 'dismiss-update':
+      hideUpdateBanner();
       break;
     case 'delete-all':
       deleteAllData();
@@ -5541,6 +5571,89 @@ window.addEventListener('beforeunload', function(e){
   }
 });
 
+/* ==================== PWA UPDATE / CACHE REFRESH ==================== */
+let swRegistration = null;
+let updateBannerActive = false;
+let lastSwCheckAt = 0;
+
+function showUpdateBanner(){
+  const b = $('updateBanner');
+  if(!b) return;
+  const txt = $('updateBannerText');
+  const act = $('updateBannerAction');
+  if(txt) txt.textContent = t('msg.updateAvailable');
+  if(act) act.textContent = t('msg.reloadNow');
+  b.hidden = false;
+  updateBannerActive = true;
+}
+
+function hideUpdateBanner(){
+  const b = $('updateBanner');
+  if(b) b.hidden = true;
+  updateBannerActive = false;
+}
+
+async function forceRefreshApp(){
+  if(typeof navigator !== 'undefined' && navigator.onLine === false){
+    toast(t('msg.offlineNoUpdate'));
+    return;
+  }
+  toast(t('msg.updatingApp'));
+  try{
+    if('caches' in window){
+      const keys = await caches.keys();
+      await Promise.all(
+        keys.filter(k => k.startsWith('myworktime-')).map(k => caches.delete(k))
+      );
+    }
+  }catch(e){
+    console.warn('Cache cleanup failed:', e);
+  }
+  try{
+    if(swRegistration && typeof swRegistration.update === 'function'){
+      await swRegistration.update();
+    }
+  }catch(e){
+    console.warn('SW update check failed:', e);
+  }
+  window.location.reload();
+}
+
+function initServiceWorker(){
+  if(!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    swRegistration = reg;
+    if(reg.waiting && hadController){
+      showUpdateBanner();
+    }
+    reg.addEventListener('updatefound', () => {
+      const nw = reg.installing;
+      if(!nw) return;
+      nw.addEventListener('statechange', () => {
+        if(nw.state === 'installed' && navigator.serviceWorker.controller){
+          showUpdateBanner();
+        }
+      });
+    });
+  }).catch(err => {
+    console.warn('SW registration failed:', err);
+  });
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if(hadController) showUpdateBanner();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if(document.visibilityState !== 'visible') return;
+    if(!swRegistration || navigator.onLine === false) return;
+    const now = Date.now();
+    if(now - lastSwCheckAt < 15000) return;
+    lastSwCheckAt = now;
+    swRegistration.update().catch(() => {});
+  });
+}
+
 /* ==================== INIT ==================== */
 function init(){
   state = loadState();
@@ -5555,11 +5668,7 @@ function init(){
   const hash = (location.hash || '').replace(/^#/, '');
   if(hash && VIEWS[hash]) ui.view = hash;
 
-  if('serviceWorker' in navigator && location.protocol !== 'file:'){
-    navigator.serviceWorker.register('sw.js').catch(err => {
-      console.warn('SW registration failed:', err);
-    });
-  }
+  initServiceWorker();
 
   if(!storageOK){
     storageError = 'unavailable';
