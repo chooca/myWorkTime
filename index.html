@@ -800,6 +800,7 @@ const I18N = {
     'selftest.sickInVacation':'Krankheit im Urlaub (kein Urlaubsabzug)',
     'selftest.vacationCarry':'Resturlaub (Vorjahr) & Jahreswechsel',
     'selftest.stats':'Arbeitszeitstatistik (Soll/Ist, Ø Zeiten, HO)',
+    'selftest.xss':'HTML-/Attribut-Escaping (XSS-Schutz)',
     'selftest.dynamicTarget':'Dynamisches Tagessoll & Wochenziel',
     'selftest.tRaw':'Platzhalter-Ersetzung (%s)',
     'selftest.csv':'CSV-Parser',
@@ -1022,6 +1023,7 @@ const I18N = {
     'selftest.sickInVacation':'Sick leave during vacation (no deduction)',
     'selftest.vacationCarry':'Carry-over vacation & year boundary',
     'selftest.stats':'Work time statistics (target/actual, avg times, HO)',
+    'selftest.xss':'HTML/attribute escaping (XSS protection)',
     'selftest.dynamicTarget':'Dynamic daily & weekly targets',
     'selftest.tRaw':'Placeholder interpolation (%s)',
     'selftest.csv':'CSV parser',
@@ -1264,9 +1266,19 @@ function normalizeBackupObj(obj){
   merged.settings.hashtags = merged.settings.hashtags.map(h => Object.assign({}, h, {color: sanitizeColor(h && h.color, '#4a587a')}));
   if(!Array.isArray(merged.settings.disabledHolidays)) merged.settings.disabledHolidays = [];
   if(!Array.isArray(merged.timeEntries)) merged.timeEntries = [];
+  merged.timeEntries = merged.timeEntries.filter(Boolean).map(e => Object.assign({}, e, {
+    mode: e.mode === 'ho' ? 'ho' : 'office'
+  }));
   if(!Array.isArray(merged.absences)) merged.absences = [];
+  merged.absences = merged.absences.filter(Boolean).map(a => Object.assign({}, a, {
+    type: (a.type === 'sick' || a.type === 'holiday' || a.type === 'vacation_carry') ? a.type : 'vacation'
+  }));
   if(!Array.isArray(merged.events)) merged.events = [];
   if(!Array.isArray(merged.tasks)) merged.tasks = [];
+  merged.tasks = merged.tasks.filter(Boolean).map(tk => Object.assign({}, tk, {
+    priority: (tk.priority === 'p1' || tk.priority === 'p2' || tk.priority === 'p3') ? tk.priority : 'p3',
+    status: (tk.status === 'todo' || tk.status === 'doing' || tk.status === 'done') ? tk.status : 'todo'
+  }));
   if(!Array.isArray(merged.reminders)) merged.reminders = [];
   return merged;
 }
@@ -2241,11 +2253,11 @@ function renderDashboard(){
           <div class="mini-title">${escapeHtml(r.title||'')}</div>
           <div class="mini-meta">
             <span>${ico('calendar')} ${formatDateHuman(r.date)}</span>
-            <span>${ico('clock')} ${r.time||'–'}</span>
+            <span>${ico('clock')} ${escapeHtml(r.time||'–')}</span>
             ${renderHashtagChips(r.hashtags)}
           </div>
         </div>
-        <button class="btn btn-sm" data-action="rem-done" data-id="${r.id}" title="${t('rem.markDone')}" aria-label="${t('rem.markDone')}">${ico('check')}</button>
+        <button class="btn btn-sm" data-action="rem-done" data-id="${escapeHtml(r.id)}" title="${t('rem.markDone')}" aria-label="${t('rem.markDone')}">${ico('check')}</button>
       </div>`;
     }).join('');
     if(upcomingRems.length > 5){
@@ -2351,7 +2363,7 @@ function renderDayEventsList(dateYmd){
       const linkedMemo = state.reminders.find(r => r.taskId === tk.id && !r.done && r.date === dateYmd);
       const timeHtml = linkedMemo && linkedMemo.time ? `<strong>${escapeHtml(linkedMemo.time)}</strong> ` : '';
       const bellHtml = linkedMemo ? ` <span class="muted" title="${escapeHtml(t('rem.title'))}" style="display:inline-flex;align-items:center;vertical-align:middle">${ico('bell', 'ico-sm')}</span>` : '';
-      return `<div class="cal-task-row" data-action="edit-task" data-id="${tk.id}">
+      return `<div class="cal-task-row" data-action="edit-task" data-id="${escapeHtml(tk.id)}">
         <span class="cal-dot" style="width:8px;height:8px;background:var(--event)"></span>
         <span>${timeHtml}<strong>${escapeHtml(tk.title)}</strong>${bellHtml} ${renderHashtagChips(tk.hashtags)}</span>
       </div>`;
@@ -2360,19 +2372,19 @@ function renderDayEventsList(dateYmd){
   if(entries.length){
     html += entries.map(e => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13px">
       <span class="cal-dot" style="width:8px;height:8px;background:var(--${e.mode==='office'?'office':'ho'})"></span>
-      <span><strong>${e.start}–${e.end}</strong> (${fmtHM(e.netMin)}) · ${escapeHtml(getProjectDisplayById(e.projectId))}</span>
+      <span><strong>${escapeHtml(e.start)}–${escapeHtml(e.end)}</strong> (${fmtHM(e.netMin)}) · ${escapeHtml(getProjectDisplayById(e.projectId))}</span>
     </div>`).join('');
   }
   if(events.length){
     html += events.map(e => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13px">
       <span class="cal-dot" style="width:8px;height:8px;background:var(--event)"></span>
-      <span>${e.time?`<strong>${e.time}</strong> `:''}${escapeHtml(e.title)} ${renderHashtagChips(e.hashtags)}${renderEventLink(e.link)}</span>
+      <span>${e.time?`<strong>${escapeHtml(e.time)}</strong> `:''}${escapeHtml(e.title)} ${renderHashtagChips(e.hashtags)}${renderEventLink(e.link)}</span>
     </div>`).join('');
   }
   if(rems.length){
     html += rems.map(r => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13px">
       <span class="cal-dot" style="width:8px;height:8px;background:var(--reminder)"></span>
-      <span>${r.time?`<strong>${r.time}</strong> `:''}${escapeHtml(r.title)} ${renderHashtagChips(r.hashtags)}</span>
+      <span>${r.time?`<strong>${escapeHtml(r.time)}</strong> `:''}${escapeHtml(r.title)} ${renderHashtagChips(r.hashtags)}</span>
     </div>`).join('');
   }
   if(!html) html = `<div class="empty">
@@ -2645,12 +2657,12 @@ function renderOfficeTab(selDate){
   return `<div class="card">
     <h2>${t('time.office')} – ${formatDateHuman(selDate)}</h2>
     ${hint}
-    <input type="hidden" id="office-edit-id" value="${editId}">
+    <input type="hidden" id="office-edit-id" value="${escapeHtml(editId)}">
     <div class="field-row">
       <div class="field"><label for="office-start">${t('time.start')}</label>
-        <input type="time" id="office-start" data-input="office-preview" value="${startVal}"></div>
+        <input type="time" id="office-start" data-input="office-preview" value="${escapeHtml(startVal)}"></div>
       <div class="field"><label for="office-end">${t('time.end')}</label>
-        <input type="time" id="office-end" data-input="office-preview" value="${endVal}"></div>
+        <input type="time" id="office-end" data-input="office-preview" value="${escapeHtml(endVal)}"></div>
     </div>
     <div class="field-row">
       <div class="field"><label for="office-break">${t('time.pauseMin')}</label>
@@ -2682,11 +2694,11 @@ function renderHoTab(selDate){
       </div>
       ${hoEntries.map(e => `<div class="mini-row" style="padding:6px 0">
         <div class="mini-main">
-          <div class="mini-title" style="font-size:13px">${e.start}–${e.end}</div>
+          <div class="mini-title" style="font-size:13px">${escapeHtml(e.start)}–${escapeHtml(e.end)}</div>
           <div class="mini-meta">${fmtHM(e.netMin)} · ${escapeHtml(getProjectDisplayById(e.projectId))}${e.note?' · '+escapeHtml(e.note):''}</div>
         </div>
-        <button class="btn btn-sm" data-action="edit-entry" data-id="${e.id}" aria-label="${t('common.edit')}">${ico('edit')}</button>
-        <button class="btn btn-sm" data-action="delete-entry" data-id="${e.id}" aria-label="${t('common.delete')}">${ico('trash')}</button>
+        <button class="btn btn-sm" data-action="edit-entry" data-id="${escapeHtml(e.id)}" aria-label="${t('common.edit')}">${ico('edit')}</button>
+        <button class="btn btn-sm" data-action="delete-entry" data-id="${escapeHtml(e.id)}" aria-label="${t('common.delete')}">${ico('trash')}</button>
       </div>`).join('')}
     </div>`;
   }
@@ -2731,7 +2743,7 @@ function renderProjectOptions(selectedId){
   const std = getStandardProject();
   const sel = selectedId || (std ? std.id : null);
   return state.settings.projects.map(p =>
-    `<option value="${p.id}" ${p.id===sel?'selected':''}>${escapeHtml(projectName(p))}</option>`
+    `<option value="${escapeHtml(p.id)}" ${p.id===sel?'selected':''}>${escapeHtml(projectName(p))}</option>`
   ).join('');
 }
 
@@ -2767,7 +2779,7 @@ function renderEntriesTable(){
         </button>
         <select id="time-filter-project" data-input="filter-project" style="width:auto;min-height:36px;padding:6px 10px;font-size:13px">
           <option value="all">${t('common.all')}</option>
-          ${state.settings.projects.map(p=>`<option value="${p.id}" ${ui.filterProject===p.id?'selected':''}>${escapeHtml(projectName(p))}</option>`).join('')}
+          ${state.settings.projects.map(p=>`<option value="${escapeHtml(p.id)}" ${ui.filterProject===p.id?'selected':''}>${escapeHtml(projectName(p))}</option>`).join('')}
         </select>
       </div>
     </div>`;
@@ -2799,14 +2811,14 @@ function renderEntriesTable(){
     html += `<tr>
       <td data-label="${t('common.date')}">${formatDateHuman(e.date)}</td>
       <td data-label="${t('common.mode')}">${modeChip}</td>
-      <td data-label="${t('time.start')}">${e.start}</td>
-      <td data-label="${t('time.end')}">${e.end}</td>
+      <td data-label="${t('time.start')}">${escapeHtml(e.start)}</td>
+      <td data-label="${t('time.end')}">${escapeHtml(e.end)}</td>
       <td data-label="${t('time.pauseMin')}" class="num">${e.breakMin}</td>
       <td data-label="${t('common.netto')}" class="num"><strong>${fmtHM(e.netMin)}</strong></td>
       <td data-label="${t('common.project')}">${escapeHtml(getProjectDisplayById(e.projectId))}</td>
       <td data-label="${t('common.actions')}" class="acts">
-        <button class="btn btn-sm" data-action="edit-entry" data-id="${e.id}" aria-label="${t('common.edit')}">${ico('edit')}</button>
-        <button class="btn btn-sm" data-action="delete-entry" data-id="${e.id}" aria-label="${t('common.delete')}">${ico('trash')}</button>
+        <button class="btn btn-sm" data-action="edit-entry" data-id="${escapeHtml(e.id)}" aria-label="${t('common.edit')}">${ico('edit')}</button>
+        <button class="btn btn-sm" data-action="delete-entry" data-id="${escapeHtml(e.id)}" aria-label="${t('common.delete')}">${ico('trash')}</button>
       </td>
     </tr>`;
   });
@@ -3323,7 +3335,7 @@ function renderAbsencesList(selYear){
       <td data-label="${t('common.title')}">${typeChip}</td>
       <td data-label="${t('common.note')}">${escapeHtml(a.note||'')}</td>
       <td data-label="${t('common.actions')}" class="acts">
-        <button class="btn btn-sm" data-action="delete-absence" data-id="${a.id}" aria-label="${t('common.delete')}">${ico('trash')}</button>
+        <button class="btn btn-sm" data-action="delete-absence" data-id="${escapeHtml(a.id)}" aria-label="${t('common.delete')}">${ico('trash')}</button>
       </td>
     </tr>`;
   });
@@ -3376,7 +3388,7 @@ function renderAutoHolidaysCard(selYear){
         <td data-label="${t('common.date')}">${range}</td>
         <td data-label="${t('common.note')}">${escapeHtml(a.note||'')}</td>
         <td data-label="${t('common.actions')}" class="acts">
-          <button class="btn btn-sm" data-action="delete-absence" data-id="${a.id}" aria-label="${t('common.delete')}">${ico('trash')}</button>
+          <button class="btn btn-sm" data-action="delete-absence" data-id="${escapeHtml(a.id)}" aria-label="${t('common.delete')}">${ico('trash')}</button>
         </td></tr>`;
     });
     html += `</tbody></table></div>`;
@@ -3580,13 +3592,13 @@ function renderCalendarAgenda(){
     if(item.type === 'event'){
       html += `<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px">
         <div style="min-width:92px;font-weight:600">${formatDateHuman(item.date)}</div>
-        <div style="min-width:52px;color:var(--text-muted)">${item.time||'–'}</div>
+        <div style="min-width:52px;color:var(--text-muted)">${escapeHtml(item.time||'–')}</div>
         <div style="flex:1;min-width:0">
           <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis">${escapeHtml(item.title)}</div>
           <div>${renderHashtagChips(item.hashtags)}${renderEventLink(item.link)}</div>
         </div>
-        <button class="btn btn-sm" data-action="edit-event" data-id="${item.id}" aria-label="${t('common.edit')}">${ico('edit')}</button>
-        <button class="btn btn-sm" data-action="delete-event" data-id="${item.id}" aria-label="${t('common.delete')}">${ico('trash')}</button>
+        <button class="btn btn-sm" data-action="edit-event" data-id="${escapeHtml(item.id)}" aria-label="${t('common.edit')}">${ico('edit')}</button>
+        <button class="btn btn-sm" data-action="delete-event" data-id="${escapeHtml(item.id)}" aria-label="${t('common.delete')}">${ico('trash')}</button>
       </div>`;
     } else {
       const linkedMemo = state.reminders.find(r => r.taskId === item.id && !r.done && r.date === item.due);
@@ -3594,7 +3606,7 @@ function renderCalendarAgenda(){
         ? `<span style="color:var(--text-muted)">${escapeHtml(linkedMemo.time)}</span>`
         : `<span style="color:var(--event);display:inline-flex;align-items:center" title="${t('tasks.title')}">${ico('tasks', 'ico-sm')}</span>`;
       const bellHtml = linkedMemo ? ` <span class="muted" title="${escapeHtml(t('rem.title'))}" style="display:inline-flex;align-items:center;vertical-align:middle">${ico('bell', 'ico-sm')}</span>` : '';
-      html += `<div class="agenda-task-row" data-action="edit-task" data-id="${item.id}">
+      html += `<div class="agenda-task-row" data-action="edit-task" data-id="${escapeHtml(item.id)}">
         <div style="min-width:92px;font-weight:600">${formatDateHuman(item.due)}</div>
         <div style="min-width:52px;display:flex;align-items:center">${timeSlot}</div>
         <div style="flex:1;min-width:0">
@@ -3639,7 +3651,7 @@ function renderTasks(){
       <div class="field" style="margin:0">
         <select id="tasks-filter-tag" data-input="tasks-filter-tag" aria-label="${t('set.hashtags')}">
           <option value="all">${t('common.all')} ${t('set.hashtags')}</option>
-          ${state.settings.hashtags.map(h=>`<option value="${h.id}" ${ui.tasksFilterTag===h.id?'selected':''}>${escapeHtml(hashtagLabel(h))}</option>`).join('')}
+          ${state.settings.hashtags.map(h=>`<option value="${escapeHtml(h.id)}" ${ui.tasksFilterTag===h.id?'selected':''}>${escapeHtml(hashtagLabel(h))}</option>`).join('')}
         </select>
       </div>
     </div>
@@ -3651,15 +3663,17 @@ function renderTasks(){
 
 function taskItemHtml(tk){
   const isDone = tk.status === 'done';
-  const pBadge = `<span class="badge badge-${tk.priority||'p3'}">${t('tasks.'+(tk.priority||'p3'))}</span>`;
+  const prio = (tk.priority === 'p1' || tk.priority === 'p2' || tk.priority === 'p3') ? tk.priority : 'p3';
+  const safeId = escapeHtml(tk.id);
+  const pBadge = `<span class="badge badge-${prio}">${t('tasks.'+prio)}</span>`;
   const due = tk.due ? `<span class="muted">${ico('calendar')} ${formatDateHuman(tk.due)}</span>` : '';
   const toggleLbl = t(isDone ? 'tasks.markTodo' : 'tasks.markDone');
-  return `<div class="task-item ${isDone?'done':''}" data-action="edit-task" data-id="${tk.id}">
-    <button type="button" class="task-check-btn ${isDone?'checked':''}" data-action="toggle-task-done" data-id="${tk.id}" aria-label="${toggleLbl}" title="${toggleLbl}" aria-pressed="${isDone}">${ico('check')}</button>
+  return `<div class="task-item ${isDone?'done':''}" data-action="edit-task" data-id="${safeId}">
+    <button type="button" class="task-check-btn ${isDone?'checked':''}" data-action="toggle-task-done" data-id="${safeId}" aria-label="${toggleLbl}" title="${toggleLbl}" aria-pressed="${isDone}">${ico('check')}</button>
     <div class="task-body">
       <div class="task-title">${escapeHtml(tk.title||'')}</div>
       <div class="task-meta">${pBadge} ${due} ${renderHashtagChips(tk.hashtags)}
-        <button type="button" class="btn btn-sm task-del-btn" data-action="delete-task" data-id="${tk.id}" aria-label="${t('common.delete')}">${ico('trash')}</button>
+        <button type="button" class="btn btn-sm task-del-btn" data-action="delete-task" data-id="${safeId}" aria-label="${t('common.delete')}">${ico('trash')}</button>
       </div>
     </div>
   </div>`;
@@ -3703,7 +3717,7 @@ function renderReminders(){
       <div class="gap-8">
         <select id="rem-filter-tag" data-input="rem-filter-tag" aria-label="${t('set.hashtags')}" style="min-width:180px;min-height:36px;padding:6px 10px;font-size:13px">
           <option value="all">${t('common.all')} ${t('set.hashtags')}</option>
-          ${state.settings.hashtags.map(h=>`<option value="${h.id}" ${ui.remFilterTag===h.id?'selected':''}>${escapeHtml(hashtagLabel(h))}</option>`).join('')}
+          ${state.settings.hashtags.map(h=>`<option value="${escapeHtml(h.id)}" ${ui.remFilterTag===h.id?'selected':''}>${escapeHtml(hashtagLabel(h))}</option>`).join('')}
         </select>
       </div>
       <button class="btn btn-sm btn-primary" data-action="open-reminder">${ico('plus')} ${t('rem.add')}</button>
@@ -3719,14 +3733,15 @@ function renderReminders(){
     html += `<div class="empty"><div class="em">${ico('bell')}</div>${t('rem.noReminders')}</div>`;
   } else {
     rems.forEach(r => {
+      const safeId = escapeHtml(r.id);
       html += `<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);${r.done?'opacity:.55':''}">
         <div style="flex:1;min-width:0">
           <div style="font-weight:600;${r.done?'text-decoration:line-through':''}">${escapeHtml(r.title||'')}</div>
-          <div class="muted" style="font-size:12px">${formatDateHuman(r.date)} · ${r.time||'–'} ${renderHashtagChips(r.hashtags)}</div>
+          <div class="muted" style="font-size:12px">${formatDateHuman(r.date)} · ${escapeHtml(r.time||'–')} ${renderHashtagChips(r.hashtags)}</div>
         </div>
-        <button class="btn btn-sm" data-action="edit-reminder" data-id="${r.id}" aria-label="${t('common.edit')}">${ico('edit')}</button>
-        ${!r.done ? `<button class="btn btn-sm" data-action="rem-done" data-id="${r.id}" aria-label="${t('rem.markDone')}">${ico('check')}</button>` : ''}
-        <button class="btn btn-sm" data-action="delete-reminder" data-id="${r.id}" aria-label="${t('common.delete')}">${ico('trash')}</button>
+        <button class="btn btn-sm" data-action="edit-reminder" data-id="${safeId}" aria-label="${t('common.edit')}">${ico('edit')}</button>
+        ${!r.done ? `<button class="btn btn-sm" data-action="rem-done" data-id="${safeId}" aria-label="${t('rem.markDone')}">${ico('check')}</button>` : ''}
+        <button class="btn btn-sm" data-action="delete-reminder" data-id="${safeId}" aria-label="${t('common.delete')}">${ico('trash')}</button>
       </div>`;
     });
   }
@@ -3784,7 +3799,7 @@ function renderSettings(){
           if(!h) return '';
           const disabled = (s.disabledHolidays||[]).indexOf(code) !== -1;
           return `<label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px;cursor:pointer">
-            <input type="checkbox" data-action="toggle-holiday" data-code="${code}" ${!disabled?'checked':''}>
+            <input type="checkbox" data-action="toggle-holiday" data-code="${escapeHtml(code)}" ${!disabled?'checked':''}>
             <span>${escapeHtml(s.lang==='de'?h.de:h.en)}</span>
           </label>`;
         }).join('')}
@@ -3834,8 +3849,8 @@ function renderSettings(){
           <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${escapeHtml(projectName(p))}
             ${std ? `<span class="chip" style="background:var(--primary-soft);color:var(--primary);margin-left:6px;font-size:10px;padding:1px 6px">${t('set.standardProject')}</span>` : ''}
           </span>
-          <button class="btn btn-sm" data-action="edit-project" data-id="${p.id}" aria-label="${t('common.edit')}">${ico('edit')}</button>
-          ${std ? '' : `<button class="btn btn-sm" data-action="delete-project" data-id="${p.id}" aria-label="${t('common.delete')}">${ico('trash')}</button>`}
+          <button class="btn btn-sm" data-action="edit-project" data-id="${escapeHtml(p.id)}" aria-label="${t('common.edit')}">${ico('edit')}</button>
+          ${std ? '' : `<button class="btn btn-sm" data-action="delete-project" data-id="${escapeHtml(p.id)}" aria-label="${t('common.delete')}">${ico('trash')}</button>`}
         </div>`;
       }).join('')}
     </div>
@@ -3850,8 +3865,8 @@ function renderSettings(){
       ${s.hashtags.length ? s.hashtags.map(h => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
         <span class="chip" style="background:${sanitizeColor(h.color)};color:#fff">${escapeHtml(hashtagLabel(h))}</span>
         <span style="flex:1"></span>
-        <button class="btn btn-sm" data-action="edit-hashtag" data-id="${h.id}" aria-label="${t('common.edit')}">${ico('edit')}</button>
-        <button class="btn btn-sm" data-action="delete-hashtag" data-id="${h.id}" aria-label="${t('common.delete')}">${ico('trash')}</button>
+        <button class="btn btn-sm" data-action="edit-hashtag" data-id="${escapeHtml(h.id)}" aria-label="${t('common.edit')}">${ico('edit')}</button>
+        <button class="btn btn-sm" data-action="delete-hashtag" data-id="${escapeHtml(h.id)}" aria-label="${t('common.delete')}">${ico('trash')}</button>
       </div>`).join('') : `<div class="muted" style="font-size:13px">${t('common.none')}</div>`}
     </div>
   </div>`;
@@ -3995,14 +4010,14 @@ function openAbsenceModal(type){
 function openEventModal(editId){
   const ev = editId ? state.events.find(e=>e.id===editId) : null;
   const title = ev ? t('cal.editEvent') : t('cal.addEvent');
-  const html = `<form data-action="save-event" data-id="${ev?ev.id:''}">
+  const html = `<form data-action="save-event" data-id="${ev?escapeHtml(ev.id):''}">
     <div class="field"><label for="ev-title">${t('common.title')}</label>
       <input id="ev-title" type="text" name="title" value="${ev?escapeHtml(ev.title):''}" required></div>
     <div class="field-row">
       <div class="field"><label for="ev-date">${t('common.date')}</label>
-        <input id="ev-date" type="date" name="date" value="${ev?ev.date:todayStr()}" required></div>
+        <input id="ev-date" type="date" name="date" value="${ev?escapeHtml(ev.date):todayStr()}" required></div>
       <div class="field"><label for="ev-time">${t('common.time')} (${t('common.optional')})</label>
-        <input id="ev-time" type="time" name="time" value="${ev?ev.time||'':''}"></div>
+        <input id="ev-time" type="time" name="time" value="${ev?escapeHtml(ev.time||''):''}"></div>
     </div>
     <div class="field"><label for="ev-note">${t('common.note')} (${t('common.optional')})</label>
       <textarea id="ev-note" name="note" placeholder="${t('common.note')}">${ev?escapeHtml(ev.note||''):''}</textarea></div>
@@ -4024,7 +4039,7 @@ function renderHashtagPicker(selectedIds){
   return state.settings.hashtags.map(h => {
     const sel = selectedIds.indexOf(h.id) !== -1;
     return `<button type="button" class="chip ${sel?'chip-selected':''}" 
-      data-action="toggle-hashtag-picker" data-id="${h.id}" aria-pressed="${sel}"
+      data-action="toggle-hashtag-picker" data-id="${escapeHtml(h.id)}" aria-pressed="${sel}"
       style="background:${sanitizeColor(h.color)};color:#fff;cursor:pointer;font-size:12px;padding:5px 10px;min-height:32px">
       ${escapeHtml(hashtagLabel(h))}</button>`;
   }).join('');
@@ -4036,7 +4051,8 @@ function openTaskModal(editId){
   const title = tk ? t('tasks.edit') : t('tasks.add');
   const hasMemo = !!linkedMemo;
   const memoTime = linkedMemo ? linkedMemo.time : '09:00';
-  const html = `<form data-action="save-task" data-id="${tk?tk.id:''}" data-task-id="${tk?tk.id:''}">
+  const safeTkId = tk ? escapeHtml(tk.id) : '';
+  const html = `<form data-action="save-task" data-id="${safeTkId}" data-task-id="${safeTkId}">
     <div class="field"><label for="tk-title">${t('common.title')}</label>
       <input id="tk-title" type="text" name="title" value="${tk?escapeHtml(tk.title):''}" required></div>
     <div class="field-row">
@@ -4054,7 +4070,7 @@ function openTaskModal(editId){
         </select></div>
     </div>
     <div class="field"><label for="tk-due">${t('tasks.due')} (${t('common.optional')})</label>
-      <input id="tk-due" type="date" name="due" value="${tk&&tk.due?tk.due:''}"></div>
+      <input id="tk-due" type="date" name="due" value="${tk&&tk.due?escapeHtml(tk.due):''}"></div>
     <div class="field"><label for="tk-note">${t('common.note')}</label>
       <textarea id="tk-note" name="note" placeholder="${t('tasks.notePlaceholder')}" style="min-height:110px">${tk?escapeHtml(tk.note||''):''}</textarea></div>
     <div class="field"><label>${t('set.hashtags')}</label>
@@ -4067,10 +4083,10 @@ function openTaskModal(editId){
     </div>
     <div class="field" id="memoTimeField" style="display:${hasMemo?'block':'none'}">
       <label for="tk-memoTime">${t('tasks.memoTime')}</label>
-      <input id="tk-memoTime" type="time" name="memoTime" value="${memoTime}">
+      <input id="tk-memoTime" type="time" name="memoTime" value="${escapeHtml(memoTime)}">
     </div>
     <div class="btn-row" style="justify-content:space-between">
-      ${tk ? `<button type="button" class="btn btn-danger" data-action="delete-task" data-id="${tk.id}">${ico('trash')} ${t('common.delete')}</button>` : `<span></span>`}
+      ${tk ? `<button type="button" class="btn btn-danger" data-action="delete-task" data-id="${safeTkId}">${ico('trash')} ${t('common.delete')}</button>` : `<span></span>`}
       <div class="gap-8">
         <button type="button" class="btn" data-action="close-modal">${t('common.cancel')}</button>
         <button type="submit" class="btn btn-primary">${t('common.save')}</button>
@@ -4083,14 +4099,14 @@ function openTaskModal(editId){
 function openReminderModal(editId){
   const r = editId ? state.reminders.find(x=>x.id===editId) : null;
   const title = r ? t('rem.edit') : t('rem.add');
-  const html = `<form data-action="save-reminder" data-id="${r?r.id:''}">
+  const html = `<form data-action="save-reminder" data-id="${r?escapeHtml(r.id):''}">
     <div class="field"><label for="rem-title">${t('common.title')}</label>
       <input id="rem-title" type="text" name="title" value="${r?escapeHtml(r.title):''}" required></div>
     <div class="field-row">
       <div class="field"><label for="rem-date">${t('common.date')}</label>
-        <input id="rem-date" type="date" name="date" value="${r?r.date:todayStr()}" required></div>
+        <input id="rem-date" type="date" name="date" value="${r?escapeHtml(r.date):todayStr()}" required></div>
       <div class="field"><label for="rem-time">${t('common.time')}</label>
-        <input id="rem-time" type="time" name="time" value="${r?r.time||'09:00':'09:00'}"></div>
+        <input id="rem-time" type="time" name="time" value="${r?escapeHtml(r.time||'09:00'):'09:00'}"></div>
     </div>
     <div class="field"><label for="rem-note">${t('common.note')} (${t('common.optional')})</label>
       <textarea id="rem-note" name="note">${r?escapeHtml(r.note||''):''}</textarea></div>
@@ -4108,7 +4124,7 @@ function openProjectModal(editId){
   const p = editId ? state.settings.projects.find(x=>x.id===editId) : null;
   const isCustom = p && p.custom;
   const title = p ? t('set.projects') + ' – ' + t('common.edit') : t('set.addProject');
-  const html = `<form data-action="save-project" data-id="${p?p.id:''}">
+  const html = `<form data-action="save-project" data-id="${p?escapeHtml(p.id):''}">
     ${isCustom ? `
     <div class="field"><label for="pj-name">${t('set.projectName')}</label>
       <input id="pj-name" type="text" name="name" value="${escapeHtml(p.name||'')}" required></div>
@@ -4131,7 +4147,7 @@ function openHashtagModal(editId){
   const h = editId ? state.settings.hashtags.find(x=>x.id===editId) : null;
   const title = h ? t('set.hashtags') + ' – ' + t('common.edit') : t('set.addHashtag');
   const tagVal = h ? hashtagLabel(h) : '#';
-  const html = `<form data-action="save-hashtag" data-id="${h?h.id:''}">
+  const html = `<form data-action="save-hashtag" data-id="${h?escapeHtml(h.id):''}">
     <div class="field"><label for="ht-tag">${t('set.hashtagName')}</label>
       <input id="ht-tag" type="text" name="tag" value="${escapeHtml(tagVal)}" required>
       <div class="field-hint">${t('set.hashtagPrefixHint')}</div></div>
@@ -4149,10 +4165,10 @@ function openEntryModal(editId){
   const e = editId ? state.timeEntries.find(x=>x.id===editId) : null;
   const title = e ? t('time.editEntry') : t('time.addEntry');
   const defaultEndMin = Math.min(1439, 8 * 60 + dailyTargetMinutes() + (state.settings.minBreakMinutes || 0));
-  const html = `<form data-action="save-entry" data-id="${e?e.id:''}">
+  const html = `<form data-action="save-entry" data-id="${e?escapeHtml(e.id):''}">
     <div class="field-row">
       <div class="field"><label for="te-date">${t('common.date')}</label>
-        <input id="te-date" type="date" name="date" value="${e?e.date:todayStr()}" required></div>
+        <input id="te-date" type="date" name="date" value="${e?escapeHtml(e.date):todayStr()}" required></div>
       <div class="field"><label for="te-mode">${t('common.mode')}</label>
         <select id="te-mode" name="mode">
           <option value="office" ${!e||e.mode==='office'?'selected':''}>${t('time.office')}</option>
@@ -4161,9 +4177,9 @@ function openEntryModal(editId){
     </div>
     <div class="field-row">
       <div class="field"><label for="te-start">${t('time.start')}</label>
-        <input id="te-start" type="time" name="start" value="${e?e.start:'08:00'}" required></div>
+        <input id="te-start" type="time" name="start" value="${e?escapeHtml(e.start):'08:00'}" required></div>
       <div class="field"><label for="te-end">${t('time.end')}</label>
-        <input id="te-end" type="time" name="end" value="${e?e.end:fromMin(defaultEndMin)}" required></div>
+        <input id="te-end" type="time" name="end" value="${e?escapeHtml(e.end):fromMin(defaultEndMin)}" required></div>
     </div>
     <div class="field-row">
       <div class="field"><label for="te-break">${t('time.pauseMin')}</label>
@@ -4784,6 +4800,24 @@ function runSelfTest(){
       state.timeEntries = origEntries;
       state.settings.netDailyMinutes = origTarget;
     }
+  });
+
+  test(t('selftest.xss'), ()=>{
+    const html = taskItemHtml({
+      id: '" onmouseover="alert(1)',
+      priority: '" onclick="alert(2)',
+      status: 'todo',
+      title: '<img src=x onerror=alert(3)>'
+    });
+    const wrap = document.createElement('div');
+    wrap.innerHTML = html;
+    const item = wrap.querySelector('.task-item');
+    return !html.includes('onmouseover="alert') &&
+      !html.includes('onclick="alert') &&
+      !wrap.querySelector('img') &&
+      item && item.dataset.id === '" onmouseover="alert(1)' &&
+      !item.hasAttribute('onmouseover') &&
+      wrap.querySelector('.badge-p3') !== null;
   });
 
   test(t('selftest.dynamicTarget'), ()=>{
