@@ -2964,11 +2964,10 @@ function renderAbsences(){
   <p class="page-sub">${t('abs.sub')}</p>`;
 
   html += `<div class="card" style="padding:10px 14px">
-    <div class="row-flex" style="justify-content:center;align-items:center;gap:8px;flex-wrap:wrap">
+    <div class="row-flex" style="justify-content:center;align-items:center;gap:12px">
       <button class="btn btn-sm" data-action="abs-year-prev" aria-label="${t('cal.prev')}">${ico('chevronLeft')}</button>
       <strong style="font-size:16px;min-width:56px;text-align:center">${selYear}</strong>
       <button class="btn btn-sm" data-action="abs-year-next" aria-label="${t('cal.next')}">${ico('chevronRight')}</button>
-      ${selYear !== curYear ? `<button class="btn btn-sm" data-action="abs-year-current">${curYear}</button>` : ''}
     </div>
   </div>`;
 
@@ -4927,10 +4926,6 @@ function handleAction(action, el, e){
       break;
     case 'abs-year-next':
       ui.absencesYear = (ui.absencesYear || new Date().getFullYear()) + 1;
-      renderView();
-      break;
-    case 'abs-year-current':
-      ui.absencesYear = new Date().getFullYear();
       renderView();
       break;
     case 'open-absence':
