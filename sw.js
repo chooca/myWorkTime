@@ -43,7 +43,7 @@ self.addEventListener('fetch', (event) => {
     // Network-first for HTML documents so updates appear immediately; fallback to cache offline
     event.respondWith(
       fetch(req).then(resp => {
-        if(resp && resp.status === 200){
+        if(resp && resp.status === 200 && resp.type === 'basic'){
           const clone = resp.clone();
           caches.open(CACHE).then(cache => cache.put(req, clone));
         }
@@ -57,7 +57,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.open(CACHE).then(cache => cache.match(req).then(cached => {
       const netFetch = fetch(req).then(resp => {
-        if(resp && resp.status === 200){
+        if(resp && resp.status === 200 && resp.type === 'basic'){
           const clone = resp.clone();
           cache.put(req, clone);
         }

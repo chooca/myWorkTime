@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta name="referrer" content="no-referrer">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1254,32 +1255,64 @@ function defaultState(){
   };
 }
 function normalizeBackupObj(obj){
-  const base = defaultState();
-  const merged = Object.assign(base, obj);
-  merged.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), obj.settings||{});
-  if(!merged.settings.vacationCarryByYear || typeof merged.settings.vacationCarryByYear !== 'object' || Array.isArray(merged.settings.vacationCarryByYear))
-    merged.settings.vacationCarryByYear = {};
-  if(!Array.isArray(merged.settings.projects) || merged.settings.projects.length===0)
-    merged.settings.projects = JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
-  merged.settings.projects = merged.settings.projects.map(p => Object.assign({}, p, {color: sanitizeColor(p && p.color, '#64748b')}));
-  if(!Array.isArray(merged.settings.hashtags)) merged.settings.hashtags = [];
-  merged.settings.hashtags = merged.settings.hashtags.map(h => Object.assign({}, h, {color: sanitizeColor(h && h.color, '#4a587a')}));
-  if(!Array.isArray(merged.settings.disabledHolidays)) merged.settings.disabledHolidays = [];
-  if(!Array.isArray(merged.timeEntries)) merged.timeEntries = [];
-  merged.timeEntries = merged.timeEntries.filter(Boolean).map(e => Object.assign({}, e, {
-    mode: e.mode === 'ho' ? 'ho' : 'office'
-  }));
-  if(!Array.isArray(merged.absences)) merged.absences = [];
-  merged.absences = merged.absences.filter(Boolean).map(a => Object.assign({}, a, {
-    type: (a.type === 'sick' || a.type === 'holiday' || a.type === 'vacation_carry') ? a.type : 'vacation'
-  }));
-  if(!Array.isArray(merged.events)) merged.events = [];
-  if(!Array.isArray(merged.tasks)) merged.tasks = [];
-  merged.tasks = merged.tasks.filter(Boolean).map(tk => Object.assign({}, tk, {
-    priority: (tk.priority === 'p1' || tk.priority === 'p2' || tk.priority === 'p3') ? tk.priority : 'p3',
-    status: (tk.status === 'todo' || tk.status === 'doing' || tk.status === 'done') ? tk.status : 'todo'
-  }));
-  if(!Array.isArray(merged.reminders)) merged.reminders = [];
+  const src = (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
+  const rawSet = (src.settings && typeof src.settings === 'object' && !Array.isArray(src.settings)) ? src.settings : {};
+  const toInt = (v, fb, min) => {
+    const n = (typeof v === 'number' || (typeof v === 'string' && /^-?\d+$/.test(v.trim()))) ? parseInt(v, 10) : NaN;
+    if(!Number.isFinite(n)) return fb;
+    return (min != null && n < min) ? min : n;
+  };
+  const validLocs = new Set([...STATES_DE.map(s => s.code), 'AT', 'CH', 'NONE']);
+  const cleanCarry = {};
+  if(rawSet.vacationCarryByYear && typeof rawSet.vacationCarryByYear === 'object' && !Array.isArray(rawSet.vacationCarryByYear)){
+    Object.keys(rawSet.vacationCarryByYear).forEach(k => {
+      if(/^\d{4}$/.test(k)){
+        const d = toInt(rawSet.vacationCarryByYear[k], 0, 0);
+        if(d > 0) cleanCarry[k] = d;
+      }
+    });
+  }
+  const merged = defaultState();
+  merged.settings = {
+    lang: rawSet.lang === 'en' ? 'en' : 'de',
+    theme: rawSet.theme === 'dark' ? 'dark' : 'light',
+    workLocation: validLocs.has(rawSet.workLocation) ? rawSet.workLocation : DEFAULT_SETTINGS.workLocation,
+    city: typeof rawSet.city === 'string' ? rawSet.city : '',
+    disabledHolidays: Array.isArray(rawSet.disabledHolidays) ? rawSet.disabledHolidays.filter(x => typeof x === 'string') : [],
+    vacationDays: toInt(rawSet.vacationDays, DEFAULT_SETTINGS.vacationDays, 0),
+    vacationCarryByYear: cleanCarry,
+    netDailyMinutes: toInt(rawSet.netDailyMinutes, DEFAULT_SETTINGS.netDailyMinutes, 60),
+    hoMaxNetMinutes: toInt(rawSet.hoMaxNetMinutes, DEFAULT_SETTINGS.hoMaxNetMinutes, 60),
+    minBreakMinutes: toInt(rawSet.minBreakMinutes, DEFAULT_SETTINGS.minBreakMinutes, 0),
+    carryOverMinutes: toInt(rawSet.carryOverMinutes, DEFAULT_SETTINGS.carryOverMinutes, null),
+    lastBackupAt: (typeof rawSet.lastBackupAt === 'number' && Number.isFinite(rawSet.lastBackupAt)) ? rawSet.lastBackupAt : null,
+    projects: (Array.isArray(rawSet.projects) && rawSet.projects.length > 0)
+      ? rawSet.projects.filter(p => p && typeof p === 'object').map(p => Object.assign({}, p, {color: sanitizeColor(p.color, '#64748b')}))
+      : JSON.parse(JSON.stringify(DEFAULT_PROJECTS)),
+    hashtags: Array.isArray(rawSet.hashtags)
+      ? rawSet.hashtags.filter(h => h && typeof h === 'object').map(h => Object.assign({}, h, {color: sanitizeColor(h.color, '#4a587a')}))
+      : []
+  };
+  merged.timeEntries = Array.isArray(src.timeEntries)
+    ? src.timeEntries.filter(e => e && typeof e === 'object').map(e => Object.assign({}, e, {
+        mode: e.mode === 'ho' ? 'ho' : 'office',
+        breakMin: toInt(e.breakMin, 0, 0),
+        netMin: toInt(e.netMin, 0, 0)
+      }))
+    : [];
+  merged.absences = Array.isArray(src.absences)
+    ? src.absences.filter(a => a && typeof a === 'object').map(a => Object.assign({}, a, {
+        type: (a.type === 'sick' || a.type === 'holiday' || a.type === 'vacation_carry') ? a.type : 'vacation'
+      }))
+    : [];
+  merged.events = Array.isArray(src.events) ? src.events.filter(ev => ev && typeof ev === 'object') : [];
+  merged.tasks = Array.isArray(src.tasks)
+    ? src.tasks.filter(tk => tk && typeof tk === 'object').map(tk => Object.assign({}, tk, {
+        priority: (tk.priority === 'p1' || tk.priority === 'p2' || tk.priority === 'p3') ? tk.priority : 'p3',
+        status: (tk.status === 'todo' || tk.status === 'doing' || tk.status === 'done') ? tk.status : 'todo'
+      }))
+    : [];
+  merged.reminders = Array.isArray(src.reminders) ? src.reminders.filter(r => r && typeof r === 'object') : [];
   return merged;
 }
 function loadState(){
@@ -4477,6 +4510,12 @@ function processCsvImport(items, opts){
   return {imported, skipped};
 }
 
+function csvSafeCell(v){
+  let s = String(v == null ? '' : v).replace(/[\r\n]+/g, ' ').replace(/;/g, ',');
+  if(/^[=+\-@\t]/.test(s)) s = "'" + s;
+  return s;
+}
+
 function exportCSV(){
   const rows = [];
   const header = state.settings.lang==='en'
@@ -4489,14 +4528,14 @@ function exportCSV(){
       ? (state.settings.lang==='en'?'Home office':'Homeoffice')
       : (state.settings.lang==='en'?'Office':'Büro');
     rows.push([
-      e.date,
+      csvSafeCell(e.date),
       mode,
-      e.start,
-      e.end,
+      csvSafeCell(e.start),
+      csvSafeCell(e.end),
       e.breakMin,
       fmtHoursDec(e.netMin),
-      getProjectDisplayById(e.projectId).replace(/;/g, ','),
-      (e.note||'').replace(/;/g, ',')
+      csvSafeCell(getProjectDisplayById(e.projectId)),
+      csvSafeCell(e.note||'')
     ].join(';'));
   });
   const csv = '\uFEFF' + rows.join('\r\n');
@@ -4523,7 +4562,7 @@ function exportMonthCSV(){
     const mode = e.mode === 'ho'
       ? (en ? 'Home office' : 'Homeoffice')
       : (en ? 'Office' : 'Büro');
-    rows.push([e.date, e.start, e.end, mode].join(';'));
+    rows.push([csvSafeCell(e.date), csvSafeCell(e.start), csvSafeCell(e.end), mode].join(';'));
   });
   const csv = '\uFEFF' + rows.join('\r\n');
   downloadBlob(csv, 'myWorkTime_'+month+'.csv', 'text/csv;charset=utf-8');
@@ -4812,12 +4851,26 @@ function runSelfTest(){
     const wrap = document.createElement('div');
     wrap.innerHTML = html;
     const item = wrap.querySelector('.task-item');
+    const norm = normalizeBackupObj({
+      extraBadKey: 'nope',
+      settings: {vacationDays: '" onfocus="x', lang: 'fr', workLocation: 'XX', vacationCarryByYear: {'2026': '5', '__bad': '9'}},
+      timeEntries: [{id:'e1', date:'2026-03-02', start:'08:00', end:'16:20', breakMin:'"bad', netMin:480}]
+    });
+    const safeCsv = csvSafeCell('=SUM(A1:A2)\nnext;col');
     return !html.includes('onmouseover="alert') &&
       !html.includes('onclick="alert') &&
       !wrap.querySelector('img') &&
       item && item.dataset.id === '" onmouseover="alert(1)' &&
       !item.hasAttribute('onmouseover') &&
-      wrap.querySelector('.badge-p3') !== null;
+      wrap.querySelector('.badge-p3') !== null &&
+      !('extraBadKey' in norm) &&
+      norm.settings.vacationDays === 30 &&
+      norm.settings.lang === 'de' &&
+      norm.settings.workLocation === 'BE' &&
+      norm.settings.vacationCarryByYear['2026'] === 5 &&
+      !('__bad' in norm.settings.vacationCarryByYear) &&
+      norm.timeEntries[0].breakMin === 0 &&
+      safeCsv === "'=SUM(A1:A2) next,col";
   });
 
   test(t('selftest.dynamicTarget'), ()=>{
