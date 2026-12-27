@@ -143,7 +143,7 @@ const I18N = {
     'time.entrySingular':'Eintrag','time.entryPlural':'Einträge',
     'time.last4Weeks':'Letzte 4 Wochen','time.olderHidden':'%s ältere ausgeblendet',
     'time.showAll':'Alle anzeigen','time.show4Weeks':'Nur 4 Wochen',
-    'time.start':'Start','time.end':'Ende','time.pauseMin':'Pause (Min.)',
+    'time.start':'Start','time.end':'Ende','time.pauseMin':'Pause (Min.)','time.interruptionMin':'Unterbrechung (Min.)',
     'time.addEntry':'Buchung hinzufügen','time.editEntry':'Buchung bearbeiten',
     'time.quickBook':'Schnellbuchung','time.quickBookHint':'Startzeit eingeben – Ende und Pause werden automatisch berechnet.',
     'time.noEntries':'Noch keine Zeiteinträge','time.hoursWorked':'Gearbeitet',
@@ -240,8 +240,8 @@ const I18N = {
     'set.backupNudgeNever':'Noch kein Backup erstellt – iOS Safari löscht localStorage nach 7 Tagen Inaktivität.',
     'set.backupNudge':'Letztes Backup älter als 7 Tage – iOS Safari löscht localStorage nach 7 Tagen Inaktivität.',
     'set.backupNudgeShort':'Backup empfohlen (iOS: 7 Tage)',
-    'set.csvImportHint':'CSV-Datei hier ablegen oder klicken zum Auswählen. Erkannte Spalten: Datum, Start, Ende, Pause, Projekt, Notiz.',
-    'set.importPreview':'Vorschau','set.importSave':'Importieren','set.importNetto':'Netto = Ende − Start − Pause',
+    'set.csvImportHint':'CSV-Datei hier ablegen oder klicken zum Auswählen. Erkannte Spalten: Datum, Start, Ende, Pause, Unterbrechung, Modus, Projekt, Notiz.',
+    'set.importPreview':'Vorschau','set.importSave':'Importieren','set.importNetto':'Netto = Ende − Start − Pause − Unterbrechung',
     'set.importDuration':'Direkte Dauerübernahme','set.importCap':'Auf HO-Obergrenze kappen',
     'set.importOverwrite':'Bestehende überschreiben','set.imported':'%s Einträge importiert',
     'set.importSkipped':'%s Zeilen übersprungen (Wochenende/Feiertag/ungültig)',
@@ -264,7 +264,7 @@ const I18N = {
     'set.monthExport':'Monatsexport',
     'set.monthExportMonth':'Monat auswählen',
     'set.monthExportBtn':'CSV-Export (Monat)',
-    'set.monthExportHint':'Format: Datum;Start;Ende;Modus',
+    'set.monthExportHint':'Format: Datum;Start;Ende;Unterbrechung;Modus',
     'set.monthExportDone':'%s Einträge exportiert',
     'set.monthExportEmpty':'Keine Einträge in diesem Monat',
     'set.sampleData':'Beispieldaten','set.sampleHint':'Zum Ausprobieren: erzeugt Zeiteinträge für die laufende Woche sowie Beispiel-Aufgaben, Termine und Erinnerungen. Alle Beispieldaten sind markiert und lassen sich gezielt wieder entfernen.',
@@ -316,6 +316,7 @@ const I18N = {
     'selftest.header':'Fixierte Kopfzeile',
     'selftest.partialExport':'Teilexport & Teilimport (Einstellungen / Offene Einträge)',
     'selftest.missingDays':'Erinnerung für ungebuchte Arbeitstage (7 Tage)',
+    'selftest.interruption':'Arbeitszeitunterbrechung & CSV',
     'selftest.ok':'OK','selftest.fail':'FEHLER',
     'stats.title':'Arbeitszeitstatistik','stats.sub':'Auswertung von Arbeitszeit, Gleitzeit, Homeoffice und Abwesenheiten',
     'stats.openBtn':'Statistik',
@@ -394,7 +395,7 @@ const I18N = {
     'time.entrySingular':'entry','time.entryPlural':'entries',
     'time.last4Weeks':'Last 4 weeks','time.olderHidden':'%s older hidden',
     'time.showAll':'Show all','time.show4Weeks':'Last 4 weeks only',
-    'time.start':'Start','time.end':'End','time.pauseMin':'Break (min)',
+    'time.start':'Start','time.end':'End','time.pauseMin':'Break (min)','time.interruptionMin':'Interruption (min)',
     'time.addEntry':'Add entry','time.editEntry':'Edit entry',
     'time.quickBook':'Quick booking','time.quickBookHint':'Enter start time – end and break are calculated automatically.',
     'time.noEntries':'No time entries yet','time.hoursWorked':'Worked',
@@ -491,8 +492,8 @@ const I18N = {
     'set.backupNudgeNever':'No backup yet – iOS Safari clears localStorage after 7 days of inactivity.',
     'set.backupNudge':'Last backup older than 7 days – iOS Safari clears localStorage after 7 days of inactivity.',
     'set.backupNudgeShort':'Backup recommended (iOS: 7 days)',
-    'set.csvImportHint':'Drop CSV file here or click to select. Recognised columns: Date, Start, End, Break, Project, Note.',
-    'set.importPreview':'Preview','set.importSave':'Import','set.importNetto':'Net = End − Start − Break',
+    'set.csvImportHint':'Drop CSV file here or click to select. Recognised columns: Date, Start, End, Break, Interruption, Mode, Project, Note.',
+    'set.importPreview':'Preview','set.importSave':'Import','set.importNetto':'Net = End − Start − Break − Interruption',
     'set.importDuration':'Direct duration','set.importCap':'Cap HO at limit',
     'set.importOverwrite':'Overwrite existing','set.imported':'%s entries imported',
     'set.importSkipped':'%s rows skipped (weekend/holiday/invalid)',
@@ -515,7 +516,7 @@ const I18N = {
     'set.monthExport':'Month export',
     'set.monthExportMonth':'Select month',
     'set.monthExportBtn':'CSV export (Month)',
-    'set.monthExportHint':'Format: Date;Start;End;Mode',
+    'set.monthExportHint':'Format: Date;Start;End;Interruption;Mode',
     'set.monthExportDone':'%s entries exported',
     'set.monthExportEmpty':'No entries in this month',
     'set.sampleData':'Sample data','set.sampleHint':'Try it out: creates time entries for the current week plus sample tasks, events and reminders. All sample data is flagged and can be removed selectively.',
@@ -567,6 +568,7 @@ const I18N = {
     'selftest.header':'Fixed header',
     'selftest.partialExport':'Partial export & import (settings / open items)',
     'selftest.missingDays':'Unbooked workday reminder (7 days)',
+    'selftest.interruption':'Work interruption & CSV',
     'selftest.ok':'OK','selftest.fail':'FAIL',
     'stats.title':'Work Time Statistics','stats.sub':'Analysis of work hours, flextime, home office, and absences',
     'stats.openBtn':'Statistics',
@@ -900,6 +902,7 @@ function normalizeBackupObj(obj){
     ? src.timeEntries.filter(e => e && typeof e === 'object').map(e => Object.assign({}, e, {
         mode: e.mode === 'ho' ? 'ho' : 'office',
         breakMin: toInt(e.breakMin, 0, 0),
+        interruptionMin: toInt(e.interruptionMin, 0, 0),
         netMin: toInt(e.netMin, 0, 0)
       }))
     : [];
@@ -1233,29 +1236,36 @@ function entryGrossMinutes(e){
   const sm = toMin(e.start);
   const em = toMin(e.end);
   if(sm != null && em != null && em > sm) return em - sm;
-  return Math.max(0, (e.netMin || 0) + (e.breakMin || 0));
+  return Math.max(0, (e.netMin || 0) + (e.breakMin || 0) + Math.max(0, e.interruptionMin || 0));
 }
 function otherBreakMinutesOnDate(dateYmd, excludeId){
   return state.timeEntries
     .filter(e => e.date === dateYmd && (!excludeId || e.id !== excludeId))
     .reduce((sum, e) => sum + Math.max(0, e.breakMin || 0), 0);
 }
+function otherInterruptionMinutesOnDate(dateYmd, excludeId){
+  return state.timeEntries
+    .filter(e => e.date === dateYmd && (!excludeId || e.id !== excludeId))
+    .reduce((sum, e) => sum + Math.max(0, e.interruptionMin || 0), 0);
+}
 function calcDayWorkSummary(dateYmd){
   if(!dateYmd || getBlockReason(dateYmd)){
-    return {blocked:true, entries:[], grossMin:0, breakMin:0, effectiveBreakMin:0, netMin:0, officeNet:0, hoNet:0, startMin:null, endMin:null};
+    return {blocked:true, entries:[], grossMin:0, breakMin:0, effectiveBreakMin:0, interruptionMin:0, netMin:0, officeNet:0, hoNet:0, startMin:null, endMin:null};
   }
   const entries = state.timeEntries.filter(e => e.date === dateYmd);
   if(!entries.length){
-    return {blocked:false, entries:[], grossMin:0, breakMin:0, effectiveBreakMin:0, netMin:0, officeNet:0, hoNet:0, startMin:null, endMin:null};
+    return {blocked:false, entries:[], grossMin:0, breakMin:0, effectiveBreakMin:0, interruptionMin:0, netMin:0, officeNet:0, hoNet:0, startMin:null, endMin:null};
   }
-  let grossMin = 0, breakMin = 0, rawOfficeNet = 0, rawHoNet = 0;
+  let grossMin = 0, breakMin = 0, interruptionMin = 0, rawOfficeNet = 0, rawHoNet = 0;
   let startMin = null, endMin = null;
   entries.forEach(e => {
     const g = entryGrossMinutes(e);
     const br = Math.max(0, e.breakMin || 0);
-    const rawNet = Math.max(0, g - br);
+    const intr = Math.max(0, e.interruptionMin || 0);
+    const rawNet = Math.max(0, g - br - intr);
     grossMin += g;
     breakMin += br;
+    interruptionMin += intr;
     if(e.mode === 'ho') rawHoNet += rawNet;
     else rawOfficeNet += rawNet;
     const sm = toMin(e.start);
@@ -1265,7 +1275,7 @@ function calcDayWorkSummary(dateYmd){
   });
   const minBr = Math.max(0, state.settings.minBreakMinutes || 0);
   const effectiveBreakMin = Math.max(breakMin, minBr);
-  const netMin = Math.max(0, grossMin - effectiveBreakMin);
+  const netMin = Math.max(0, grossMin - effectiveBreakMin - interruptionMin);
   const rawTotal = rawOfficeNet + rawHoNet;
   let officeNet = 0, hoNet = 0;
   if(rawTotal > 0){
@@ -1277,7 +1287,7 @@ function calcDayWorkSummary(dateYmd){
       hoNet = netMin - officeNet;
     }
   }
-  return {blocked:false, entries, grossMin, breakMin, effectiveBreakMin, netMin, officeNet, hoNet, startMin, endMin};
+  return {blocked:false, entries, grossMin, breakMin, effectiveBreakMin, interruptionMin, netMin, officeNet, hoNet, startMin, endMin};
 }
 function dailyNetByDate(){
   const dates = new Set();
@@ -1436,11 +1446,11 @@ function computeStatsForPeriod(period, year, month){
     officeMin += sum.officeNet;
     hoMin += sum.hoNet;
 
-    const rawDaySum = sum.entries.reduce((acc, e) => acc + Math.max(0, entryGrossMinutes(e) - Math.max(0, e.breakMin || 0)), 0);
+    const rawDaySum = sum.entries.reduce((acc, e) => acc + Math.max(0, entryGrossMinutes(e) - Math.max(0, e.breakMin || 0) - Math.max(0, e.interruptionMin || 0)), 0);
     let allocated = 0;
     sum.entries.forEach((e, idx) => {
       const pid = e.projectId || (getStandardProject() ? getStandardProject().id : 'p_general');
-      const rawNet = Math.max(0, entryGrossMinutes(e) - Math.max(0, e.breakMin || 0));
+      const rawNet = Math.max(0, entryGrossMinutes(e) - Math.max(0, e.breakMin || 0) - Math.max(0, e.interruptionMin || 0));
       let pNet = rawNet;
       if(sum.effectiveBreakMin !== sum.breakMin){
         if(idx === sum.entries.length - 1){
@@ -2312,6 +2322,7 @@ function quickStartDay(mode){
     start: startStr,
     end: endStr,
     breakMin,
+    interruptionMin: 0,
     netMin: net,
     projectId: std ? std.id : state.settings.projects[0].id,
     note: ''
@@ -2360,7 +2371,7 @@ function quickAddRemaining(mode){
     id: uid('te'),
     date: today, mode,
     start: startStr, end: endStr,
-    breakMin, netMin: net,
+    breakMin, interruptionMin: 0, netMin: net,
     projectId: std ? std.id : state.settings.projects[0].id,
     note: ''
   });
@@ -2383,6 +2394,7 @@ function renderOfficeTab(selDate){
   const startVal = existing ? existing.start : '08:00';
   const endVal = existing ? existing.end : fromMin(defaultEndMin);
   const breakVal = existing ? existing.breakMin : remMinBreak;
+  const interruptionVal = existing ? Math.max(0, existing.interruptionMin || 0) : 0;
   const projectVal = existing ? existing.projectId : null;
   const noteVal = existing ? (existing.note || '') : '';
 
@@ -2406,9 +2418,11 @@ function renderOfficeTab(selDate){
     <div class="field-row">
       <div class="field"><label for="office-break">${t('time.pauseMin')}</label>
         <input type="number" id="office-break" data-input="office-preview" value="${breakVal}" min="0" step="5"></div>
-      <div class="field"><label for="office-project">${t('common.project')}</label>
-        <select id="office-project">${renderProjectOptions(projectVal)}</select></div>
+      <div class="field"><label for="office-interruption">${t('time.interruptionMin')}</label>
+        <input type="number" id="office-interruption" data-input="office-preview" value="${interruptionVal}" min="0" step="5"></div>
     </div>
+    <div class="field"><label for="office-project">${t('common.project')}</label>
+      <select id="office-project">${renderProjectOptions(projectVal)}</select></div>
     <div class="field"><label for="office-note">${t('common.note')} (${t('common.optional')})</label>
       <input type="text" id="office-note" placeholder="…" value="${escapeHtml(noteVal)}"></div>
     <div id="office-preview" class="muted" style="font-size:13px;padding:8px 0"></div>
@@ -2434,7 +2448,7 @@ function renderHoTab(selDate){
       ${hoEntries.map(e => `<div class="mini-row" style="padding:6px 0">
         <div class="mini-main">
           <div class="mini-title" style="font-size:13px">${escapeHtml(e.start)}–${escapeHtml(e.end)}</div>
-          <div class="mini-meta">${fmtHM(e.netMin)} · ${escapeHtml(getProjectDisplayById(e.projectId))}${e.note?' · '+escapeHtml(e.note):''}</div>
+          <div class="mini-meta">${fmtHM(e.netMin)}${(e.interruptionMin||0)>0 ? ` · ${escapeHtml(t('time.interruptionMin'))}: ${e.interruptionMin}` : ''} · ${escapeHtml(getProjectDisplayById(e.projectId))}${e.note?' · '+escapeHtml(e.note):''}</div>
         </div>
         <button class="btn btn-sm" data-action="edit-entry" data-id="${escapeHtml(e.id)}" aria-label="${t('common.edit')}">${ico('edit')}</button>
         <button class="btn btn-sm" data-action="delete-entry" data-id="${escapeHtml(e.id)}" aria-label="${t('common.delete')}">${ico('trash')}</button>
@@ -2466,9 +2480,11 @@ function renderHoTab(selDate){
     <div class="field-row">
       <div class="field"><label for="ho-quick-break">${t('time.pauseMin')}</label>
         <input type="number" id="ho-quick-break" data-input="ho-preview" value="${remHoBreak}" min="0" step="5"></div>
-      <div class="field"><label for="ho-quick-project">${t('common.project')}</label>
-        <select id="ho-quick-project">${renderProjectOptions()}</select></div>
+      <div class="field"><label for="ho-quick-interruption">${t('time.interruptionMin')}</label>
+        <input type="number" id="ho-quick-interruption" data-input="ho-preview" value="0" min="0" step="5"></div>
     </div>
+    <div class="field"><label for="ho-quick-project">${t('common.project')}</label>
+      <select id="ho-quick-project">${renderProjectOptions()}</select></div>
     <div class="field"><label for="ho-quick-note">${t('common.note')} (${t('common.optional')})</label>
       <input type="text" id="ho-quick-note" placeholder="…"></div>
     <div id="ho-quick-preview" class="muted" style="font-size:13px;padding:8px 0"></div>
@@ -2538,6 +2554,7 @@ function renderEntriesTable(){
     <th>${t('time.start')}</th>
     <th>${t('time.end')}</th>
     <th class="num">${t('time.pauseMin')}</th>
+    <th class="num">${t('time.interruptionMin')}</th>
     <th class="num">${t('common.netto')}</th>
     <th>${t('common.project')}</th>
     <th>${t('common.actions')}</th>
@@ -2553,6 +2570,7 @@ function renderEntriesTable(){
       <td data-label="${t('time.start')}">${escapeHtml(e.start)}</td>
       <td data-label="${t('time.end')}">${escapeHtml(e.end)}</td>
       <td data-label="${t('time.pauseMin')}" class="num">${e.breakMin}</td>
+      <td data-label="${t('time.interruptionMin')}" class="num">${e.interruptionMin || 0}</td>
       <td data-label="${t('common.netto')}" class="num"><strong>${fmtHM(e.netMin)}</strong></td>
       <td data-label="${t('common.project')}">${escapeHtml(getProjectDisplayById(e.projectId))}</td>
       <td data-label="${t('common.actions')}" class="acts">
@@ -2571,6 +2589,7 @@ function updateOfficePreview(){
   const s = toMin(getVal('office-start'));
   const e = toMin(getVal('office-end'));
   const br = Math.max(0, parseInt(getVal('office-break', '0'), 10) || 0);
+  const intr = Math.max(0, parseInt(getVal('office-interruption', '0'), 10) || 0);
   const el = $('office-preview');
   if(!el) return;
   if(s==null || e==null || e<=s){
@@ -2580,10 +2599,12 @@ function updateOfficePreview(){
   const otherEntries = state.timeEntries.filter(x => x.date === selDate && (!editId || x.id !== editId));
   const otherGross = otherEntries.reduce((acc, x) => acc + entryGrossMinutes(x), 0);
   const otherBreak = otherEntries.reduce((acc, x) => acc + Math.max(0, x.breakMin || 0), 0);
-  const blockNet = Math.max(0, e - s - br);
+  const otherIntr = otherEntries.reduce((acc, x) => acc + Math.max(0, x.interruptionMin || 0), 0);
+  const blockNet = Math.max(0, e - s - br - intr);
   const totalBreak = otherBreak + br;
+  const totalIntr = otherIntr + intr;
   const minBr = Math.max(0, state.settings.minBreakMinutes || 0);
-  const effectiveDayNet = Math.max(0, (otherGross + (e - s)) - Math.max(totalBreak, minBr));
+  const effectiveDayNet = Math.max(0, (otherGross + (e - s)) - Math.max(totalBreak, minBr) - totalIntr);
   const delta = effectiveDayNet - dailyTargetMinutes();
   let warn = '';
   if(totalBreak < minBr){
@@ -2596,7 +2617,8 @@ function updateOfficePreview(){
 function updateHoPreview(){
   const selDate = ui.timeDate || todayStr();
   const s = toMin(getVal('ho-quick-start'));
-  const br = parseInt(getVal('ho-quick-break', '0'), 10) || 0;
+  const br = Math.max(0, parseInt(getVal('ho-quick-break', '0'), 10) || 0);
+  const intr = Math.max(0, parseInt(getVal('ho-quick-interruption', '0'), 10) || 0);
   const endEl = $('ho-quick-end');
   const previewEl = $('ho-quick-preview');
   if(!previewEl) return;
@@ -2611,7 +2633,7 @@ function updateHoPreview(){
   let net = maxMin;
   let capped = false;
   if(net > remaining){ net = remaining; capped = true; }
-  const end = s + net + br;
+  const end = s + net + br + intr;
   if(end >= 1440){
     if(endEl) endEl.value = '';
     previewEl.innerHTML = `<div style="color:var(--warning);font-weight:600">${ico('alert')} ${escapeHtml(t('msg.exceedsMidnight'))}</div>`;
@@ -3935,9 +3957,11 @@ function openEntryModal(editId){
     <div class="field-row">
       <div class="field"><label for="te-break">${t('time.pauseMin')}</label>
         <input id="te-break" type="number" name="breakMin" value="${e?e.breakMin:state.settings.minBreakMinutes}" min="0" step="5"></div>
-      <div class="field"><label for="te-project">${t('common.project')}</label>
-        <select id="te-project" name="projectId">${renderProjectOptions(e?e.projectId:null)}</select></div>
+      <div class="field"><label for="te-interruption">${t('time.interruptionMin')}</label>
+        <input id="te-interruption" type="number" name="interruptionMin" value="${e?Math.max(0,e.interruptionMin||0):0}" min="0" step="5"></div>
     </div>
+    <div class="field"><label for="te-project">${t('common.project')}</label>
+      <select id="te-project" name="projectId">${renderProjectOptions(e?e.projectId:null)}</select></div>
     <div class="field"><label for="te-note">${t('common.note')}</label>
       <input id="te-note" type="text" name="note" value="${e?escapeHtml(e.note||''):''}"></div>
     <div class="btn-row" style="justify-content:flex-end">
@@ -3980,7 +4004,7 @@ function buildSampleData(){
       id: uid('te_sample'), sample:true,
       date: pl.date, mode: pl.mode,
       start: pl.start, end: pl.end,
-      breakMin: pl.breakMin, netMin,
+      breakMin: pl.breakMin, interruptionMin: 0, netMin,
       projectId: std ? std.id : state.settings.projects[0].id,
       note: en ? 'Sample entry' : 'Beispiel-Buchung'
     });
@@ -4138,17 +4162,21 @@ function buildCsvImportPreview(text){
     start: header.findIndex(h => /start|von|begin/.test(h)),
     end: header.findIndex(h => /ende|end|bis/.test(h)),
     breakMin: header.findIndex(h => /pause|break/.test(h)),
+    interruptionMin: header.findIndex(h => /unterbrech|interrupt|auszeit/.test(h)),
     netMin: header.findIndex(h => /netto|net/.test(h)),
     project: header.findIndex(h => /projekt|project/.test(h)),
     note: header.findIndex(h => /notiz|note|bemerk/.test(h)),
-    mode: header.findIndex(h => /modus|mode|art/.test(h))
+    mode: header.findIndex(h => /\b(modus|mode|art)\b/.test(h))
   };
+  const hasNamedExtra = idx.interruptionMin !== -1 || idx.mode !== -1 || idx.breakMin !== -1 || idx.project !== -1 || idx.note !== -1;
   if(idx.date === -1) idx.date = 0;
   if(idx.start === -1) idx.start = 1;
   if(idx.end === -1) idx.end = 2;
-  if(idx.breakMin === -1) idx.breakMin = 3;
-  if(idx.project === -1) idx.project = 4;
-  if(idx.note === -1) idx.note = 5;
+  if(!hasNamedExtra){
+    idx.breakMin = 3;
+    idx.project = 4;
+    idx.note = 5;
+  }
 
   const items = [];
   let skipped = 0;
@@ -4158,13 +4186,14 @@ function buildCsvImportPreview(text){
     const start = parseTimeFlexible(r[idx.start]);
     const end = parseTimeFlexible(r[idx.end]);
     if(!date || start == null || end == null || end <= start){ skipped++; continue; }
-    const brk = parseInt(String(r[idx.breakMin]||'0').replace(',','.'), 10) || 0;
+    const brk = idx.breakMin >= 0 ? Math.max(0, parseInt(String(r[idx.breakMin]||'0').replace(',','.'), 10) || 0) : 0;
+    const interruptionMin = idx.interruptionMin >= 0 ? Math.max(0, parseInt(String(r[idx.interruptionMin]||'0').replace(',','.'), 10) || 0) : 0;
     const projectName = (idx.project >= 0 && r[idx.project] ? String(r[idx.project]).trim() : '');
     const note = idx.note >= 0 ? String(r[idx.note]||'').trim() : '';
     const modeRaw = idx.mode >= 0 && r[idx.mode] ? String(r[idx.mode]).toLowerCase() : '';
     let mode = 'office';
     if(/home|ho|teletrab|remote/.test(modeRaw)) mode = 'ho';
-    items.push({date, start, end, breakMin: brk, projectName, note, mode});
+    items.push({date, start, end, breakMin: brk, interruptionMin, projectName, note, mode});
   }
 
   let blocked = 0, conflicts = 0;
@@ -4188,14 +4217,15 @@ function processCsvImport(items, opts){
       .reduce((acc, e) => acc + Math.max(0, e.breakMin || 0), 0);
     const minNeeded = Math.max(0, (state.settings.minBreakMinutes || 0) - existingDayBreak);
     let breakMin = opts.nettoMode ? Math.max(it.breakMin || 0, minNeeded) : minNeeded;
-    let netMin = it.end - it.start - breakMin;
+    const interruptionMin = Math.max(0, it.interruptionMin || 0);
+    let netMin = it.end - it.start - breakMin - interruptionMin;
     if(netMin <= 0){ skipped++; return; }
     if(it.mode === 'ho' && opts.capHo){
       const existing = state.timeEntries.filter(e => e.date===it.date && e.mode==='ho').reduce((s,e)=>s+e.netMin,0);
       const remain = Math.max(0, hoMaxMinutes() - existing);
       if(netMin > remain){
         netMin = remain;
-        it.end = it.start + netMin + breakMin;
+        it.end = it.start + netMin + breakMin + interruptionMin;
       }
       if(netMin <= 0){ skipped++; return; }
     }
@@ -4218,6 +4248,7 @@ function processCsvImport(items, opts){
       start: fromMin(it.start),
       end: fromMin(it.end),
       breakMin,
+      interruptionMin,
       netMin,
       projectId,
       note: it.note || ''
@@ -4237,8 +4268,8 @@ function csvSafeCell(v){
 function exportCSV(){
   const rows = [];
   const header = state.settings.lang==='en'
-    ? ['Date','Mode','Start','End','Break(min)','Net(h)','Project','Note']
-    : ['Datum','Modus','Start','Ende','Pause (Min)','Netto (h)','Projekt','Notiz'];
+    ? ['Date','Mode','Start','End','Break(min)','Interruption(min)','Net(h)','Project','Note']
+    : ['Datum','Modus','Start','Ende','Pause (Min)','Unterbrechung (Min)','Netto (h)','Projekt','Notiz'];
   rows.push(header.join(';'));
   const entries = state.timeEntries.slice().sort((a,b)=> a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
   entries.forEach(e => {
@@ -4251,6 +4282,7 @@ function exportCSV(){
       csvSafeCell(e.start),
       csvSafeCell(e.end),
       e.breakMin,
+      e.interruptionMin || 0,
       fmtHoursDec(e.netMin),
       csvSafeCell(getProjectDisplayById(e.projectId)),
       csvSafeCell(e.note||'')
@@ -4274,13 +4306,13 @@ function exportMonthCSV(){
     return;
   }
   const en = state.settings.lang === 'en';
-  const header = en ? ['Date','Start','End','Mode'] : ['Datum','Start','Ende','Modus'];
+  const header = en ? ['Date','Start','End','Interruption','Mode'] : ['Datum','Start','Ende','Unterbrechung','Modus'];
   const rows = [header.join(';')];
   entries.forEach(e => {
     const mode = e.mode === 'ho'
       ? (en ? 'Home office' : 'Homeoffice')
       : (en ? 'Office' : 'Büro');
-    rows.push([csvSafeCell(e.date), csvSafeCell(e.start), csvSafeCell(e.end), mode].join(';'));
+    rows.push([csvSafeCell(e.date), csvSafeCell(e.start), csvSafeCell(e.end), e.interruptionMin || 0, mode].join(';'));
   });
   const csv = '\uFEFF' + rows.join('\r\n');
   downloadBlob(csv, 'myWorkTime_'+month+'.csv', 'text/csv;charset=utf-8');
@@ -4859,6 +4891,39 @@ function runSelfTest(){
     } finally {
       state.timeEntries = origEntries;
       state.absences = origAbsences;
+      state.settings.workLocation = origLoc;
+    }
+  });
+
+  test(t('selftest.interruption'), ()=>{
+    const origEntries = state.timeEntries;
+    const origAbsences = state.absences;
+    const origBreak = state.settings.minBreakMinutes;
+    const origLoc = state.settings.workLocation;
+    try{
+      state.settings.workLocation = 'BE';
+      state.settings.minBreakMinutes = 20;
+      state.absences = [];
+      state.timeEntries = [
+        {id:'i1', date:'2026-06-15', mode:'office', start:'08:00', end:'17:00', breakMin:0, interruptionMin:30, netMin:490}
+      ];
+      const d = calcDayWorkSummary('2026-06-15');
+      const normMissing = normalizeBackupObj({timeEntries:[{id:'old', date:'2026-06-15', start:'08:00', end:'16:20', breakMin:20, netMin:480}]});
+      const csvRes = buildCsvImportPreview('Datum;Start;Ende;Unterbrechung;Modus\n2026-06-16;08:00;17:00;30;Homeoffice');
+      const csvItem = csvRes.items[0];
+      return d.grossMin === 540 &&
+        d.effectiveBreakMin === 20 &&
+        d.interruptionMin === 30 &&
+        d.netMin === 490 &&
+        normMissing.timeEntries[0].interruptionMin === 0 &&
+        csvRes.items.length === 1 &&
+        csvItem.breakMin === 0 &&
+        csvItem.interruptionMin === 30 &&
+        csvItem.mode === 'ho';
+    } finally {
+      state.timeEntries = origEntries;
+      state.absences = origAbsences;
+      state.settings.minBreakMinutes = origBreak;
       state.settings.workLocation = origLoc;
     }
   });
@@ -5514,6 +5579,8 @@ function saveEntryForm(form){
   const start = form.querySelector('[name=start]').value;
   const end = form.querySelector('[name=end]').value;
   const breakMin = Math.max(0, parseInt(form.querySelector('[name=breakMin]').value,10)||0);
+  const interruptionEl = form.querySelector('[name=interruptionMin]');
+  const interruptionMin = Math.max(0, parseInt(interruptionEl ? interruptionEl.value : '0',10)||0);
   const projectId = form.querySelector('[name=projectId]').value;
   const note = form.querySelector('[name=note]').value;
 
@@ -5526,7 +5593,7 @@ function saveEntryForm(form){
     showError(tRaw('time.minBreak', state.settings.minBreakMinutes));
     return;
   }
-  const netMin = e - s - breakMin;
+  const netMin = e - s - breakMin - interruptionMin;
   if(netMin <= 0){ showError(t('msg.netPositive')); return; }
   if(mode === 'ho'){
     const existing = state.timeEntries
@@ -5538,9 +5605,9 @@ function saveEntryForm(form){
     }
   }
   if(editId){
-    state.timeEntries = state.timeEntries.map(x => x.id===editId ? Object.assign({},x,{date,mode,start,end,breakMin,netMin,projectId,note}) : x);
+    state.timeEntries = state.timeEntries.map(x => x.id===editId ? Object.assign({},x,{date,mode,start,end,breakMin,interruptionMin,netMin,projectId,note}) : x);
   } else {
-    state.timeEntries.push({id:uid('te'), date, mode, start, end, breakMin, netMin, projectId, note});
+    state.timeEntries.push({id:uid('te'), date, mode, start, end, breakMin, interruptionMin, netMin, projectId, note});
   }
   saveState();
   closeModal();
@@ -5556,6 +5623,7 @@ function saveOfficeEntry(){
   const editId = getVal('office-edit-id');
   const start = getVal('office-start'), end = getVal('office-end');
   const breakMin = Math.max(0, parseInt(getVal('office-break','0'),10)||0);
+  const interruptionMin = Math.max(0, parseInt(getVal('office-interruption','0'),10)||0);
   const projectId = getVal('office-project');
   const note = getVal('office-note');
   const s = toMin(start), e = toMin(end);
@@ -5564,12 +5632,12 @@ function saveOfficeEntry(){
   if(dayBreak < state.settings.minBreakMinutes){
     showError(tRaw('time.minBreak', state.settings.minBreakMinutes)); return;
   }
-  const netMin = e - s - breakMin;
+  const netMin = e - s - breakMin - interruptionMin;
   if(netMin <= 0){ showError(t('msg.netPositive')); return; }
   if(editId){
-    state.timeEntries = state.timeEntries.map(x => x.id===editId ? Object.assign({}, x, {date:selDate, mode:'office', start, end, breakMin, netMin, projectId, note}) : x);
+    state.timeEntries = state.timeEntries.map(x => x.id===editId ? Object.assign({}, x, {date:selDate, mode:'office', start, end, breakMin, interruptionMin, netMin, projectId, note}) : x);
   } else {
-    state.timeEntries.push({id:uid('te'), date:selDate, mode:'office', start, end, breakMin, netMin, projectId, note});
+    state.timeEntries.push({id:uid('te'), date:selDate, mode:'office', start, end, breakMin, interruptionMin, netMin, projectId, note});
   }
   saveState();
   toast(t('msg.saved'));
@@ -5582,6 +5650,7 @@ function saveHoQuick(){
   if(block){ showError(t(block.key)); return; }
   const start = getVal('ho-quick-start');
   const breakMin = Math.max(0, parseInt(getVal('ho-quick-break','0'),10)||0);
+  const interruptionMin = Math.max(0, parseInt(getVal('ho-quick-interruption','0'),10)||0);
   const projectId = getVal('ho-quick-project');
   const note = getVal('ho-quick-note');
   const s = toMin(start);
@@ -5596,10 +5665,10 @@ function saveHoQuick(){
   if(remain <= 0){ showError(t('time.locked')); return; }
   let netMin = maxMin;
   if(netMin > remain) netMin = remain;
-  const endMin = s + netMin + breakMin;
+  const endMin = s + netMin + breakMin + interruptionMin;
   if(endMin >= 1440){ showError(t('msg.exceedsMidnight')); return; }
   const end = fromMin(endMin);
-  state.timeEntries.push({id:uid('te'), date:selDate, mode:'ho', start, end, breakMin, netMin, projectId, note});
+  state.timeEntries.push({id:uid('te'), date:selDate, mode:'ho', start, end, breakMin, interruptionMin, netMin, projectId, note});
   saveState();
   toast(t('msg.saved'));
   renderView();
@@ -5655,7 +5724,7 @@ function showCsvPreview(text){
     </div>
     <div class="table-wrap"><table><thead><tr>
       <th>${t('common.date')}</th><th>${t('time.start')}</th><th>${t('time.end')}</th>
-      <th>${t('time.pauseMin')}</th><th>${t('common.project')}</th>
+      <th>${t('time.pauseMin')}</th><th>${t('time.interruptionMin')}</th><th>${t('common.project')}</th>
     </tr></thead><tbody>`;
   res.items.slice(0,20).forEach(it => {
     html += `<tr>
@@ -5663,10 +5732,11 @@ function showCsvPreview(text){
       <td data-label="${t('time.start')}">${fromMin(it.start)}</td>
       <td data-label="${t('time.end')}">${fromMin(it.end)}</td>
       <td data-label="${t('time.pauseMin')}">${it.breakMin}</td>
+      <td data-label="${t('time.interruptionMin')}">${it.interruptionMin || 0}</td>
       <td data-label="${t('common.project')}">${escapeHtml(it.projectName)}</td>
     </tr>`;
   });
-  if(res.items.length > 20) html += `<tr><td colspan="5" class="muted">${escapeHtml(tRaw('set.moreRows', res.items.length - 20))}</td></tr>`;
+  if(res.items.length > 20) html += `<tr><td colspan="6" class="muted">${escapeHtml(tRaw('set.moreRows', res.items.length - 20))}</td></tr>`;
   html += `</tbody></table></div>`;
   html += `<div class="gap-8" style="margin-top:10px">
     <label style="display:flex;align-items:center;gap:6px;font-size:13px">
